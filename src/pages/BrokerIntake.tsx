@@ -1,0 +1,175 @@
+// BI_WEBSITE_BROKER_INTAKE_v1 (Todd 2026-11-29) - the intake for commercial loan brokers who want to offer Personal
+// Guarantee Insurance to their clients. Same shape as the partner intake for banks and lenders, with the questions
+// that matter for a broker: where the firm works, whether it holds an insurance producer licence, the deals it places
+// and with which lenders. Opened from our email link (?t= starts it filled in) or directly. Brokers are recorded but
+// not put on the PGI register until the broker arrangement with PGI America Ltd. is settled.
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { apiRequest } from "../api/request";
+import { Checks, Field, H2, INPUT, LABEL, PRODUCTS, PersonFields, INTAKE_ATTEST, INTAKE_CONSENT } from "./PartnerIntake";
+
+type Person = { name: string; title: string; email: string; phone: string };
+const P = (): Person => ({ name: "", title: "", email: "", phone: "" });
+export const BROKER_TELL = ["In conversation", "A link we share", "A handout", "In our proposals"];
+const BOX = "h-5 w-5 flex-none accent-[#0B1F3A]";
+
+export default function BrokerIntake() {
+  const [params] = useSearchParams();
+  const t = params.get("t") ?? "";
+  const [firm, setFirm] = useState({ legal_name: "", website: "", country: "", head_office: "", regions: "" });
+  const [broker, setBroker] = useState({ licensed: "", deals_per_year: "", lenders_used: "" });
+  const [deals, setDeals] = useState({ products: [] as string[], loan_size: "", guaranteed_loans_per_year: "", guarantee_stalls: "" });
+  const [people, setPeople] = useState({ decision_maker: P(), daily: P() });
+  const [existing, setExisting] = useState({ has_agreement: "", with: "", since: "" });
+  const [tell, setTell] = useState<string[]>([]);
+  const [submitter, setSubmitter] = useState<Person>(P());
+  const [attest, setAttest] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const [problems, setProblems] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!t) return;
+    apiRequest<{ contact: { name?: string; title?: string; email?: string; phone?: string; company?: string; website?: string; country?: string } | null }>(
+      `/api/v1/bi/public/partner-intake?t=${encodeURIComponent(t)}`,
+    ).then((r) => {
+      const c = r?.contact;
+      if (!c) return;
+      setSubmitter({ name: c.name ?? "", title: c.title ?? "", email: c.email ?? "", phone: c.phone ?? "" });
+      setFirm((x) => ({ ...x, legal_name: c.company ?? "", website: c.website ?? "", country: (c.country ?? "").toUpperCase().slice(0, 2) }));
+    }).catch(() => undefined);
+  }, [t]);
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setProblems([]);
+    try {
+      await apiRequest("/api/v1/bi/public/partner-intake", {
+        method: "POST",
+        body: JSON.stringify({
+          t: t || undefined,
+          answers: {
+            kind: "broker",
+            institution: { ...firm, type: "Commercial loan broker" },
+            lending: deals, broker, people, existing, setup: { awareness: tell }, submitter, attest, consent,
+          },
+        }),
+      });
+      setDone(true);
+      window.scrollTo(0, 0);
+    } catch (err) {
+      const detail = (err as { detail?: { problems?: string[] } })?.detail;
+      setProblems(detail?.problems?.length ? detail.problems : ["We could not send the form. Please try again."]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (done) {
+    return (
+      <main className="bi-light min-h-screen bg-white text-[#0B1F3A]" style={{ colorScheme: "light" }}><div className="mx-auto max-w-2xl px-5 py-16">
+        <h1 className="text-3xl font-bold text-[#0B1F3A]">Thank you</h1>
+        <p className="mt-4 text-bf-body">We have your details. Someone from Boreal Risk Management will contact you shortly about next steps.</p>
+      </div></main>
+    );
+  }
+
+  return (
+    <main className="bi-light min-h-screen bg-white text-[#0B1F3A]" style={{ colorScheme: "light" }} data-testid="broker-intake"><div className="mx-auto max-w-3xl px-5 py-10 sm:py-12">
+      <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">For commercial loan brokers</p>
+      <h1 className="mt-2 text-3xl font-bold text-[#0B1F3A]">Broker intake</h1>
+      <p className="mt-3 text-bf-body">
+        Tell us about your firm so we can set you up to let your clients know a personal guarantee can be insured. It takes about five minutes.
+        The program, its details and its conditions come from PGI, the licensed broker.
+      </p>
+      <p className="mt-3 text-sm"><Link to="/partner-intake" className="font-semibold text-[#1e3a8a] underline">Bank or lender? Use the partner intake.</Link></p>
+      <form onSubmit={send} noValidate>
+        <h2 className={H2}>Your firm</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Legal name of the firm" value={firm.legal_name} onChange={(v) => setFirm({ ...firm, legal_name: v })} />
+          <Field label="Website" value={firm.website} onChange={(v) => setFirm({ ...firm, website: v })} />
+          <label className="block">
+            <span className={LABEL}>Country</span>
+            <select className={INPUT} value={firm.country} onChange={(e) => setFirm({ ...firm, country: e.target.value })}>
+              <option value="">Choose one</option>
+              <option value="US">United States</option>
+              <option value="CA">Canada</option>
+            </select>
+          </label>
+          <Field label="States or provinces you work in" value={firm.regions} onChange={(v) => setFirm({ ...firm, regions: v })} />
+          <Field label="Office address" value={firm.head_office} onChange={(v) => setFirm({ ...firm, head_office: v })} />
+          <label className="block">
+            <span className={LABEL}>Does your firm hold an insurance producer licence?</span>
+            <select className={INPUT} value={broker.licensed} onChange={(e) => setBroker({ ...broker, licensed: e.target.value })}>
+              <option value="">Choose one</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+              <option value="unsure">Not sure</option>
+            </select>
+          </label>
+        </div>
+
+        <h2 className={H2}>The deals you place</h2>
+        <span className={LABEL}>Loan types</span>
+        <Checks options={PRODUCTS} value={deals.products} onChange={(v) => setDeals({ ...deals, products: v })} />
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Field label="Deals you place a year (about)" value={broker.deals_per_year} onChange={(v) => setBroker({ ...broker, deals_per_year: v })} />
+          <Field label="Typical loan size" placeholder="e.g. $250,000 to $5 million" value={deals.loan_size} onChange={(v) => setDeals({ ...deals, loan_size: v })} />
+          <Field label="Of those, how many need a personal guarantee (about)" value={deals.guaranteed_loans_per_year} onChange={(v) => setDeals({ ...deals, guaranteed_loans_per_year: v })} />
+          <Field label="How often a deal stalls over the guarantee" placeholder="e.g. rarely, 1 in 10" value={deals.guarantee_stalls} onChange={(v) => setDeals({ ...deals, guarantee_stalls: v })} />
+        </div>
+        <div className="mt-3">
+          <Field label="Lenders you place with most" value={broker.lenders_used} onChange={(v) => setBroker({ ...broker, lenders_used: v })} />
+        </div>
+
+        <h2 className={H2}>Who we deal with</h2>
+        <PersonFields title="Principal or owner" value={people.decision_maker} onChange={(p) => setPeople({ ...people, decision_maker: p })} />
+        <PersonFields title="Day-to-day contact" value={people.daily} onChange={(p) => setPeople({ ...people, daily: p })} />
+
+        <h2 className={H2}>Existing arrangements</h2>
+        <span className={LABEL}>Do you currently have a signed agreement with anyone to offer or promote personal guarantee insurance?</span>
+        <div className="flex gap-6 text-[#0B1F3A]">
+          {["no", "yes"].map((v) => (
+            <label key={v} className="flex min-h-[44px] items-center gap-3">
+              <input type="radio" className={BOX} name="has_agreement" checked={existing.has_agreement === v} onChange={() => setExisting({ ...existing, has_agreement: v })} />
+              {v === "yes" ? "Yes" : "No"}
+            </label>
+          ))}
+        </div>
+        {existing.has_agreement === "yes" && (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Field label="Who is the agreement with?" value={existing.with} onChange={(v) => setExisting({ ...existing, with: v })} />
+            <Field label="Since when?" value={existing.since} onChange={(v) => setExisting({ ...existing, since: v })} />
+          </div>
+        )}
+
+        <h2 className={H2}>Telling clients</h2>
+        <span className={LABEL}>How would you let clients know the option exists?</span>
+        <Checks options={BROKER_TELL} value={tell} onChange={setTell} />
+
+        <h2 className={H2}>About you</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Your name" value={submitter.name} onChange={(v) => setSubmitter({ ...submitter, name: v })} />
+          <Field label="Your title" value={submitter.title} onChange={(v) => setSubmitter({ ...submitter, title: v })} />
+          <Field label="Your email" type="email" value={submitter.email} onChange={(v) => setSubmitter({ ...submitter, email: v })} />
+          <Field label="Your phone" type="tel" value={submitter.phone} onChange={(v) => setSubmitter({ ...submitter, phone: v })} />
+        </div>
+
+        <div className="mt-8 space-y-3 text-[#0B1F3A]">
+          <label className="flex items-start gap-3"><input className={`mt-0.5 ${BOX}`} type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} /> <span>{INTAKE_ATTEST}</span></label>
+          <label className="flex items-start gap-3"><input className={`mt-0.5 ${BOX}`} type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>{INTAKE_CONSENT.replace("my institution", "my firm")}</span></label>
+        </div>
+
+        {problems.length > 0 && (
+          <div role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 p-4 text-red-800">
+            <p className="font-semibold">Please complete:</p>
+            <ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+          </div>
+        )}
+        <button type="submit" disabled={busy} className="bf-btn bf-btn--primary mt-8 w-full text-lg sm:w-auto">{busy ? "Sending…" : "Send"}</button>
+      </form>
+    </div></main>
+  );
+}

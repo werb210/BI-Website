@@ -598,3 +598,19 @@ input[type="checkbox"]:focus-visible {
 .bi-month-affordance input[type="month"] {
   text-decoration: none !important;
 }
+
+/* BI_WEBSITE_US_PARTNERS_v1 - checkboxes and radios on the white pages (intakes, US pages): the dark-surface
+   checkbox above has a white border and is invisible on white. */
+.bi-light input[type="checkbox"] {
+  border-color: #64748b;
+  background: #fff;
+}
+.bi-light input[type="checkbox"]:checked {
+  background: #0B1F3A;
+  border-color: #0B1F3A;
+}
+.bi-light input[type="radio"] {
+  accent-color: #0B1F3A;
+  width: 22px;
+  height: 22px;
+}

@@ -4,7 +4,7 @@
 // an agreement for personal guarantee insurance (answered and confirmed), and how it would tell borrowers. Sending it
 // registers the institution with PGI as introduced by Boreal Risk Management. No rates, fees or program terms here.
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/request";
 
 type Person = { name: string; title: string; email: string; phone: string };
@@ -16,11 +16,11 @@ export const INTAKE_CONSENT =
   "I agree that Boreal Risk Management may register my institution with PGI (PGI America Ltd. in the United States, PGI Canada Ltd. in Canada) as introduced by Boreal Risk Management, and share the contact details on this form with PGI for that purpose.";
 export const INTAKE_ATTEST = "I confirm the answers on this form are accurate, including the answer about existing agreements.";
 
-const INPUT = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-[#0B1F3A]";
-const LABEL = "block text-sm font-semibold text-[#0B1F3A] mb-1";
-const H2 = "text-xl font-bold text-[#0B1F3A] mt-10 mb-3";
+export const INPUT = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-[#0B1F3A]";
+export const LABEL = "block text-sm font-semibold text-[#0B1F3A] mb-1";
+export const H2 = "text-xl font-bold text-[#0B1F3A] mt-10 mb-3";
 
-function Field({ label, value, onChange, type = "text", placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
+export function Field({ label, value, onChange, type = "text", placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
   return (
     <label className="block">
       <span className={LABEL}>{label}</span>
@@ -28,7 +28,7 @@ function Field({ label, value, onChange, type = "text", placeholder }: { label: 
     </label>
   );
 }
-function PersonFields({ title, value, onChange }: { title: string; value: Person; onChange: (p: Person) => void }) {
+export function PersonFields({ title, value, onChange }: { title: string; value: Person; onChange: (p: Person) => void }) {
   const set = (k: keyof Person) => (v: string) => onChange({ ...value, [k]: v });
   return (
     <fieldset className="mt-4 rounded-lg border border-slate-200 p-4">
@@ -42,12 +42,12 @@ function PersonFields({ title, value, onChange }: { title: string; value: Person
     </fieldset>
   );
 }
-function Checks({ options, value, onChange }: { options: string[]; value: string[]; onChange: (v: string[]) => void }) {
+export function Checks({ options, value, onChange }: { options: string[]; value: string[]; onChange: (v: string[]) => void }) {
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       {options.map((o) => (
-        <label key={o} className="flex items-center gap-2 text-[#0B1F3A]">
-          <input type="checkbox" checked={value.includes(o)} onChange={(e) => onChange(e.target.checked ? [...value, o] : value.filter((x) => x !== o))} />
+        <label key={o} className="flex min-h-[44px] items-center gap-3 text-[#0B1F3A]">
+          <input type="checkbox" className="h-5 w-5 flex-none accent-[#0B1F3A]" checked={value.includes(o)} onChange={(e) => onChange(e.target.checked ? [...value, o] : value.filter((x) => x !== o))} />
           {o}
         </label>
       ))}
@@ -103,7 +103,7 @@ export default function PartnerIntake() {
 
   if (done) {
     return (
-      <main className="min-h-screen bg-white text-[#0B1F3A]"><div className="mx-auto max-w-2xl px-4 py-16">
+      <main className="bi-light min-h-screen bg-white text-[#0B1F3A]" style={{ colorScheme: "light" }}><div className="mx-auto max-w-2xl px-4 py-16">
         <h1 className="text-3xl font-bold text-[#0B1F3A]">Thank you</h1>
         <p className="mt-4 text-bf-body">We have your details. Someone from Boreal Risk Management will contact you shortly about next steps.</p>
       </div></main>
@@ -111,13 +111,14 @@ export default function PartnerIntake() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-[#0B1F3A]"><div className="mx-auto max-w-3xl px-4 py-12">
+    <main className="bi-light min-h-screen bg-white text-[#0B1F3A]" style={{ colorScheme: "light" }}><div className="mx-auto max-w-3xl px-5 py-10 sm:py-12">
       <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">For banks and lenders</p>
       <h1 className="mt-2 text-3xl font-bold text-[#0B1F3A]">Partner intake</h1>
       <p className="mt-3 text-bf-body">
         Tell us about your institution so we can set you up to make your borrowers aware of Personal Guarantee Insurance. It takes about five minutes.
         The program, its details and its conditions come from PGI, the licensed broker.
       </p>
+      <p className="mt-3 text-sm"><Link to="/broker-intake" className="font-semibold text-[#1e3a8a] underline">Commercial loan broker? Use the broker intake.</Link></p>
       <form onSubmit={send} noValidate>
         <h2 className={H2}>Your institution</h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -155,9 +156,12 @@ export default function PartnerIntake() {
 
         <h2 className={H2}>Who we deal with</h2>
         <PersonFields title="Decision-maker for this program" value={people.decision_maker} onChange={(p) => setPeople({ ...people, decision_maker: p })} />
+        <details className="mt-4 rounded-lg border border-slate-200 p-4">
+          <summary className="cursor-pointer text-base font-semibold text-[#1e3a8a]">Add the signer, day-to-day and compliance contacts (optional)</summary>
         <PersonFields title="Who signs the partner agreement" value={people.signer} onChange={(p) => setPeople({ ...people, signer: p })} />
         <PersonFields title="Day-to-day contact" value={people.daily} onChange={(p) => setPeople({ ...people, daily: p })} />
         <PersonFields title="Compliance contact" value={people.compliance} onChange={(p) => setPeople({ ...people, compliance: p })} />
+        </details>
         <div className="mt-3 max-w-xs">
           <Field label="Loan officers who need access" value={people.loan_officers} onChange={(v) => setPeople({ ...people, loan_officers: v })} />
         </div>
@@ -166,8 +170,8 @@ export default function PartnerIntake() {
         <span className={LABEL}>Do you currently have a signed agreement with anyone to offer or promote personal guarantee insurance?</span>
         <div className="flex gap-6 text-[#0B1F3A]">
           {["no", "yes"].map((v) => (
-            <label key={v} className="flex items-center gap-2">
-              <input type="radio" name="has_agreement" checked={existing.has_agreement === v} onChange={() => setExisting({ ...existing, has_agreement: v })} />
+            <label key={v} className="flex min-h-[44px] items-center gap-3">
+              <input type="radio" className="h-5 w-5 accent-[#0B1F3A]" name="has_agreement" checked={existing.has_agreement === v} onChange={() => setExisting({ ...existing, has_agreement: v })} />
               {v === "yes" ? "Yes" : "No"}
             </label>
           ))}
@@ -214,8 +218,8 @@ export default function PartnerIntake() {
         </div>
 
         <div className="mt-8 space-y-3 text-[#0B1F3A]">
-          <label className="flex items-start gap-2"><input className="mt-1" type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} /> <span>{INTAKE_ATTEST}</span></label>
-          <label className="flex items-start gap-2"><input className="mt-1" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>{INTAKE_CONSENT}</span></label>
+          <label className="flex items-start gap-3"><input className="mt-0.5 h-5 w-5 flex-none accent-[#0B1F3A]" type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} /> <span>{INTAKE_ATTEST}</span></label>
+          <label className="flex items-start gap-3"><input className="mt-0.5 h-5 w-5 flex-none accent-[#0B1F3A]" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>{INTAKE_CONSENT}</span></label>
         </div>
 
         {problems.length > 0 && (
@@ -224,7 +228,7 @@ export default function PartnerIntake() {
             <ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
           </div>
         )}
-        <button type="submit" disabled={busy} className="bf-btn mt-8">{busy ? "Sending…" : "Send"}</button>
+        <button type="submit" disabled={busy} className="bf-btn bf-btn--primary mt-8 w-full text-lg sm:w-auto">{busy ? "Sending…" : "Send"}</button>
       </form>
     </div></main>
   );

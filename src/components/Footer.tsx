@@ -36,7 +36,8 @@ export default function Footer() {
             <ul className="list-none p-0 m-0 text-sm leading-loose">
               <li><Link to={APPLY_PATH} className="text-white/75 no-underline">Apply now</Link></li>
               <li><Link to="/contact" className="text-white/75 no-underline">Contact us</Link></li>
-              <li><a href="https://www.boreal.financial" target="_blank" rel="noopener noreferrer" className="text-white/75 no-underline">Visit Boreal Financial</a></li>
+              <li><Link to="/us-lenders" className="text-white/75 no-underline">US banks and lenders</Link></li>
+              <li><Link to="/us-brokers" className="text-white/75 no-underline">US loan brokers</Link></li>
             </ul>
           </div>
           <div>
