@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const read = (f: string) => readFileSync(`src/${f}`, "utf8");
-const PAGES = ["pages/Home.tsx", "pages/USLenders.tsx", "components/Footer.tsx", "components/Header.tsx", "pages/ReferralLandingPgi.tsx", "pages/Terms.tsx"];
+const PAGES = ["pages/Home.tsx", "pages/USLenders.tsx", "pages/PartnerIntake.tsx", "pages/PgiRegister.tsx", "components/Footer.tsx", "components/Header.tsx", "pages/ReferralLandingPgi.tsx", "pages/Terms.tsx"];
 const BANNED = [
   /2\.6%|2\.7%|~2%|about 2%|1\.5.{0,3}3\.0%/,
   /\$50K|\$50,000 of EBITDA|12\+ months|EBITDA and 12/,
