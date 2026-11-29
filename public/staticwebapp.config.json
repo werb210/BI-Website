@@ -96,6 +96,13 @@
       }
     },
     {
+      "route": "/broker-intake",
+      "rewrite": "/broker-intake/index.html",
+      "headers": {
+        "Cache-Control": "no-cache"
+      }
+    },
+    {
       "route": "/partner-intake",
       "rewrite": "/partner-intake/index.html",
       "headers": {

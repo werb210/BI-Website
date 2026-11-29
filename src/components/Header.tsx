@@ -10,7 +10,10 @@ import { Link } from "react-router-dom";
 import logoUrl from "../assets/logo-boreal-mountains-white.svg";
 
 // BI_WEBSITE_OWN_APPLICATION_v1 - "Get Started" opens our own application form.
+// BI_WEBSITE_US_PARTNERS_v1 (Todd 2026-11-29) - "Visit Boreal Financial" removed; US banks, lenders and brokers get
+// their own link.
 const navItems = [
+  { to: "/us", label: "US partners" },
   { to: "/lender/login", label: "Lender Login" },
 ];
 import { APPLY_PATH } from "../lib/pgiPartner";
@@ -45,14 +48,6 @@ export default function Header() {
             </Link>
           ))}
           {/* BI_WEBSITE_NO_REFERRER_LOGIN_v1 (Todd, 2026-11-19) - referrer login lives on boreal.financial only. */}
-          <a
-            href="https://www.boreal.financial"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-4 text-sm font-semibold text-white no-underline"
-          >
-            Visit Boreal Financial
-          </a>
           <Link
             to={APPLY_PATH}
             className="rounded-full bg-blue-600 px-5 py-2 font-medium text-white no-underline hover:bg-blue-700"
@@ -79,15 +74,6 @@ export default function Header() {
               {item.label}
             </Link>
           ))}
-          <a
-            href="https://www.boreal.financial"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="py-1.5 text-base text-white/90 no-underline"
-            onClick={() => setOpen(false)}
-          >
-            Visit Boreal Financial
-          </a>
           <Link
             to={APPLY_PATH}
             className="rounded-full bg-blue-600 px-5 py-2 text-center font-medium text-white no-underline hover:bg-blue-700"

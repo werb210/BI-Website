@@ -1,4 +1,4 @@
-// BI_WEBSITE_US_AUDIENCE_v2 - two short United States pages, one for banks and lenders (/us-lenders) and one for
+// BI_WEBSITE_US_AUDIENCE_v2 (rewritten by BI_WEBSITE_US_PARTNERS_v1) - two United States pages, one for banks and lenders (/us-lenders) and one for
 // commercial loan brokers (/us-brokers). They are opened on a phone from a rep's QR code at an event, so each one
 // asks for one thing first (an email or a mobile), then says what Personal Guarantee Insurance is, what the OCC has
 // said about it, and how that reader can use it: in underwriting for a lender, to win and close business for a broker.
@@ -25,60 +25,90 @@ export function quickContact(raw: string): { email: string } | { phone: string }
 
 export type Audience = "lender" | "broker";
 type Copy = {
-  path: string; other: { path: string; label: string }; eyebrow: string; h1: string; lead: string; placeholder: string; leadCompany: string;
-  occNote: string; useTitle: string; uses: Array<[string, string]>; steps: Array<[string, string]>; links: Array<[string, string]>;
+  path: string; other: { path: string; label: string }; eyebrow: string; h1: string; lead: string; intake: { path: string; label: string };
+  placeholder: string; leadCompany: string; occNote: string; product: string;
+  opportunityTitle: string; opportunity: Array<[string, string]>; borrowerTitle: string; borrower: string;
+  partTitle: string; part: Array<[string, string]>; steps: Array<[string, string]>;
 };
-// BI_WEBSITE_PGI_COMPLIANCE_v1 (2026-11-19) - rewritten after PGI's written notice. In the United States the program
-// will be arranged by PGI America Ltd. under a separate agreement and is not live yet, so these pages publish no rates,
-// limits, shares, insurer, eligibility rules, loan types or dates. A lender is only asked to make borrowers
-// aware the option exists; the policy is never tied to the credit decision. No compensation talk.
+// BI_WEBSITE_US_PARTNERS_v1 (Todd 2026-11-29) - US banks, lenders and brokers can sign up as partners now. The pages
+// explain the timing (from PGI America Ltd.'s November 2026 one-pager), the product, the opportunity for the partner
+// and how the option helps a deal close, and send the reader to the partner or broker intake.
+// Still under PGI's rules (BI_WEBSITE_PGI_COMPLIANCE_v1): no rates, limits, shares, excess amounts, insurer name or
+// eligibility rules; no pay figures (Todd: "opportunity, no numbers" - PGI America Ltd. sets the terms);
+// the lender only makes borrowers aware; the policy is optional, never a condition and never part of the credit
+// decision; no claims that it improves the guarantee or the recovery.
+export const US_TIMELINE: Array<[string, string, string]> = [
+  ["Now", "Partners sign up", "Send the intake, sign the partner agreement and get set up before launch."],
+  ["January 1, 2027", "US quotes open", "Business owners can ask PGI America Ltd. for a quote."],
+  ["March 1, 2027", "US policies can start", "The first United States policies can take effect."],
+];
 export const US_COPY: Record<Audience, Copy> = {
   lender: {
     path: "/us-lenders", other: { path: "/us-brokers", label: "I am a loan broker" },
     eyebrow: "For United States banks and lenders",
-    h1: "Personal Guarantee Insurance is coming to the United States.",
-    lead: "Personal Guarantee Insurance can cap a business owner's personal loss on a personal guarantee given to a recognised lender on a business loan. In the United States it will be arranged by PGI America Ltd. Leave your details and we will make sure you hear when it is available.",
+    h1: "Offer Personal Guarantee Insurance to your business borrowers.",
+    lead: "Personal Guarantee Insurance opens in the United States in 2027 through PGI America Ltd. Banks and lenders are signing up as partners now, so they are ready on day one.",
+    intake: { path: "/partner-intake", label: "Become a partner" },
     placeholder: "you@yourbank.com or (512) 555-0142", leadCompany: "US lender page (event)",
     occNote: "Any bank that wants to make customers aware of PGI still needs to complete its own due diligence.",
-    useTitle: "The lender's part",
-    uses: [
-      ["Make borrowers aware it exists", "A lender can let business owners know the option exists. That is all."],
+    product: "In the United States it is for personal guarantees on SBA and conventional business loans, insured by an insurer rated A (Excellent) by AM Best. The limits, pricing and conditions come from PGI America Ltd., the licensed broker.",
+    opportunityTitle: "The opportunity for your institution",
+    opportunity: [
+      ["A new source of non-interest income", "Partner institutions can earn from the program. PGI America Ltd. sets the terms; we walk you through them."],
+      ["Be first in your market", "Few US lenders can offer it. Partners signed up before launch can offer it from the first day."],
+      ["Something new for business owners", "Owners who sign personal guarantees rarely know the risk can be insured. You can tell them it can."],
+      ["We do the set-up", "The intake, the partner agreement, borrower materials and training for your loan officers."],
+    ],
+    borrowerTitle: "How it helps your deals",
+    borrower: "The personal guarantee is often the hardest part of a business loan to sign. When an owner hesitates, letting them know the guarantee can be insured gives them an option to consider, which can help them say yes and close. It is always the borrower's choice: never a condition of a loan and never part of your credit decision.",
+    partTitle: "The lender's part",
+    part: [
+      ["Make borrowers aware it exists", "Your role is to let business owners know the option exists."],
       ["Optional, and separate from credit", "It is the borrower's choice. It is never a condition of a loan and never part of the credit decision."],
-      ["Details come from PGI", "The offer, the program details and the conditions come from PGI America Ltd., the licensed broker."],
+      ["Details come from PGI", "Quotes, policies and conditions come from PGI America Ltd., the licensed broker."],
     ],
     steps: [
-      ["Leave your details", "We will tell you when the US program is available."],
-      ["PGI America Ltd. publishes the program", "Program details are set and published by PGI, not by us."],
-      ["Borrowers decide for themselves", "Interested owners go to PGI for the details."],
+      ["Send the partner intake", "Five minutes: who you are, how you lend and who we deal with."],
+      ["We set you up", "The partner agreement with PGI America Ltd., your materials and loan officer training."],
+      ["Make borrowers aware from 2027", "From January 1, 2027 interested owners go to PGI America Ltd. for a quote."],
     ],
-    links: [],
   },
   broker: {
     path: "/us-brokers", other: { path: "/us-lenders", label: "I work at a bank or lender" },
     eyebrow: "For United States commercial loan brokers",
-    h1: "Personal Guarantee Insurance is coming to the United States.",
-    lead: "Personal Guarantee Insurance can cap a business owner's personal loss on a personal guarantee given to a recognised lender on a business loan. In the United States it will be arranged by PGI America Ltd. Leave your details and we will make sure you hear when it is available.",
+    h1: "Offer Personal Guarantee Insurance to your clients.",
+    lead: "Personal Guarantee Insurance opens in the United States in 2027 through PGI America Ltd. Commercial loan brokers are signing up as partners now, so they are ready on day one.",
+    intake: { path: "/broker-intake", label: "Become a broker partner" },
     placeholder: "you@yourfirm.com or (512) 555-0142", leadCompany: "US broker page (event)",
     occNote: "Banks you work with will make their own decisions and complete their own due diligence.",
-    useTitle: "Your part",
-    uses: [
-      ["Let clients know it exists", "Many business owners do not know a personal guarantee can be insured. You can tell them the option exists."],
-      ["You never sell insurance", "Do not quote, sell or negotiate insurance. The offer and the details come from PGI America Ltd., the licensed broker."],
+    product: "In the United States it is for personal guarantees on SBA and conventional business loans, insured by an insurer rated A (Excellent) by AM Best. The limits, pricing and conditions come from PGI America Ltd., the licensed broker.",
+    opportunityTitle: "The opportunity for your firm",
+    opportunity: [
+      ["A new line of revenue", "Broker partners can earn from the program. PGI America Ltd. sets the terms; we walk you through them."],
+      ["Stand out to clients", "Most owners have never heard that a personal guarantee can be insured. You can be the one who tells them."],
+      ["Ready on day one", "Partners signed up before launch can offer it from the first day."],
+      ["We do the set-up", "The intake, the partner agreement and client materials."],
+    ],
+    borrowerTitle: "How it helps your deals",
+    borrower: "Deals stall when an owner will not sign the personal guarantee. Letting them know the guarantee can be insured gives them an option to consider, which can help them say yes and close. It is always the client's choice and never a condition of a loan.",
+    partTitle: "Your part",
+    part: [
+      ["Let clients know it exists", "Your role is to tell clients the option exists and point them to PGI America Ltd."],
+      ["Quotes come from PGI", "PGI America Ltd., the licensed broker, quotes and issues the policy."],
       ["Optional for the client", "It is the client's choice and is never a condition of a loan."],
     ],
     steps: [
-      ["Leave your details", "We will tell you when the US program is available."],
-      ["PGI America Ltd. publishes the program", "Program details are set and published by PGI, not by us."],
-      ["Clients decide for themselves", "Interested owners go to PGI for the details."],
+      ["Send the broker intake", "Five minutes: your firm, the deals you place and who we deal with."],
+      ["We set you up", "The partner agreement with PGI America Ltd. and your client materials."],
+      ["Tell clients from 2027", "From January 1, 2027 interested owners go to PGI America Ltd. for a quote."],
     ],
-    links: [],
   },
 };
 
-const H2 = "text-2xl font-bold text-[#0B1F3A]";
-const BODY = "mt-3 text-bf-body";
+const H2 = "text-2xl font-bold leading-tight text-[#0B1F3A] sm:text-3xl";
+const BODY = "mt-3 text-base leading-relaxed text-bf-body";
 const INPUT = "w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base text-[#0B1F3A]";
-const OUTLINE = "bf-btn bf-btn--secondary !border-[#0B1F3A] !text-[#0B1F3A]";
+const DARK_BTN = "bf-btn w-full !border-[#0B1F3A] !text-[#0B1F3A] sm:w-auto";
 
 export function USAudiencePage({ audience }: { audience: Audience }) {
   const copy = US_COPY[audience];
@@ -92,6 +122,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
   const visitor = contactToken(params.get("c"));
   const bookUrl = rep ? bookUrlFor(rep) : BOOK_A_CALL_URL;
   const otherPath = copy.other.path + (rep ? `?rep=${rep}` : "");
+  const intakePath = copy.intake.path + (params.get("t") ? `?t=${encodeURIComponent(params.get("t") ?? "")}` : "");
   useEffect(() => {
     if (visitor) void apiRequest("/api/v1/field/visit", { method: "POST", body: JSON.stringify({ c: visitor }) }).catch(() => {});
   }, [visitor]);
@@ -111,40 +142,81 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
     } finally { setBusy(false); }
   }
 
+  const BecomePartner = ({ className = "" }: { className?: string }) => (
+    <Link to={intakePath} className={`bf-btn bf-btn--primary w-full text-lg sm:w-auto ${className}`} onClick={() => track(audience === "broker" ? "us_brokers_intake" : "us_lenders_intake")} data-testid="us-become-partner">
+      {copy.intake.label}
+    </Link>
+  );
+
   return (
-    <main className="min-h-screen bg-white text-[#0B1F3A]" data-testid={audience === "broker" ? "us-brokers" : "us-lenders"}>
+    <main style={{ colorScheme: "light" }} className="bi-light min-h-screen bg-white text-[#0B1F3A]" data-testid={audience === "broker" ? "us-brokers" : "us-lenders"}>
       <section className="bg-bf-bg">
-        <div className="mx-auto max-w-3xl px-5 py-8 text-center sm:py-14">
-          <p className="text-sm font-semibold uppercase tracking-widest text-bf-cta">{copy.eyebrow}</p>
-          <h1 className="mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl">{copy.h1}</h1>
+        <div className="mx-auto max-w-3xl px-5 py-10 text-center sm:py-16">
+          <p className="text-xs font-semibold uppercase tracking-widest text-bf-cta sm:text-sm">{copy.eyebrow}</p>
+          <h1 className="mt-3 text-[2rem] font-bold leading-tight text-white sm:text-5xl">{copy.h1}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-bf-textMuted sm:text-lg">{copy.lead}</p>
-          <form onSubmit={send} noValidate aria-label="Send me the details" className="mx-auto mt-6 max-w-xl rounded-2xl bg-white p-4 text-left">
-            <label className="block text-sm font-semibold text-[#0B1F3A]" htmlFor="us-quick">Your email or mobile, and we will send you the details</label>
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-              <input id="us-quick" className={`${INPUT} flex-1`} inputMode="email" autoComplete="email" placeholder={copy.placeholder} value={quick} onChange={(e) => setQuick(e.target.value)} />
-              <button type="submit" disabled={busy} className="bf-btn bf-btn--primary flex-none">{busy ? "Sending..." : "Send me the details"}</button>
-            </div>
-            {status ? <p role={status.ok ? "status" : "alert"} className={`mt-2 text-sm font-semibold ${status.ok ? "text-green-700" : "text-red-700"}`}>{status.text}</p> : null}
-            <p className="mt-2 text-xs text-slate-600">{US_LENDERS_QUICK_CONSENT}</p>
-          </form>
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <a href={bookUrl} target="_blank" rel="noopener noreferrer" className="bf-btn bf-btn--secondary" onClick={() => track("us_lenders_book_call")}>Book a call</a>
-            <a href="/boreal-pgi.vcf" download="Boreal-PGI.vcf" className="bf-btn bf-btn--secondary" onClick={() => track("us_lenders_save_contact")}>Save our contact</a>
-            <a href={OPERATOR_PHONE_HREF} className="bf-btn bf-btn--secondary">Call {OPERATOR_PHONE_DISPLAY}</a>
+          <div className="mx-auto mt-7 flex max-w-md flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center">
+            <BecomePartner />
+            <a href={bookUrl} target="_blank" rel="noopener noreferrer" className="bf-btn bf-btn--secondary w-full sm:w-auto" onClick={() => track("us_lenders_book_call")}>Book a call</a>
           </div>
-          <p className="mt-4 text-sm"><Link to={otherPath} className="text-white underline">{copy.other.label}</Link></p>
+          <p className="mt-5 text-sm text-bf-textMuted">
+            <a href={OPERATOR_PHONE_HREF} className="text-white underline">Call {OPERATOR_PHONE_DISPLAY}</a>
+            <span aria-hidden="true"> · </span>
+            <Link to={otherPath} className="text-white underline">{copy.other.label}</Link>
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-5 py-10" data-testid="us-timeline">
+        <h2 className={H2}>When it starts</h2>
+        <ol className="mt-6 space-y-4 border-l-2 border-bf-cta pl-5">
+          {US_TIMELINE.map(([when, what, detail]) => (
+            <li key={when} className="relative">
+              <span aria-hidden="true" className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-bf-cta" />
+              <div className="text-sm font-semibold uppercase tracking-wide text-bf-ctaInk">{when}</div>
+              <div className="text-lg font-semibold">{what}</div>
+              <div className="text-sm text-bf-body">{detail}</div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="border-y border-bf-line bg-bf-mist">
+        <div className="mx-auto max-w-3xl px-5 py-10">
+          <h2 className={H2}>What PGI is</h2>
+          <p className={BODY}>When a business borrows, the owners are often asked to guarantee the loan personally. Personal Guarantee Insurance covers a personal guarantee given to a recognised lender on a business loan, and can cap the owner&apos;s personal loss from an insolvency event. It does not prevent default, insolvency or lender enforcement, and it does not protect all of the owner&apos;s assets.</p>
+          <p className={BODY}>{copy.product}</p>
         </div>
       </section>
 
       <section className="mx-auto max-w-3xl px-5 py-10">
-        <h2 className={H2}>What PGI is</h2>
-        <p className={BODY}>When a business borrows, the owners are often asked to guarantee the loan personally. Personal Guarantee Insurance covers a personal guarantee given to a recognised lender on a business loan, and can cap the owner&apos;s personal loss from an insolvency event. It does not prevent default, insolvency or lender enforcement, and it does not protect all of the owner&apos;s assets. The policy terms and conditions come from PGI.</p>
+        <h2 className={H2}>{copy.opportunityTitle}</h2>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          {copy.opportunity.map(([t, d]) => (<li key={t} className="rounded-2xl border border-bf-line p-4"><div className="font-semibold">{t}</div><div className="mt-1 text-sm leading-relaxed text-bf-body">{d}</div></li>))}
+        </ul>
+        <div className="mt-6"><BecomePartner /></div>
       </section>
 
+      <section className="border-y border-bf-line bg-bf-mist">
+        <div className="mx-auto max-w-3xl px-5 py-10">
+          <h2 className={H2}>{copy.borrowerTitle}</h2>
+          <p className={BODY}>{copy.borrower}</p>
+          <h3 className="mt-8 text-xl font-bold">{copy.partTitle}</h3>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            {copy.part.map(([t, d]) => (<li key={t} className="rounded-2xl border border-bf-line bg-white p-4"><div className="font-semibold">{t}</div><div className="mt-1 text-sm leading-relaxed text-bf-body">{d}</div></li>))}
+          </ul>
+        </div>
+      </section>
 
-      <section className="mx-auto max-w-3xl px-5 pb-10" data-testid="us-timeline">
-        <h2 className={H2}>When it starts</h2>
-        <p className={BODY}>The US program is not available yet. PGI America Ltd. will publish the program and its start date. Program details may change before launch, so we do not publish them.</p>
+      <section id="how" className="mx-auto max-w-3xl px-5 py-10">
+        <h2 className={H2}>How to become a partner</h2>
+        <ol className="mt-5 grid gap-3 sm:grid-cols-3">
+          {copy.steps.map(([t, d], i) => (<li key={t} className="rounded-2xl border border-bf-line p-4"><div className="text-xl font-bold text-bf-ctaInk">{i + 1}</div><div className="mt-1 font-semibold">{t}</div><div className="mt-1 text-sm leading-relaxed text-bf-body">{d}</div></li>))}
+        </ol>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <BecomePartner />
+          <a href={bookUrl} target="_blank" rel="noopener noreferrer" className={DARK_BTN}>Book a call with us</a>
+        </div>
       </section>
 
       <section className="border-y border-bf-line bg-bf-mist">
@@ -158,27 +230,20 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
       </section>
 
       <section className="mx-auto max-w-3xl px-5 py-10">
-        <h2 className={H2}>{copy.useTitle}</h2>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-          {copy.uses.map(([t, d]) => (<li key={t} className="rounded-2xl border border-bf-line p-4"><div className="font-semibold">{t}</div><div className="mt-1 text-sm text-bf-body">{d}</div></li>))}
-        </ul>
-      </section>
-
-      <section id="how" className="border-y border-bf-line bg-bf-mist">
-        <div className="mx-auto max-w-3xl px-5 py-10">
-          <h2 className={H2}>How it works</h2>
-          <ol className="mt-5 grid gap-3 sm:grid-cols-3">
-            {copy.steps.map(([t, d], i) => (<li key={t} className="rounded-2xl border border-bf-line bg-white p-4"><div className="text-xl font-bold text-bf-ctaInk">{i + 1}</div><div className="mt-1 font-semibold">{t}</div><div className="mt-1 text-sm text-bf-body">{d}</div></li>))}
-          </ol>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <a href={bookUrl} target="_blank" rel="noopener noreferrer" className="bf-btn bf-btn--primary">Book a call with us</a>
-            {copy.links.map(([to, label]) => <Link key={to} to={to} className={OUTLINE}>{label}</Link>)}
+        <form onSubmit={send} noValidate aria-label="Send me the details" className="rounded-2xl border border-bf-line p-4 sm:p-5">
+          <label className="block text-base font-semibold text-[#0B1F3A]" htmlFor="us-quick">Not ready yet? Leave your email or mobile and we will send you the details.</label>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input id="us-quick" className={`${INPUT} flex-1`} inputMode="email" autoComplete="email" placeholder={copy.placeholder} value={quick} onChange={(e) => setQuick(e.target.value)} />
+            <button type="submit" disabled={busy} className={`${DARK_BTN} flex-none`}>{busy ? "Sending..." : "Send me the details"}</button>
           </div>
-        </div>
+          {status ? <p role={status.ok ? "status" : "alert"} className={`mt-2 text-sm font-semibold ${status.ok ? "text-green-700" : "text-red-700"}`}>{status.text}</p> : null}
+          <p className="mt-2 text-xs text-slate-600">{US_LENDERS_QUICK_CONSENT}</p>
+        </form>
+        <p className="mt-4"><a href="/boreal-pgi.vcf" download="Boreal-PGI.vcf" className="text-sm font-semibold text-[#1e3a8a] underline" onClick={() => track("us_lenders_save_contact")}>Save our contact</a></p>
       </section>
 
-      <section className="mx-auto max-w-3xl px-5 py-8">
-        <p className="text-xs text-bf-body">Boreal Risk Management, a trade name of 2630108 Alberta Ltd., makes introductions only. We are not a licensed insurance producer, broker, agent or insurer, and we do not quote, sell, negotiate or bind insurance. In the United States, Personal Guarantee Insurance will be arranged by PGI America Ltd.; it is not yet available. Boreal Risk Management is not affiliated with the Office of the Comptroller of the Currency.</p>
+      <section className="mx-auto max-w-3xl px-5 pb-10">
+        <p className="text-xs leading-relaxed text-bf-body">Boreal Risk Management, a trade name of 2630108 Alberta Ltd., makes introductions only. We are not a licensed insurance producer, broker, agent or insurer, and we do not quote, sell, negotiate or bind insurance. In the United States, Personal Guarantee Insurance will be arranged by PGI America Ltd., the licensed broker, from 2027; partner terms are set by PGI America Ltd. Dates are PGI America Ltd.&apos;s and may change. Boreal Risk Management is not affiliated with the Office of the Comptroller of the Currency.</p>
       </section>
     </main>
   );

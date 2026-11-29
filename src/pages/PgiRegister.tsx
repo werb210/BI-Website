@@ -62,11 +62,11 @@ export default function PgiRegister() {
     a.click();
   };
 
-  if (err) return <main className="min-h-screen bg-white text-[#0B1F3A]"><div className="mx-auto max-w-2xl px-4 py-16"><h1 className="text-2xl font-bold text-[#0B1F3A]">PGI register</h1><p className="mt-4 text-bf-body">{err}</p></div></main>;
-  if (!data) return <main className="min-h-screen bg-white text-[#0B1F3A]"><div className="mx-auto max-w-2xl px-4 py-16"><p className="text-bf-body">Loading…</p></div></main>;
+  if (err) return <main className="bi-light min-h-screen bg-white text-[#0B1F3A]" style={{ colorScheme: "light" }}><div className="mx-auto max-w-2xl px-4 py-16"><h1 className="text-2xl font-bold text-[#0B1F3A]">PGI register</h1><p className="mt-4 text-bf-body">{err}</p></div></main>;
+  if (!data) return <main className="bi-light min-h-screen bg-white text-[#0B1F3A]" style={{ colorScheme: "light" }}><div className="mx-auto max-w-2xl px-4 py-16"><p className="text-bf-body">Loading…</p></div></main>;
 
   return (
-    <main className="min-h-screen bg-white text-[#0B1F3A]"><div className="mx-auto max-w-7xl px-4 py-10">
+    <main className="bi-light min-h-screen bg-white text-[#0B1F3A]" style={{ colorScheme: "light" }}><div className="mx-auto max-w-7xl px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Boreal Risk Management · read only</p>

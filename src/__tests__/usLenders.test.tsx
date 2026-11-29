@@ -34,7 +34,18 @@ describe("the United States lender and broker pages", () => {
     expect(screen.getByText("Make borrowers aware it exists")).toBeTruthy();
     cleanup(); broker();
     expect(screen.getByRole("heading", { name: "Your part" })).toBeTruthy();
-    expect(screen.getByText("You never sell insurance")).toBeTruthy();
+    expect(screen.getByText("Quotes come from PGI")).toBeTruthy();
+  });
+
+  // BI_WEBSITE_US_PARTNERS_v1 - partners sign up now: the first button opens the right intake, and the timeline is PGI America's.
+  it("leads with Become a partner, opening the partner or broker intake, and shows the 2027 timeline", () => {
+    lender();
+    const first = screen.getAllByTestId("us-become-partner")[0]!;
+    expect(first.getAttribute("href")).toBe("/partner-intake");
+    expect(screen.getByText("January 1, 2027")).toBeTruthy();
+    expect(screen.getByText("March 1, 2027")).toBeTruthy();
+    cleanup(); broker();
+    expect(screen.getAllByTestId("us-become-partner")[0]!.getAttribute("href")).toBe("/broker-intake");
   });
 
   it("each page links to the other and keeps the rep's code", () => {
@@ -49,19 +60,17 @@ describe("the United States lender and broker pages", () => {
     expect(src).not.toMatch(/Markel/);
     expect(src).not.toMatch(/commission|% of premium|referral fee/i);
     expect(src).toMatch(/PGI America Ltd\./);
-    expect(src).not.toMatch(/EBITDA|\$5,000,000|90%|deductible|revenue share|stronger guarant|additional insured|January 1, 2027/i);
+    expect(src).not.toMatch(/EBITDA|\$5,000,000|90%|deductible|revenue share|stronger guarant|additional insured/i); // BI_WEBSITE_US_PARTNERS_v1 - Todd: the timeline from PGI America's one-pager is published
     expect(JSON.stringify(US_COPY)).not.toMatch(/guarantee[sd]? approval|risk[- ]free/i);
   });
 
-  it("asks for one thing first: an email or a mobile, in one box, before any button", async () => {
+  it("still takes just an email or a mobile for anyone not ready to sign up", async () => {
     expect(quickContact("pat@firstsample.example")).toEqual({ email: "pat@firstsample.example" });
     expect(quickContact(" (512) 555-0142 ")).toEqual({ phone: "(512) 555-0142" });
     expect(quickContact("pat@")).toBeNull();
     expect(quickContact("12")).toBeNull();
     broker("/us-brokers?rep=ab12cd");
     const box = screen.getByLabelText(/email or mobile/);
-    const book = screen.getAllByRole("link", { name: /Book a call/ })[0]!;
-    expect(box.compareDocumentPosition(book) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Send me the details" }));
     expect(h.apiRequest).not.toHaveBeenCalled();
     fireEvent.change(box, { target: { value: "pat@firstsample.example" } });
