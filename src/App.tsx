@@ -31,6 +31,8 @@ import QuickApply from "./pages/QuickApply"; // BI_WEBSITE_QUICK_APPLY_v1
 import PgiConsent from "./pages/PgiConsent"; // BI_WEBSITE_PGI_CONSENT_v1
 import { MarketProvider } from "./lib/market";
 import USLenders, { USBrokers, USChooser } from "./pages/USLenders";
+import PartnerIntake from "./pages/PartnerIntake"; // BI_WEBSITE_PARTNER_INTAKE_v1
+import PgiRegister from "./pages/PgiRegister"; // BI_WEBSITE_PGI_REGISTER_v1
 import Country from "./pages/Country";
 import Score from "./pages/Score";
 import ScoreResult from "./pages/ScoreResult";
@@ -131,6 +133,8 @@ export default function App() {
             <Route path="/us-lenders" element={<USLenders />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
             <Route path="/us" element={<USChooser />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
             <Route path="/us-brokers" element={<USBrokers />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
+            <Route path="/partner-intake" element={<PartnerIntake />} />{/* BI_WEBSITE_PARTNER_INTAKE_v1 - banks and lenders */}
+            <Route path="/pgi-register" element={<PgiRegister />} />{/* BI_WEBSITE_PGI_REGISTER_v1 - read only, private link */}
             <Route path="/rep/:code" element={<Navigate to="/us" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rep pages withdrawn: they promised reps a share of commission (PGI notice point 7) */}
             <Route path="/csbfp" element={<Navigate to="/" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}
             <Route path="/resources" element={<Navigate to="/" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}

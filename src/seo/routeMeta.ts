@@ -33,6 +33,8 @@ export const ROUTES: RouteEntry[] = [
   { path: "/coverage", title: `Coverage | ${SITE_NAME}`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/why-it-matters", title: `Why PGI Matters | ${SITE_NAME}`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/us-lenders", title: `Personal Guarantee Insurance for US Banks and Lenders | ${SITE_NAME}`, description: "For United States banks and lenders: Personal Guarantee Insurance will be arranged by PGI America Ltd. and is not yet available.", sitemap: false, noindex: true },
+  { path: "/partner-intake", title: `Partner intake for banks and lenders | ${SITE_NAME}`, description: "Banks and lenders: tell us about your institution so we can set you up to make borrowers aware of Personal Guarantee Insurance.", sitemap: false, noindex: true },
+  { path: "/pgi-register", title: `PGI register | ${SITE_NAME}`, description: "Read-only register.", sitemap: false, noindex: true },
   { path: "/ca", title: `${SITE_NAME} - Personal Guarantee Insurance for Canadian Business Owners`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/usa", title: `${SITE_NAME} - Personal Guarantee Insurance for United States Business Owners`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/us", title: `Personal Guarantee Insurance for US Lenders and Brokers | ${SITE_NAME}`, description: "Personal Guarantee Insurance in the United States will be arranged by PGI America Ltd. and is not yet available.", sitemap: false, noindex: true },
