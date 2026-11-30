@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/request";
+import { formatDone, formatLive, plainNumber, type FieldFormat } from "../lib/intakeFormat";
 
 type Person = { name: string; title: string; email: string; phone: string };
 const P = (): Person => ({ name: "", title: "", email: "", phone: "" });
@@ -21,11 +22,19 @@ export const INPUT = "w-full rounded-lg border border-slate-300 bg-white px-3 py
 export const LABEL = "block text-sm font-semibold text-[#0B1F3A] mb-1";
 export const H2 = "text-xl font-bold text-[#0B1F3A] mt-10 mb-3";
 
-export function Field({ label, value, onChange, type = "text", placeholder }: { label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string }) {
+export function Field({ label, value, onChange, type = "text", placeholder, format, hint }: {
+  label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string; format?: FieldFormat; hint?: string;
+}) {
+  // BI_WEBSITE_INTAKE_FORMAT_v1 - labels stay on one line so fields side by side line up; extra help sits under the box.
+  const kind: FieldFormat = format ?? (type === "email" ? "email" : type === "tel" ? "phone" : "text");
+  const mode = kind === "money" || kind === "count" ? "numeric" : kind === "phone" ? "tel" : kind === "email" ? "email" : kind === "url" ? "url" : undefined;
   return (
     <label className="block">
-      <span className={LABEL}>{label}</span>
-      <input className={INPUT} type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <span className={`${LABEL} truncate`}>{label}</span>
+      <input className={INPUT} type={type === "number" ? "text" : type} inputMode={mode} value={value} placeholder={placeholder}
+        autoComplete={kind === "email" ? "email" : kind === "phone" ? "tel" : kind === "url" ? "url" : undefined}
+        onChange={(e) => onChange(formatLive(kind, e.target.value))} onBlur={(e) => { const d = formatDone(kind, e.target.value); if (d !== value) onChange(d); }} />
+      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
     </label>
   );
 }
@@ -63,41 +72,50 @@ export function ContactsSection({ roles, values, onChange, same, onSame }: {
   roles: Role[]; values: Record<string, Person>; onChange: (key: string, p: Person) => void;
   same: Record<string, boolean>; onSame: (key: string, v: boolean) => void;
 }) {
+  // Tabs: only "You" is needed now; the decision-maker and compliance can be added later or marked "Same as me".
+  const [tab, setTab] = useState(roles[0]?.key ?? "you");
+  const filled = (k: string) => !!(same[k] || values[k]?.name || values[k]?.email);
+  const r = roles.find((x) => x.key === tab) ?? roles[0];
+  const v = values[r.key] ?? P();
+  const set = (k: keyof Person) => (x: string) => onChange(r.key, { ...v, [k]: x });
+  const isSame = !!(r.sameAs && same[r.key]);
   return (
-    <div className="space-y-4" data-testid="intake-contacts">
-      {roles.map((r) => {
-        const v = values[r.key] ?? P();
-        const set = (k: keyof Person) => (x: string) => onChange(r.key, { ...v, [k]: x });
-        const isSame = !!(r.sameAs && same[r.key]);
-        return (
-          <div key={r.key} className="rounded-lg border border-slate-200 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-semibold text-[#0B1F3A]">{r.label}{r.required ? "" : <span className="font-normal text-slate-500"> (optional)</span>}</p>
-              {r.sameAs && (
-                <label className="flex min-h-[44px] items-center gap-2 text-sm text-[#0B1F3A]">
-                  <input type="checkbox" className="h-5 w-5 accent-[#0B1F3A]" checked={isSame} onChange={(e) => onSame(r.key, e.target.checked)} />
-                  Same as {r.sameAs}
-                </label>
-              )}
-            </div>
-            {!isSame && (
-              <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                <Field label="Name" value={v.name} onChange={set("name")} />
-                <Field label="Title" value={v.title} onChange={set("title")} />
-                <Field label="Email" type="email" value={v.email} onChange={set("email")} />
-                <Field label="Phone" type="tel" value={v.phone} onChange={set("phone")} />
-              </div>
-            )}
+    <div data-testid="intake-contacts">
+      <div role="tablist" aria-label="Contacts" className="flex gap-1 overflow-x-auto border-b border-slate-200">
+        {roles.map((x) => (
+          <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)} data-testid={`contact-tab-${x.key}`}
+            className={`flex min-h-[44px] flex-none items-center gap-2 border-b-2 px-4 text-sm font-semibold ${tab === x.key ? "border-[#0B1F3A] text-[#0B1F3A]" : "border-transparent text-slate-500"}`}>
+            {x.label}
+            {filled(x.key) ? <span aria-label="added" className="text-emerald-600">✓</span> : !x.required ? <span className="font-normal text-slate-400">+</span> : null}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" className="rounded-b-lg border border-t-0 border-slate-200 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-slate-600">{r.required ? "Required." : "Optional. Add now or later."}</p>
+          {r.sameAs && (
+            <label className="flex min-h-[44px] items-center gap-2 text-sm text-[#0B1F3A]">
+              <input type="checkbox" className="h-5 w-5 accent-[#0B1F3A]" checked={isSame} onChange={(e) => onSame(r.key, e.target.checked)} />
+              Same as {r.sameAs}
+            </label>
+          )}
+        </div>
+        {!isSame && (
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <Field label="Name" value={v.name} onChange={set("name")} />
+            <Field label="Title" value={v.title} onChange={set("title")} />
+            <Field label="Email" type="email" placeholder="name@company.com" value={v.email} onChange={set("email")} />
+            <Field label="Phone" type="tel" placeholder="(555) 555-5555" value={v.phone} onChange={set("phone")} />
           </div>
-        );
-      })}
+        )}
+      </div>
     </div>
   );
 }
 /** The share of guaranteed deals that stall or walk away over the guarantee, as a percentage, with the count it means. */
 export function WalkAwaySlider({ label, perYear, value, onChange, noun }: { label: string; perYear: string; value: string; onChange: (v: string) => void; noun: string }) {
   const pct = value === "" ? 0 : Number(value);
-  const n = Number(String(perYear).replace(/[^0-9.]/g, ""));
+  const n = plainNumber(perYear);
   const lost = n > 0 && value !== "" ? Math.round((n * pct) / 100) : null;
   return (
     <div className="mt-5" data-testid="walk-away-slider">
@@ -109,7 +127,7 @@ export function WalkAwaySlider({ label, perYear, value, onChange, noun }: { labe
       </div>
       <div className="flex justify-between text-xs text-slate-500"><span>0%</span><span>25%</span><span>50% or more</span></div>
       <p className="mt-2 text-sm text-slate-600">
-        {value === "" ? "Move the slider to your best guess." : lost !== null ? `About ${lost} of your ${n} ${noun} a year.` : "Add how many a year above to see the number of deals."}
+        {value === "" ? "Move the slider to your best guess." : lost !== null ? `About ${lost.toLocaleString("en-US")} of your ${n.toLocaleString("en-US")} ${noun} a year.` : "Add how many a year above to see the number of deals."}
       </p>
     </div>
   );
@@ -190,9 +208,9 @@ export default function PartnerIntake() {
         <h2 className={H2}>Your institution</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Legal name" value={inst.legal_name} onChange={(v) => setInst({ ...inst, legal_name: v })} />
-          <Field label="Website" value={inst.website} onChange={(v) => setInst({ ...inst, website: v })} />
+          <Field label="Website" format="url" placeholder="yourbank.com" value={inst.website} onChange={(v) => setInst({ ...inst, website: v })} />
           <label className="block">
-            <span className={LABEL}>Type of institution</span>
+            <span className={`${LABEL} truncate`}>Type of institution</span>
             <select className={INPUT} value={inst.type} onChange={(e) => setInst({ ...inst, type: e.target.value })}>
               <option value="">Choose one</option>
               {INSTITUTION_TYPES.map((o) => <option key={o}>{o}</option>)}
@@ -206,18 +224,18 @@ export default function PartnerIntake() {
               <option value="CA">Canada</option>
             </select>
           </label>
-          <Field label="Regulator (e.g. OCC, FDIC, NCUA, state, OSFI)" value={inst.regulator} onChange={(v) => setInst({ ...inst, regulator: v })} />
-          <Field label="Regulator ID (FDIC certificate, NCUA charter or licence number)" value={inst.regulator_id} onChange={(v) => setInst({ ...inst, regulator_id: v })} />
+          <Field label="Regulator" placeholder="OCC, FDIC, NCUA, state or OSFI" value={inst.regulator} onChange={(v) => setInst({ ...inst, regulator: v })} />
+          <Field label="Regulator ID" placeholder="FDIC cert, NCUA charter or licence no." value={inst.regulator_id} onChange={(v) => setInst({ ...inst, regulator_id: v })} />
           <Field label="Head office address" value={inst.head_office} onChange={(v) => setInst({ ...inst, head_office: v })} />
-          <Field label="States or provinces you lend in" value={inst.regions} onChange={(v) => setInst({ ...inst, regions: v })} />
+          <Field label="States or provinces you lend in" format="regions" placeholder="TX, OK, NM" value={inst.regions} onChange={(v) => setInst({ ...inst, regions: v })} />
         </div>
 
         <h2 className={H2}>Your lending</h2>
         <span className={LABEL}>Business loan products</span>
         <Checks options={PRODUCTS} value={lending.products} onChange={(v) => setLending({ ...lending, products: v })} />
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <Field label="Typical loan size" placeholder="e.g. $150,000 to $2 million" value={lending.loan_size} onChange={(v) => setLending({ ...lending, loan_size: v })} />
-          <Field label="Business loans a year with a personal guarantee (about)" type="number" placeholder="e.g. 120" value={lending.guaranteed_loans_per_year} onChange={(v) => setLending({ ...lending, guaranteed_loans_per_year: v })} />
+          <Field label="Typical loan size" format="money" placeholder="$750,000" value={lending.loan_size} onChange={(v) => setLending({ ...lending, loan_size: v })} />
+          <Field label="Guaranteed loans a year" format="count" placeholder="120" hint="About how many business loans a year carry a personal guarantee." value={lending.guaranteed_loans_per_year} onChange={(v) => setLending({ ...lending, guaranteed_loans_per_year: v })} />
         </div>
         <WalkAwaySlider label="Of those, what share stall or the borrower walks away over the guarantee?" noun="guaranteed loans"
           perYear={lending.guaranteed_loans_per_year} value={lending.guarantee_stalls} onChange={(v) => setLending({ ...lending, guarantee_stalls: v })} />
@@ -235,7 +253,7 @@ export default function PartnerIntake() {
         {existing.has_agreement === "yes" && (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <Field label="Who is the agreement with?" value={existing.with} onChange={(v) => setExisting({ ...existing, with: v })} />
-            <Field label="Since when?" value={existing.since} onChange={(v) => setExisting({ ...existing, since: v })} />
+            <Field label="Since when?" type="month" value={existing.since} onChange={(v) => setExisting({ ...existing, since: v })} />
           </div>
         )}
 
@@ -244,9 +262,9 @@ export default function PartnerIntake() {
         <p className="mb-2 text-sm text-slate-600">{NEW_TO_IT}</p>
         <Checks options={AWARENESS} value={setup.awareness} onChange={(v) => setSetup({ ...setup, awareness: v })} />
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <Field label="Loan origination system (e.g. nCino, Abrigo)" value={setup.loan_system} onChange={(v) => setSetup({ ...setup, loan_system: v })} />
+          <Field label="Loan origination system" placeholder="nCino, Abrigo, other" value={setup.loan_system} onChange={(v) => setSetup({ ...setup, loan_system: v })} />
           <label className="block">
-            <span className={LABEL}>How you would like to work</span>
+            <span className={`${LABEL} truncate`}>How you would like to work</span>
             <select className={INPUT} value={setup.connection} onChange={(e) => setSetup({ ...setup, connection: e.target.value })}>
               <option value="">Choose one</option>
               <option value="portal">A web portal</option>
@@ -255,7 +273,7 @@ export default function PartnerIntake() {
             </select>
           </label>
           <label className="block">
-            <span className={LABEL}>Does compliance need to approve materials first?</span>
+            <span className={`${LABEL} truncate`}>Compliance approves materials first?</span>
             <select className={INPUT} value={setup.compliance_review} onChange={(e) => setSetup({ ...setup, compliance_review: e.target.value })}>
               <option value="">Choose one</option>
               <option value="yes">Yes</option>
@@ -263,13 +281,19 @@ export default function PartnerIntake() {
               <option value="unsure">Not sure</option>
             </select>
           </label>
-          <Field label="If yes, about how long does that take?" value={setup.review_time} onChange={(v) => setSetup({ ...setup, review_time: v })} />
-          <Field label="Loan officers who need access (about)" type="number" value={loanOfficers} onChange={setLoanOfficers} />
+          <label className="block">
+            <span className={`${LABEL} truncate`}>If yes, how long does it take?</span>
+            <select className={INPUT} value={setup.review_time} onChange={(e) => setSetup({ ...setup, review_time: e.target.value })}>
+              <option value="">Choose one</option>
+              {["Under 2 weeks", "2 to 4 weeks", "1 to 3 months", "Longer than 3 months"].map((o) => <option key={o}>{o}</option>)}
+            </select>
+          </label>
+          <Field label="Loan officers who need access" format="count" placeholder="12" value={loanOfficers} onChange={setLoanOfficers} />
         </div>
 
         <h2 className={H2}>Contacts</h2>
         <ContactsSection
-          roles={[{ key: "you", label: "You", required: true }, { key: "decision_maker", label: "Decision-maker for this program", sameAs: "me" }, { key: "compliance", label: "Compliance contact", sameAs: "me" }]}
+          roles={[{ key: "you", label: "You", required: true }, { key: "decision_maker", label: "Decision-maker", sameAs: "me" }, { key: "compliance", label: "Compliance contact", sameAs: "me" }]}
           values={contacts} onChange={(k, p) => setContacts((x) => ({ ...x, [k]: p }))}
           same={same} onSame={(k, v) => setSame((x) => ({ ...x, [k]: v }))} />
 

@@ -92,19 +92,19 @@ export default function BrokerIntake() {
         <h2 className={H2}>Your firm</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Legal name of the firm" value={firm.legal_name} onChange={(v) => setFirm({ ...firm, legal_name: v })} />
-          <Field label="Website" value={firm.website} onChange={(v) => setFirm({ ...firm, website: v })} />
+          <Field label="Website" format="url" placeholder="yourfirm.com" value={firm.website} onChange={(v) => setFirm({ ...firm, website: v })} />
           <label className="block">
-            <span className={LABEL}>Country</span>
+            <span className={`${LABEL} truncate`}>Country</span>
             <select className={INPUT} value={firm.country} onChange={(e) => setFirm({ ...firm, country: e.target.value })}>
               <option value="">Choose one</option>
               <option value="US">United States</option>
               <option value="CA">Canada</option>
             </select>
           </label>
-          <Field label="States or provinces you work in" value={firm.regions} onChange={(v) => setFirm({ ...firm, regions: v })} />
+          <Field label="States or provinces you work in" format="regions" placeholder="TX, OK, NM" value={firm.regions} onChange={(v) => setFirm({ ...firm, regions: v })} />
           <Field label="Office address" value={firm.head_office} onChange={(v) => setFirm({ ...firm, head_office: v })} />
           <label className="block">
-            <span className={LABEL}>Does your firm hold an insurance producer licence?</span>
+            <span className={`${LABEL} truncate`}>Insurance producer licence?</span>
             <select className={INPUT} value={broker.licensed} onChange={(e) => setBroker({ ...broker, licensed: e.target.value })}>
               <option value="">Choose one</option>
               <option value="yes">Yes</option>
@@ -118,14 +118,14 @@ export default function BrokerIntake() {
         <span className={LABEL}>Loan types</span>
         <Checks options={PRODUCTS} value={deals.products} onChange={(v) => setDeals({ ...deals, products: v })} />
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <Field label="Deals you place a year (about)" type="number" value={broker.deals_per_year} onChange={(v) => setBroker({ ...broker, deals_per_year: v })} />
-          <Field label="Typical loan size" placeholder="e.g. $250,000 to $5 million" value={deals.loan_size} onChange={(v) => setDeals({ ...deals, loan_size: v })} />
-          <Field label="Of those, how many need a personal guarantee (about)" type="number" placeholder="e.g. 40" value={deals.guaranteed_loans_per_year} onChange={(v) => setDeals({ ...deals, guaranteed_loans_per_year: v })} />
+          <Field label="Deals you place a year" format="count" placeholder="60" value={broker.deals_per_year} onChange={(v) => setBroker({ ...broker, deals_per_year: v })} />
+          <Field label="Typical loan size" format="money" placeholder="$1,000,000" value={deals.loan_size} onChange={(v) => setDeals({ ...deals, loan_size: v })} />
+          <Field label="Of those, with a personal guarantee" format="count" placeholder="40" value={deals.guaranteed_loans_per_year} onChange={(v) => setDeals({ ...deals, guaranteed_loans_per_year: v })} />
         </div>
         <WalkAwaySlider label="Of those, what share stall or the client walks away over the guarantee?" noun="guaranteed deals"
           perYear={deals.guaranteed_loans_per_year} value={deals.guarantee_stalls} onChange={(v) => setDeals({ ...deals, guarantee_stalls: v })} />
         <div className="mt-3">
-          <Field label="Lenders you place with most" value={broker.lenders_used} onChange={(v) => setBroker({ ...broker, lenders_used: v })} />
+          <Field label="Lenders you place with most" placeholder="Live Oak, Huntington, local banks" value={broker.lenders_used} onChange={(v) => setBroker({ ...broker, lenders_used: v })} />
         </div>
 
         <h2 className={H2}>Existing arrangements</h2>
@@ -141,7 +141,7 @@ export default function BrokerIntake() {
         {existing.has_agreement === "yes" && (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <Field label="Who is the agreement with?" value={existing.with} onChange={(v) => setExisting({ ...existing, with: v })} />
-            <Field label="Since when?" value={existing.since} onChange={(v) => setExisting({ ...existing, since: v })} />
+            <Field label="Since when?" type="month" value={existing.since} onChange={(v) => setExisting({ ...existing, since: v })} />
           </div>
         )}
 
