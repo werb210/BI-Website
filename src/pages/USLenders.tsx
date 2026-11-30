@@ -221,7 +221,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
         </div>
       </section>
 
-      <section id="how" className="mx-auto max-w-3xl px-5 py-10">
+      <section id="how" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-10">
         <h2 className={H2}>How to become a partner</h2>
         <ol className="mt-5 grid gap-3 sm:grid-cols-3">
           {copy.steps.map(([t, d], i) => (<li key={t} className="rounded-2xl border border-bf-line p-4"><div className="text-xl font-bold text-bf-ctaInk">{i + 1}</div><div className="mt-1 font-semibold">{t}</div><div className="mt-1 text-sm leading-relaxed text-bf-body">{d}</div></li>))}
