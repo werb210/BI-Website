@@ -6,7 +6,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/request";
-import { Checks, Field, H2, INPUT, LABEL, PRODUCTS, PersonFields, INTAKE_ATTEST, INTAKE_CONSENT } from "./PartnerIntake";
+import { Checks, ContactsSection, Field, H2, INPUT, LABEL, NEW_TO_IT, PRODUCTS, WalkAwaySlider, INTAKE_ATTEST, INTAKE_CONSENT } from "./PartnerIntake";
 
 type Person = { name: string; title: string; email: string; phone: string };
 const P = (): Person => ({ name: "", title: "", email: "", phone: "" });
@@ -19,11 +19,11 @@ export default function BrokerIntake() {
   const [firm, setFirm] = useState({ legal_name: "", website: "", country: "", head_office: "", regions: "" });
   const [broker, setBroker] = useState({ licensed: "", deals_per_year: "", lenders_used: "" });
   const [deals, setDeals] = useState({ products: [] as string[], loan_size: "", guaranteed_loans_per_year: "", guarantee_stalls: "" });
-  const [people, setPeople] = useState({ decision_maker: P(), daily: P() });
+  const [contacts, setContacts] = useState<Record<string, Person>>({ you: P(), decision_maker: P(), compliance: P() });
+  const [same, setSame] = useState<Record<string, boolean>>({});
   const [existing, setExisting] = useState({ has_agreement: "", with: "", since: "" });
   const [tell, setTell] = useState<string[]>([]);
-  const [submitter, setSubmitter] = useState<Person>(P());
-  const [attest, setAttest] = useState(false);
+    const [attest, setAttest] = useState(false);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -36,11 +36,12 @@ export default function BrokerIntake() {
     ).then((r) => {
       const c = r?.contact;
       if (!c) return;
-      setSubmitter({ name: c.name ?? "", title: c.title ?? "", email: c.email ?? "", phone: c.phone ?? "" });
+      setContacts((x) => ({ ...x, you: { name: c.name ?? "", title: c.title ?? "", email: c.email ?? "", phone: c.phone ?? "" } }));
       setFirm((x) => ({ ...x, legal_name: c.company ?? "", website: c.website ?? "", country: (c.country ?? "").toUpperCase().slice(0, 2) }));
     }).catch(() => undefined);
   }, [t]);
 
+  const pick = (k: string) => (same[k] ? contacts.you : contacts[k] ?? P());
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -53,7 +54,9 @@ export default function BrokerIntake() {
           answers: {
             kind: "broker",
             institution: { ...firm, type: "Commercial loan broker" },
-            lending: deals, broker, people, existing, setup: { awareness: tell }, submitter, attest, consent,
+            lending: { ...deals, guarantee_stalls: deals.guarantee_stalls === "" ? "" : `${deals.guarantee_stalls}%` }, broker,
+            people: { decision_maker: pick("decision_maker"), compliance: pick("compliance") },
+            existing, setup: { awareness: tell }, submitter: contacts.you, attest, consent,
           },
         }),
       });
@@ -115,18 +118,15 @@ export default function BrokerIntake() {
         <span className={LABEL}>Loan types</span>
         <Checks options={PRODUCTS} value={deals.products} onChange={(v) => setDeals({ ...deals, products: v })} />
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <Field label="Deals you place a year (about)" value={broker.deals_per_year} onChange={(v) => setBroker({ ...broker, deals_per_year: v })} />
+          <Field label="Deals you place a year (about)" type="number" value={broker.deals_per_year} onChange={(v) => setBroker({ ...broker, deals_per_year: v })} />
           <Field label="Typical loan size" placeholder="e.g. $250,000 to $5 million" value={deals.loan_size} onChange={(v) => setDeals({ ...deals, loan_size: v })} />
-          <Field label="Of those, how many need a personal guarantee (about)" value={deals.guaranteed_loans_per_year} onChange={(v) => setDeals({ ...deals, guaranteed_loans_per_year: v })} />
-          <Field label="How often a deal stalls over the guarantee" placeholder="e.g. rarely, 1 in 10" value={deals.guarantee_stalls} onChange={(v) => setDeals({ ...deals, guarantee_stalls: v })} />
+          <Field label="Of those, how many need a personal guarantee (about)" type="number" placeholder="e.g. 40" value={deals.guaranteed_loans_per_year} onChange={(v) => setDeals({ ...deals, guaranteed_loans_per_year: v })} />
         </div>
+        <WalkAwaySlider label="Of those, what share stall or the client walks away over the guarantee?" noun="guaranteed deals"
+          perYear={deals.guaranteed_loans_per_year} value={deals.guarantee_stalls} onChange={(v) => setDeals({ ...deals, guarantee_stalls: v })} />
         <div className="mt-3">
           <Field label="Lenders you place with most" value={broker.lenders_used} onChange={(v) => setBroker({ ...broker, lenders_used: v })} />
         </div>
-
-        <h2 className={H2}>Who we deal with</h2>
-        <PersonFields title="Principal or owner" value={people.decision_maker} onChange={(p) => setPeople({ ...people, decision_maker: p })} />
-        <PersonFields title="Day-to-day contact" value={people.daily} onChange={(p) => setPeople({ ...people, daily: p })} />
 
         <h2 className={H2}>Existing arrangements</h2>
         <span className={LABEL}>Do you currently have a signed agreement with anyone to offer or promote personal guarantee insurance?</span>
@@ -146,16 +146,15 @@ export default function BrokerIntake() {
         )}
 
         <h2 className={H2}>Telling clients</h2>
-        <span className={LABEL}>How would you let clients know the option exists?</span>
+        <span className={LABEL}>If you currently offer insurance, how do you let your clients know the option exists?</span>
+        <p className="mb-2 text-sm text-slate-600">{NEW_TO_IT}</p>
         <Checks options={BROKER_TELL} value={tell} onChange={setTell} />
 
-        <h2 className={H2}>About you</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Your name" value={submitter.name} onChange={(v) => setSubmitter({ ...submitter, name: v })} />
-          <Field label="Your title" value={submitter.title} onChange={(v) => setSubmitter({ ...submitter, title: v })} />
-          <Field label="Your email" type="email" value={submitter.email} onChange={(v) => setSubmitter({ ...submitter, email: v })} />
-          <Field label="Your phone" type="tel" value={submitter.phone} onChange={(v) => setSubmitter({ ...submitter, phone: v })} />
-        </div>
+        <h2 className={H2}>Contacts</h2>
+        <ContactsSection
+          roles={[{ key: "you", label: "You", required: true }, { key: "decision_maker", label: "Principal or owner", sameAs: "me" }, { key: "compliance", label: "Compliance contact", sameAs: "me" }]}
+          values={contacts} onChange={(k, p) => setContacts((x) => ({ ...x, [k]: p }))}
+          same={same} onSame={(k, v) => setSame((x) => ({ ...x, [k]: v }))} />
 
         <div className="mt-8 space-y-3 text-[#0B1F3A]">
           <label className="flex items-start gap-3"><input className={`mt-0.5 ${BOX}`} type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} /> <span>{INTAKE_ATTEST}</span></label>
