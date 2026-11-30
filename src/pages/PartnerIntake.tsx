@@ -11,7 +11,8 @@ type Person = { name: string; title: string; email: string; phone: string };
 const P = (): Person => ({ name: "", title: "", email: "", phone: "" });
 export const INSTITUTION_TYPES = ["National bank", "State bank", "Credit union", "Canadian bank", "Non-bank lender", "Other"];
 export const PRODUCTS = ["SBA 7(a)", "SBA 504", "CSBFP", "Term loans", "Lines of credit", "Commercial real estate", "Equipment finance", "Other"];
-export const AWARENESS = ["A link we share", "A handout", "Through a lender portal", "Our loan officers mention it"];
+export const AWARENESS = ["Our loan officers mention it", "A link we share", "A handout", "Through a lender portal"];
+export const NEW_TO_IT = "New to this? Leave it blank. We will show you what works.";
 export const INTAKE_CONSENT =
   "I agree that Boreal Risk Management may register my institution with PGI (PGI America Ltd. in the United States, PGI Canada Ltd. in Canada) as introduced by Boreal Risk Management, and share the contact details on this form with PGI for that purpose.";
 export const INTAKE_ATTEST = "I confirm the answers on this form are accurate, including the answer about existing agreements.";
@@ -55,16 +56,76 @@ export function Checks({ options, value, onChange }: { options: string[]; value:
   );
 }
 
+// BI_WEBSITE_INTAKE_CLEANER_v1 (Todd 2026-11-30) - one contacts section (you, the decision-maker, compliance) and a
+// slider for the share of guaranteed deals that stall or walk away, so we can say "X deals with a guarantee, Y% walk".
+export type Role = { key: string; label: string; required?: boolean; sameAs?: string };
+export function ContactsSection({ roles, values, onChange, same, onSame }: {
+  roles: Role[]; values: Record<string, Person>; onChange: (key: string, p: Person) => void;
+  same: Record<string, boolean>; onSame: (key: string, v: boolean) => void;
+}) {
+  return (
+    <div className="space-y-4" data-testid="intake-contacts">
+      {roles.map((r) => {
+        const v = values[r.key] ?? P();
+        const set = (k: keyof Person) => (x: string) => onChange(r.key, { ...v, [k]: x });
+        const isSame = !!(r.sameAs && same[r.key]);
+        return (
+          <div key={r.key} className="rounded-lg border border-slate-200 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold text-[#0B1F3A]">{r.label}{r.required ? "" : <span className="font-normal text-slate-500"> (optional)</span>}</p>
+              {r.sameAs && (
+                <label className="flex min-h-[44px] items-center gap-2 text-sm text-[#0B1F3A]">
+                  <input type="checkbox" className="h-5 w-5 accent-[#0B1F3A]" checked={isSame} onChange={(e) => onSame(r.key, e.target.checked)} />
+                  Same as {r.sameAs}
+                </label>
+              )}
+            </div>
+            {!isSame && (
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                <Field label="Name" value={v.name} onChange={set("name")} />
+                <Field label="Title" value={v.title} onChange={set("title")} />
+                <Field label="Email" type="email" value={v.email} onChange={set("email")} />
+                <Field label="Phone" type="tel" value={v.phone} onChange={set("phone")} />
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+/** The share of guaranteed deals that stall or walk away over the guarantee, as a percentage, with the count it means. */
+export function WalkAwaySlider({ label, perYear, value, onChange, noun }: { label: string; perYear: string; value: string; onChange: (v: string) => void; noun: string }) {
+  const pct = value === "" ? 0 : Number(value);
+  const n = Number(String(perYear).replace(/[^0-9.]/g, ""));
+  const lost = n > 0 && value !== "" ? Math.round((n * pct) / 100) : null;
+  return (
+    <div className="mt-5" data-testid="walk-away-slider">
+      <span className={LABEL}>{label}</span>
+      <div className="flex items-center gap-4">
+        <input type="range" min={0} max={50} step={1} value={pct} aria-label={label} className="h-11 w-full accent-[#0B1F3A]"
+          onChange={(e) => onChange(e.target.value)} />
+        <span className="w-16 flex-none text-right text-xl font-bold text-[#0B1F3A]">{value === "" ? "—" : `${pct}%`}</span>
+      </div>
+      <div className="flex justify-between text-xs text-slate-500"><span>0%</span><span>25%</span><span>50% or more</span></div>
+      <p className="mt-2 text-sm text-slate-600">
+        {value === "" ? "Move the slider to your best guess." : lost !== null ? `About ${lost} of your ${n} ${noun} a year.` : "Add how many a year above to see the number of deals."}
+      </p>
+    </div>
+  );
+}
+
 export default function PartnerIntake() {
   const [params] = useSearchParams();
   const t = params.get("t") ?? "";
   const [inst, setInst] = useState({ legal_name: "", website: "", type: "", regulator: "", regulator_id: "", head_office: "", regions: "", country: "" });
   const [lending, setLending] = useState({ products: [] as string[], loan_size: "", guaranteed_loans_per_year: "", guarantee_stalls: "" });
-  const [people, setPeople] = useState({ decision_maker: P(), signer: P(), daily: P(), compliance: P(), loan_officers: "" });
+  const [contacts, setContacts] = useState<Record<string, Person>>({ you: P(), decision_maker: P(), compliance: P() });
+  const [same, setSame] = useState<Record<string, boolean>>({});
+  const [loanOfficers, setLoanOfficers] = useState("");
   const [existing, setExisting] = useState({ has_agreement: "", with: "", since: "" });
   const [setup, setSetup] = useState({ awareness: [] as string[], loan_system: "", connection: "", compliance_review: "", review_time: "" });
-  const [submitter, setSubmitter] = useState<Person>(P());
-  const [attest, setAttest] = useState(false);
+    const [attest, setAttest] = useState(false);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -77,11 +138,12 @@ export default function PartnerIntake() {
     ).then((r) => {
       const c = r?.contact;
       if (!c) return;
-      setSubmitter({ name: c.name ?? "", title: c.title ?? "", email: c.email ?? "", phone: c.phone ?? "" });
+      setContacts((x) => ({ ...x, you: { name: c.name ?? "", title: c.title ?? "", email: c.email ?? "", phone: c.phone ?? "" } }));
       setInst((x) => ({ ...x, legal_name: c.company ?? "", website: c.website ?? "", country: (c.country ?? "").toUpperCase().slice(0, 2) }));
     }).catch(() => undefined);
   }, [t]);
 
+  const pick = (k: string) => (same[k] ? contacts.you : contacts[k] ?? P());
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -89,7 +151,12 @@ export default function PartnerIntake() {
     try {
       await apiRequest("/api/v1/bi/public/partner-intake", {
         method: "POST",
-        body: JSON.stringify({ t: t || undefined, answers: { institution: inst, lending, people, existing, setup, submitter, attest, consent } }),
+        body: JSON.stringify({ t: t || undefined, answers: {
+          institution: inst,
+          lending: { ...lending, guarantee_stalls: lending.guarantee_stalls === "" ? "" : `${lending.guarantee_stalls}%` },
+          people: { decision_maker: pick("decision_maker"), compliance: pick("compliance"), loan_officers: loanOfficers },
+          existing, setup, submitter: contacts.you, attest, consent,
+        } }),
       });
       setDone(true);
       window.scrollTo(0, 0);
@@ -150,21 +217,10 @@ export default function PartnerIntake() {
         <Checks options={PRODUCTS} value={lending.products} onChange={(v) => setLending({ ...lending, products: v })} />
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label="Typical loan size" placeholder="e.g. $150,000 to $2 million" value={lending.loan_size} onChange={(v) => setLending({ ...lending, loan_size: v })} />
-          <Field label="Business loans a year with a personal guarantee (about)" value={lending.guaranteed_loans_per_year} onChange={(v) => setLending({ ...lending, guaranteed_loans_per_year: v })} />
-          <Field label="How often a deal stalls or a borrower walks over the guarantee" placeholder="e.g. rarely, 1 in 10" value={lending.guarantee_stalls} onChange={(v) => setLending({ ...lending, guarantee_stalls: v })} />
+          <Field label="Business loans a year with a personal guarantee (about)" type="number" placeholder="e.g. 120" value={lending.guaranteed_loans_per_year} onChange={(v) => setLending({ ...lending, guaranteed_loans_per_year: v })} />
         </div>
-
-        <h2 className={H2}>Who we deal with</h2>
-        <PersonFields title="Decision-maker for this program" value={people.decision_maker} onChange={(p) => setPeople({ ...people, decision_maker: p })} />
-        <details className="mt-4 rounded-lg border border-slate-200 p-4">
-          <summary className="cursor-pointer text-base font-semibold text-[#1e3a8a]">Add the signer, day-to-day and compliance contacts (optional)</summary>
-        <PersonFields title="Who signs the partner agreement" value={people.signer} onChange={(p) => setPeople({ ...people, signer: p })} />
-        <PersonFields title="Day-to-day contact" value={people.daily} onChange={(p) => setPeople({ ...people, daily: p })} />
-        <PersonFields title="Compliance contact" value={people.compliance} onChange={(p) => setPeople({ ...people, compliance: p })} />
-        </details>
-        <div className="mt-3 max-w-xs">
-          <Field label="Loan officers who need access" value={people.loan_officers} onChange={(v) => setPeople({ ...people, loan_officers: v })} />
-        </div>
+        <WalkAwaySlider label="Of those, what share stall or the borrower walks away over the guarantee?" noun="guaranteed loans"
+          perYear={lending.guaranteed_loans_per_year} value={lending.guarantee_stalls} onChange={(v) => setLending({ ...lending, guarantee_stalls: v })} />
 
         <h2 className={H2}>Existing arrangements</h2>
         <span className={LABEL}>Do you currently have a signed agreement with anyone to offer or promote personal guarantee insurance?</span>
@@ -184,7 +240,8 @@ export default function PartnerIntake() {
         )}
 
         <h2 className={H2}>Setting up</h2>
-        <span className={LABEL}>How would you let borrowers know the option exists?</span>
+        <span className={LABEL}>If you currently offer insurance, how do you let your borrowers know the option exists?</span>
+        <p className="mb-2 text-sm text-slate-600">{NEW_TO_IT}</p>
         <Checks options={AWARENESS} value={setup.awareness} onChange={(v) => setSetup({ ...setup, awareness: v })} />
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label="Loan origination system (e.g. nCino, Abrigo)" value={setup.loan_system} onChange={(v) => setSetup({ ...setup, loan_system: v })} />
@@ -207,15 +264,14 @@ export default function PartnerIntake() {
             </select>
           </label>
           <Field label="If yes, about how long does that take?" value={setup.review_time} onChange={(v) => setSetup({ ...setup, review_time: v })} />
+          <Field label="Loan officers who need access (about)" type="number" value={loanOfficers} onChange={setLoanOfficers} />
         </div>
 
-        <h2 className={H2}>About you</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Your name" value={submitter.name} onChange={(v) => setSubmitter({ ...submitter, name: v })} />
-          <Field label="Your title" value={submitter.title} onChange={(v) => setSubmitter({ ...submitter, title: v })} />
-          <Field label="Your email" type="email" value={submitter.email} onChange={(v) => setSubmitter({ ...submitter, email: v })} />
-          <Field label="Your phone" type="tel" value={submitter.phone} onChange={(v) => setSubmitter({ ...submitter, phone: v })} />
-        </div>
+        <h2 className={H2}>Contacts</h2>
+        <ContactsSection
+          roles={[{ key: "you", label: "You", required: true }, { key: "decision_maker", label: "Decision-maker for this program", sameAs: "me" }, { key: "compliance", label: "Compliance contact", sameAs: "me" }]}
+          values={contacts} onChange={(k, p) => setContacts((x) => ({ ...x, [k]: p }))}
+          same={same} onSame={(k, v) => setSame((x) => ({ ...x, [k]: v }))} />
 
         <div className="mt-8 space-y-3 text-[#0B1F3A]">
           <label className="flex items-start gap-3"><input className="mt-0.5 h-5 w-5 flex-none accent-[#0B1F3A]" type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} /> <span>{INTAKE_ATTEST}</span></label>
