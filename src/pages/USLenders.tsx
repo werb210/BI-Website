@@ -189,6 +189,19 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
         </div>
       </section>
 
+      {audience === "lender" && (
+        <section className="mx-auto max-w-3xl px-5 py-10" data-testid="us-lender-video">
+          {/* BI_WEBSITE_US_LENDER_VIDEO_v1 (Todd 2026-11-30) - the 88-second lender story, under What PGI is. */}
+          <h2 className={H2}>When the guarantee stops a deal</h2>
+          <p className={BODY}>A short story: an approved loan, an owner who will not sign the personal guarantee, and what changes when the owner learns the guarantee can be insured.</p>
+          <video className="mt-5 w-full rounded-2xl border border-bf-line bg-black" controls playsInline preload="metadata" poster="/video/pgi-lender-story.jpg" aria-label="Video: when the guarantee stops a deal">
+            <source src="/video/pgi-lender-story.mp4" type="video/mp4" />
+            <track kind="captions" srcLang="en" label="English" src="/video/pgi-lender-story.en.vtt" default />
+          </video>
+          <p className="mt-2 text-xs text-slate-600">A dramatization; names and figures are illustrative.</p>
+        </section>
+      )}
+
       <section className="mx-auto max-w-3xl px-5 py-10">
         <h2 className={H2}>{copy.opportunityTitle}</h2>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">

@@ -37,6 +37,17 @@ describe("the United States lender and broker pages", () => {
     expect(screen.getByText("Quotes come from PGI")).toBeTruthy();
   });
 
+  // BI_WEBSITE_US_LENDER_VIDEO_v1 - the lender story sits right under What PGI is, on the lender page only.
+  it("shows the lender video under What PGI is, and not on the broker page", () => {
+    lender();
+    const what = screen.getByRole("heading", { name: "What PGI is" });
+    const video = screen.getByTestId("us-lender-video");
+    expect(what.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(video.querySelector("source")?.getAttribute("src")).toBe("/video/pgi-lender-story.mp4");
+    cleanup(); broker();
+    expect(screen.queryByTestId("us-lender-video")).toBeNull();
+  });
+
   // BI_WEBSITE_US_PARTNERS_v1 - partners sign up now: the first button opens the right intake, and the timeline is PGI America's.
   it("leads with Become a partner, opening the partner or broker intake, and shows the 2027 timeline", () => {
     lender();
