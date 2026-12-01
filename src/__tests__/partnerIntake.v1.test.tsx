@@ -15,8 +15,8 @@ describe("partner intake", () => {
       .mockImplementationOnce(() => Promise.resolve({ ok: false, status: 400, json: () => Promise.resolve({ ok: false, error: "incomplete", problems: ["Type of institution"] }) }));
     render(<MemoryRouter initialEntries={["/partner-intake?t=abc.def"]}><PartnerIntake /></MemoryRouter>);
     await waitFor(() => expect(screen.getByDisplayValue("Prairie Lending")).toBeTruthy());
-    expect(screen.getByDisplayValue("Sam Lee")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(screen.getAllByDisplayValue("Sam Lee").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByRole("button", { name: "Sign up" })[0]);
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Type of institution"));
     const body = JSON.parse(fetchMock.mock.calls[1][1].body);
     expect(body.t).toBe("abc.def");
@@ -39,5 +39,14 @@ describe("PGI register page", () => {
     await waitFor(() => expect(screen.getByText("Prairie Lending")).toBeTruthy());
     expect(screen.getByText("clicked a link")).toBeTruthy();
     expect(screen.getByText("1 firms · as of", { exact: false })).toBeTruthy();
+  });
+});
+
+describe("partner sign-up from the home page", () => {
+  it("links lenders and brokers to the sign-up, passing on who the email was for", async () => {
+    const { default: Home } = await import("../pages/Home");
+    render(<MemoryRouter initialEntries={["/?t=abc.def"]}><Home /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "Bank or lender? Sign up as a partner" }).getAttribute("href")).toBe("/partner-intake?t=abc.def");
+    expect(screen.getByRole("link", { name: "Loan broker? Sign up here" }).getAttribute("href")).toBe("/broker-intake?t=abc.def");
   });
 });

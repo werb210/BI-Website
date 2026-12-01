@@ -198,17 +198,20 @@ export default function PartnerIntake() {
   return (
     <main className="bi-light min-h-screen bg-white text-[#0B1F3A]" style={{ colorScheme: "light" }}><div className="mx-auto max-w-3xl px-5 py-10 sm:py-12">
       <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">For banks and lenders</p>
-      <h1 className="mt-2 text-3xl font-bold text-[#0B1F3A]">Partner intake</h1>
+      <h1 className="mt-2 text-3xl font-bold text-[#0B1F3A]">Sign up as a partner</h1>
       <p className="mt-3 text-bf-body">
-        Tell us about your institution so we can set you up to make your borrowers aware of Personal Guarantee Insurance. It takes about five minutes.
-        The program, its details and its conditions come from PGI, the licensed broker.
+        It takes about a minute. Sign up so we can set you up to make your borrowers aware of Personal Guarantee Insurance; add more about your
+        institution now or later. The program, its details and its conditions come from PGI, the licensed broker.
       </p>
       <p className="mt-3 text-sm"><Link to="/broker-intake" className="font-semibold text-[#1e3a8a] underline">Commercial loan broker? Use the broker intake.</Link></p>
       <form onSubmit={send} noValidate>
-        <h2 className={H2}>Your institution</h2>
+        {/* BI_WEBSITE_QUICK_PARTNER_SIGNUP_v1 (Todd 2026-12-01: make signing up as easy as possible) - only what is needed
+            to register comes first; the rest of the intake is optional and folded away below. */}
+        <h2 className={H2}>Sign up</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Legal name" value={inst.legal_name} onChange={(v) => setInst({ ...inst, legal_name: v })} />
-          <Field label="Website" format="url" placeholder="yourbank.com" value={inst.website} onChange={(v) => setInst({ ...inst, website: v })} />
+          <Field label="Your name" value={contacts.you.name} onChange={(v) => setContacts((x) => ({ ...x, you: { ...x.you, name: v } }))} />
+          <Field label="Your email" type="email" placeholder="name@yourbank.com" value={contacts.you.email} onChange={(v) => setContacts((x) => ({ ...x, you: { ...x.you, email: v } }))} />
+          <Field label="Institution (legal name)" value={inst.legal_name} onChange={(v) => setInst({ ...inst, legal_name: v })} />
           <label className="block">
             <span className={`${LABEL} truncate`}>Type of institution</span>
             <select className={INPUT} value={inst.type} onChange={(e) => setInst({ ...inst, type: e.target.value })}>
@@ -216,6 +219,39 @@ export default function PartnerIntake() {
               {INSTITUTION_TYPES.map((o) => <option key={o}>{o}</option>)}
             </select>
           </label>
+        </div>
+        <span className={`${LABEL} mt-5`}>Do you currently have a signed agreement with anyone to offer or promote personal guarantee insurance?</span>
+        <div className="flex gap-6 text-[#0B1F3A]">
+          {["no", "yes"].map((v) => (
+            <label key={v} className="flex min-h-[44px] items-center gap-3">
+              <input type="radio" className="h-5 w-5 accent-[#0B1F3A]" name="has_agreement" checked={existing.has_agreement === v} onChange={() => setExisting({ ...existing, has_agreement: v })} />
+              {v === "yes" ? "Yes" : "No"}
+            </label>
+          ))}
+        </div>
+        {existing.has_agreement === "yes" && (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Field label="Who is the agreement with?" value={existing.with} onChange={(v) => setExisting({ ...existing, with: v })} />
+            <Field label="Since when?" type="month" value={existing.since} onChange={(v) => setExisting({ ...existing, since: v })} />
+          </div>
+        )}
+        <div className="mt-6 space-y-3 text-[#0B1F3A]">
+          <label className="flex items-start gap-3"><input className="mt-0.5 h-5 w-5 flex-none accent-[#0B1F3A]" type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} /> <span>{INTAKE_ATTEST}</span></label>
+          <label className="flex items-start gap-3"><input className="mt-0.5 h-5 w-5 flex-none accent-[#0B1F3A]" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>{INTAKE_CONSENT}</span></label>
+        </div>
+        {problems.length > 0 && (
+          <div role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 p-4 text-red-800">
+            <p className="font-semibold">Please complete:</p>
+            <ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+          </div>
+        )}
+        <button type="submit" disabled={busy} className="bf-btn bf-btn--primary mt-6 w-full text-lg sm:w-auto">{busy ? "Sending…" : "Sign up"}</button>
+
+        <details className="mt-10 rounded-xl border border-slate-200 p-4" data-testid="intake-more">
+          <summary className="cursor-pointer text-lg font-semibold text-[#0B1F3A]">Tell us more (optional) - it helps us set you up faster</summary>
+        <h2 className={H2}>Your institution</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Website" format="url" placeholder="yourbank.com" value={inst.website} onChange={(v) => setInst({ ...inst, website: v })} />
           <label className="block">
             <span className={LABEL}>Country</span>
             <select className={INPUT} value={inst.country} onChange={(e) => setInst({ ...inst, country: e.target.value })}>
@@ -239,23 +275,6 @@ export default function PartnerIntake() {
         </div>
         <WalkAwaySlider label="Of those, what share stall or the borrower walks away over the guarantee?" noun="guaranteed loans"
           perYear={lending.guaranteed_loans_per_year} value={lending.guarantee_stalls} onChange={(v) => setLending({ ...lending, guarantee_stalls: v })} />
-
-        <h2 className={H2}>Existing arrangements</h2>
-        <span className={LABEL}>Do you currently have a signed agreement with anyone to offer or promote personal guarantee insurance?</span>
-        <div className="flex gap-6 text-[#0B1F3A]">
-          {["no", "yes"].map((v) => (
-            <label key={v} className="flex min-h-[44px] items-center gap-3">
-              <input type="radio" className="h-5 w-5 accent-[#0B1F3A]" name="has_agreement" checked={existing.has_agreement === v} onChange={() => setExisting({ ...existing, has_agreement: v })} />
-              {v === "yes" ? "Yes" : "No"}
-            </label>
-          ))}
-        </div>
-        {existing.has_agreement === "yes" && (
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <Field label="Who is the agreement with?" value={existing.with} onChange={(v) => setExisting({ ...existing, with: v })} />
-            <Field label="Since when?" type="month" value={existing.since} onChange={(v) => setExisting({ ...existing, since: v })} />
-          </div>
-        )}
 
         <h2 className={H2}>Setting up</h2>
         <span className={LABEL}>If you currently offer insurance, how do you let your borrowers know the option exists?</span>
@@ -297,18 +316,8 @@ export default function PartnerIntake() {
           values={contacts} onChange={(k, p) => setContacts((x) => ({ ...x, [k]: p }))}
           same={same} onSame={(k, v) => setSame((x) => ({ ...x, [k]: v }))} />
 
-        <div className="mt-8 space-y-3 text-[#0B1F3A]">
-          <label className="flex items-start gap-3"><input className="mt-0.5 h-5 w-5 flex-none accent-[#0B1F3A]" type="checkbox" checked={attest} onChange={(e) => setAttest(e.target.checked)} /> <span>{INTAKE_ATTEST}</span></label>
-          <label className="flex items-start gap-3"><input className="mt-0.5 h-5 w-5 flex-none accent-[#0B1F3A]" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> <span>{INTAKE_CONSENT}</span></label>
-        </div>
-
-        {problems.length > 0 && (
-          <div role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 p-4 text-red-800">
-            <p className="font-semibold">Please complete:</p>
-            <ul className="mt-1 list-disc pl-5">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
-          </div>
-        )}
-        <button type="submit" disabled={busy} className="bf-btn bf-btn--primary mt-8 w-full text-lg sm:w-auto">{busy ? "Sending…" : "Send"}</button>
+          <button type="submit" disabled={busy} className="bf-btn bf-btn--primary mt-8 w-full text-lg sm:w-auto">{busy ? "Sending…" : "Sign up"}</button>
+        </details>
       </form>
     </div></main>
   );

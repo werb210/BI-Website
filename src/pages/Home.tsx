@@ -3,7 +3,7 @@
 // authorized rate line, what the policy is in PGI's terms, and links to PGI's own site and published material.
 // No eligibility rules, coverage shares, limits, insurer brand, claims process, lender benefits or US offer.
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { APPLY_PATH, PGI_BROKER, PGI_RATE_LINE } from "../lib/pgiPartner";
 
@@ -11,6 +11,11 @@ type Row = { public_id: string };
 
 export default function Home() {
   const nav = useNavigate();
+  // BI_WEBSITE_QUICK_PARTNER_SIGNUP_v1 - lenders and brokers from our emails land here (Canada) and can sign up in a
+  // minute; ?t= (who the email was for) is passed on so the sign-up starts filled in.
+  const [params] = useSearchParams();
+  const t = params.get("t");
+  const withT = (path: string) => (t ? `${path}?t=${encodeURIComponent(t)}` : path);
   const [rows, setRows] = useState<Row[]>([]);
   useEffect(() => {
     let ids: string[] = [];
@@ -33,6 +38,11 @@ export default function Home() {
             <Link to={APPLY_PATH} className="bf-btn bf-btn--primary" data-testid="home-apply">Apply now</Link>
           </div>
           <p className="mt-6 text-sm text-white" data-testid="home-rate">{PGI_RATE_LINE}</p>
+          <p className="mt-4 text-sm text-white" data-testid="home-partner-signup">
+            <Link to={withT("/partner-intake")} className="font-semibold underline">Bank or lender? Sign up as a partner</Link>
+            <span aria-hidden="true"> · </span>
+            <Link to={withT("/broker-intake")} className="font-semibold underline">Loan broker? Sign up here</Link>
+          </p>
         </div>
       </section>
 
