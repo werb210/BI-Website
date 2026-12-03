@@ -11,7 +11,10 @@ import { Field, INPUT, LABEL } from "./PartnerIntake";
 
 export const US_SMS_CONSENT = "I agree to receive marketing texts from Boreal Risk Management about Personal Guarantee Insurance at this number, which may be sent by automated means. Consent is not a condition of any purchase. Message and data rates may apply. Reply STOP to opt out.";
 export const US_LENDER_REGISTER_CONSENT = "I agree that Boreal Risk Management may record my institution as introduced by Boreal Risk Management and share the contact details on this form with PGicover (PGI America Ltd.) for that purpose.";
-export const US_SMALL_PRINT = "Boreal Risk Management, a trade name of 2630108 Alberta Ltd., makes introductions only. We are not a licensed insurance producer, broker, agent or insurer, and we do not quote, sell, negotiate or bind insurance. In the United States, Personal Guarantee Insurance is offered by PGicover (PGI America Ltd., the licensed broker), which handles every application, quote and policy. U.S. quotes open January 1, 2027. Available in all 50 States.";
+// BI_WEBSITE_SITE_GEO_v1 (Todd 2026-12-03) - the shorter US small print until the agreement is signed. After signing (and
+// PGicover's approval) it becomes US_SMALL_PRINT_AFTER_AGREEMENT.
+export const US_SMALL_PRINT = "PGicover is offered in the United States by PGI America Ltd., a licensed insurance broker. Boreal Risk Management makes introductions only and does not sell insurance. U.S. quotes open January 1, 2027. Available in all 50 States.";
+export const US_SMALL_PRINT_AFTER_AGREEMENT = "Boreal Risk Management is the marketing and technology partner of PGicover for U.S. lenders, banks and brokers. PGicover is offered by PGI America Ltd., a licensed insurance broker. Available in all 50 States.";
 export const US_STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
 export const LENDER_TYPES = ["Bank", "Credit union", "Non-bank lender", "SBA lender"];
 
