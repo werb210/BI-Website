@@ -26,7 +26,7 @@ export default function Home() {
           <p className="mt-4 text-base sm:text-lg text-bf-textMuted">
             When a business owner gives a recognised lender a personal guarantee on a business loan, Personal Guarantee
             Insurance can cap the owner&apos;s personal loss if a lender enforces the guarantee. Boreal Risk Management
-            introduces Canadian business owners to PGicover, offered by {PGI_BROKER} the licensed insurance broker that
+            introduces Canadian business owners to PGicover, offered by {PGI_BROKER}, the licensed insurance broker that
             arranges and administers the program.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">

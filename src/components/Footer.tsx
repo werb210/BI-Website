@@ -35,7 +35,7 @@ export default function Footer() {
               <span className="font-semibold text-white">Boreal Risk Management</span>
             </div>
             <p className="text-sm leading-relaxed text-white/75">
-              {us ? "Introducing U.S. lenders, banks and brokers to Personal Guarantee Insurance from PGicover." : `A referral partner of ${PGI_BROKER} the licensed broker for Personal Guarantee Insurance in Canada.`}
+              {us ? "Introducing U.S. lenders, banks and brokers to Personal Guarantee Insurance from PGicover." : `A referral partner of ${PGI_BROKER}, the licensed broker for Personal Guarantee Insurance in Canada.`}
             </p>
           </div>
           <div>
@@ -93,8 +93,7 @@ export default function Footer() {
           Coverage is subject to underwriting and the policy wording.
         </p>
         <p className="text-xs leading-relaxed text-white/75 mb-2">
-          <strong className="text-white/70">Where available:</strong> Canada, except Quebec residents. In the United
-          States, Personal Guarantee Insurance will be offered by PGicover (PGI America Ltd.) and is not yet available.
+          <strong className="text-white/70">Where available:</strong> Canada, except Quebec residents.
         </p>
         <p className="text-xs leading-relaxed text-white/75 mb-4">
           <strong className="text-white/70">Policy questions:</strong> questions about a policy, coverage or a claim go
