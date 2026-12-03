@@ -42,11 +42,12 @@ describe("PGI register page", () => {
   });
 });
 
-describe("partner sign-up from the home page", () => {
-  it("links lenders and brokers to the sign-up, passing on who the email was for", async () => {
+// BI_WEBSITE_SITE_GEO_v1 - the Canadian home page no longer links to the US sign-ups (each side is its own site).
+describe("Canadian home page", () => {
+  it("does not link to the US side", async () => {
     const { default: Home } = await import("../pages/Home");
-    render(<MemoryRouter initialEntries={["/?t=abc.def"]}><Home /></MemoryRouter>);
-    expect(screen.getByRole("link", { name: "Bank or lender? Sign up as a partner" }).getAttribute("href")).toBe("/partner-intake?t=abc.def");
-    expect(screen.getByRole("link", { name: "Loan broker? Sign up here" }).getAttribute("href")).toBe("/broker-intake?t=abc.def");
+    const { container } = render(<MemoryRouter initialEntries={["/"]}><Home /></MemoryRouter>);
+    const hrefs = [...container.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "");
+    expect(hrefs.some((h) => /^\/(us|partner-intake|broker-intake)/.test(h))).toBe(false);
   });
 });

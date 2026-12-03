@@ -6,20 +6,24 @@
 // If BF-Website's Header geometry changes, change it here too. The two are
 // compared by src/__tests__/chromeParity.v99.test.tsx.
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { sideOfPath } from "../lib/geoGate";
 import logoUrl from "../assets/logo-boreal-mountains-white.svg";
 
 // BI_WEBSITE_OWN_APPLICATION_v1 - "Get Started" opens our own application form.
 // BI_WEBSITE_US_PARTNERS_v1 (Todd 2026-11-29) - "Visit Boreal Financial" removed; US banks, lenders and brokers get
 // their own link.
-const navItems = [
-  { to: "/us", label: "US partners" },
-  { to: "/lender/login", label: "Lender Login" },
-];
+// BI_WEBSITE_SITE_GEO_v1 (Todd 2026-12-03) - each side has its own menu and never links to the other side. The US side
+// offers the lender sign-up instead of the lender login and the Canadian application.
+const CA_NAV = [{ to: "/lender/login", label: "Lender Login" }];
+const US_NAV = [{ to: "/us-lenders", label: "Banks and lenders" }, { to: "/us-brokers", label: "Loan brokers" }];
 import { APPLY_PATH } from "../lib/pgiPartner";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const us = sideOfPath(useLocation().pathname) === "US";
+  const navItems = us ? US_NAV : CA_NAV;
+  const cta = us ? { to: "/us-lender-signup", label: "Lender sign-up" } : { to: APPLY_PATH, label: "Get Started" };
 
   return (
     <header className="w-full border-b border-white/10 bg-[#0B1320]/95 backdrop-blur">
@@ -34,7 +38,7 @@ export default function Header() {
           paddingRight: "calc(1.5rem + env(safe-area-inset-right))",
         }}
       >
-        <Link to="/" className="flex min-w-0 items-center gap-3 no-underline sm:gap-4" onClick={() => setOpen(false)}>
+        <Link to={us ? "/us" : "/"} className="flex min-w-0 items-center gap-3 no-underline sm:gap-4" onClick={() => setOpen(false)}>
           <img src={logoUrl} alt="Boreal Risk Management" className="h-10 w-auto shrink-0 object-contain" />
           <span className="truncate text-base font-semibold tracking-wide text-white sm:text-xl">
             Boreal Risk Management
@@ -49,10 +53,10 @@ export default function Header() {
           ))}
           {/* BI_WEBSITE_NO_REFERRER_LOGIN_v1 (Todd, 2026-11-19) - referrer login lives on boreal.financial only. */}
           <Link
-            to={APPLY_PATH}
+            to={cta.to}
             className="rounded-full bg-blue-600 px-5 py-2 font-medium text-white no-underline hover:bg-blue-700"
           >
-            Get Started
+            {cta.label}
           </Link>
         </nav>
 
@@ -75,11 +79,11 @@ export default function Header() {
             </Link>
           ))}
           <Link
-            to={APPLY_PATH}
+            to={cta.to}
             className="rounded-full bg-blue-600 px-5 py-2 text-center font-medium text-white no-underline hover:bg-blue-700"
             onClick={() => setOpen(false)}
           >
-            Get Started
+            {cta.label}
           </Link>
         </div>
       ) : null}

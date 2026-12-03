@@ -32,6 +32,7 @@ import PgiConsent from "./pages/PgiConsent"; // BI_WEBSITE_PGI_CONSENT_v1
 import { MarketProvider } from "./lib/market";
 import USLenders, { USBrokers, USChooser } from "./pages/USLenders";
 import { USLenderSignup, USBrokerList } from "./pages/USSignup";
+import { GeoGate, useAccess } from "./lib/geoGate"; // BI_WEBSITE_SITE_GEO_v1
 import PgiRegister from "./pages/PgiRegister"; // BI_WEBSITE_PGI_REGISTER_v1
 import Country from "./pages/Country";
 import Score from "./pages/Score";
@@ -63,6 +64,12 @@ function SiteFrame({ part }: { part: "header" | "consent" | "footer" }) {
   const { pathname } = useLocation();
   if (isBare(pathname)) return null;
   return part === "header" ? <Header /> : part === "consent" ? <ConsentBanner /> : <Footer />;
+}
+
+// BI_WEBSITE_SITE_GEO_v1 - the page, or the visitor's own side, or the country question.
+function GeoShell({ children }: { children: React.ReactNode }) {
+  const [access, choose] = useAccess();
+  return <GeoGate access={access} onChoose={choose}>{children}</GeoGate>;
 }
 
 // BI_WEBSITE_PGICOVER_US_v1 - the old long intakes now open the short US sign-ups, keeping ?t= from earlier email links.
@@ -99,6 +106,7 @@ export default function App() {
         <RouteTracker />
         <SiteFrame part="consent" />
         <main className="bi-main flex-1">
+          <GeoShell>
           <Routes>
             <Route path="/" element={<Home />} />
             {/* BI_WEBSITE_US_FIRST_SITE_v1 - the root is the United States site; /ca opens the Canadian one. */}
@@ -140,7 +148,8 @@ export default function App() {
             <Route path="/us" element={<USChooser />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
             <Route path="/us-brokers" element={<USBrokers />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
             <Route path="/us-lender-signup" element={<USLenderSignup />} />{/* BI_WEBSITE_PGICOVER_US_v1 - the short US bank and lender sign-up */}
-            <Route path="/us-broker-list" element={<USBrokerList />} />{/* BI_WEBSITE_PGICOVER_US_v1 - US brokers only join a list */}
+            <Route path="/us-broker-list" element={<USBrokerList />} />
+            <Route path="/us-contact" element={<Contact />} />{/* BI_WEBSITE_SITE_GEO_v1 - the contact form on the US side */}{/* BI_WEBSITE_PGICOVER_US_v1 - US brokers only join a list */}
             <Route path="/partner-intake" element={<KeepQuery to="/us-lender-signup" />} />
             <Route path="/broker-intake" element={<KeepQuery to="/us-broker-list" />} />{/* BI_WEBSITE_BROKER_INTAKE_v1 */}{/* BI_WEBSITE_PARTNER_INTAKE_v1 - banks and lenders */}
             <Route path="/pgi-register" element={<PgiRegister />} />{/* BI_WEBSITE_PGI_REGISTER_v1 - read only, private link */}
@@ -161,6 +170,7 @@ export default function App() {
             <Route path="/applications/:publicId" element={<ApplicationIndexRedirect />} /> {/* BI_WEBSITE_BLOCK_v403 — bare handoff link -> form */}
             <Route path="*" element={<NotFound />} />
       </Routes>
+          </GeoShell>
         </main>
         <SiteFrame part="footer" />
       </div>

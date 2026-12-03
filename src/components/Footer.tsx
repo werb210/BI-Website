@@ -8,6 +8,7 @@
 // the two are compared by src/__tests__/chromeParity.v100.test.tsx.
 import { Link, useLocation } from "react-router-dom";
 import { US_SMALL_PRINT } from "../pages/USSignup";
+import { sideOfPath } from "../lib/geoGate";
 import { APPLY_PATH, PGI_BROKER } from "../lib/pgiPartner";
 import logoUrl from "../assets/logo-boreal-mountains-white.svg";
 import { OPERATOR_NAME, OPERATOR_PHONE_DISPLAY, OPERATOR_PHONE_HREF } from "../lib/operator";
@@ -19,7 +20,7 @@ const PHONE_DISPLAY = OPERATOR_PHONE_DISPLAY;
 const PHONE_HREF = OPERATOR_PHONE_HREF;
 
 /** BI_WEBSITE_PGICOVER_US_v1 (Craig 2026-12-03) - United States pages carry US small print, never the Canadian lines. */
-export const isUsPath = (path: string) => /^\/us(-|\/|$)/.test(path);
+export const isUsPath = (path: string) => sideOfPath(path) === "US";
 
 export default function Footer() {
   const { pathname } = useLocation();
@@ -34,22 +35,29 @@ export default function Footer() {
               <span className="font-semibold text-white">Boreal Risk Management</span>
             </div>
             <p className="text-sm leading-relaxed text-white/75">
-              A referral partner of {PGI_BROKER}, the licensed broker for Personal Guarantee Insurance in Canada.
+              {us ? "Introducing U.S. lenders, banks and brokers to Personal Guarantee Insurance from PGicover." : `A referral partner of ${PGI_BROKER} the licensed broker for Personal Guarantee Insurance in Canada.`}
             </p>
           </div>
           <div>
             <div className="font-semibold text-white mb-3">Explore</div>
             <ul className="list-none p-0 m-0 text-sm leading-loose">
-              <li><Link to={APPLY_PATH} className="text-white/75 no-underline">Apply now</Link></li>
-              <li><Link to="/contact" className="text-white/75 no-underline">Contact us</Link></li>
-              <li><Link to="/us-lenders" className="text-white/75 no-underline">US banks and lenders</Link></li>
-              <li><Link to="/us-brokers" className="text-white/75 no-underline">US loan brokers</Link></li>
+              {/* BI_WEBSITE_SITE_GEO_v1 - each side links only to its own pages. */}
+              {us ? (<>
+                <li><Link to="/us-lenders" className="text-white/75 no-underline">Banks and lenders</Link></li>
+                <li><Link to="/us-brokers" className="text-white/75 no-underline">Loan brokers</Link></li>
+                <li><Link to="/us-contact" className="text-white/75 no-underline">Contact us</Link></li>
+              </>) : (<>
+                <li><Link to={APPLY_PATH} className="text-white/75 no-underline">Apply now</Link></li>
+                <li><Link to="/contact" className="text-white/75 no-underline">Contact us</Link></li>
+              </>)}
             </ul>
           </div>
           <div>
-            <div className="font-semibold text-white mb-3">Sign In</div>
+            <div className="font-semibold text-white mb-3">{us ? "Lenders" : "Sign In"}</div>
             <ul className="list-none p-0 m-0 text-sm leading-loose">
-              <li><Link to="/lender/login" className="text-white/75 no-underline">Lender Login</Link></li>
+              {us
+                ? <li><Link to="/us-lender-signup" className="text-white/75 no-underline">Lender sign-up</Link></li>
+                : <li><Link to="/lender/login" className="text-white/75 no-underline">Lender Login</Link></li>}
             </ul>
           </div>
           <div>
@@ -75,10 +83,10 @@ export default function Footer() {
           </p>
         ) : (<>
         <p className="text-xs leading-relaxed text-white/75 mt-6 mb-2">
-          Boreal Risk Management, a trade name of 2630108 Alberta Ltd., is a referral partner of {PGI_BROKER}. Boreal
+          Boreal Risk Management, a trade name of 2630108 Alberta Ltd., is a referral partner of {PGI_BROKER} Boreal
           Risk Management is not a licensed insurance broker, agent or insurer and does not quote, underwrite, sell or
           bind insurance. Personal Guarantee Insurance is arranged and administered by {PGI_BROKER}, a licensed
-          insurance broker. The offer, program details, conditions and claims information come from {PGI_BROKER}.
+          insurance broker. The offer, program details, conditions and claims information come from {PGI_BROKER}
         </p>
         <p className="text-xs leading-relaxed text-white/75 mb-2">
           Personal Guarantee Insurance does not prevent business failure, default, insolvency or lender enforcement.
@@ -90,7 +98,7 @@ export default function Footer() {
         </p>
         <p className="text-xs leading-relaxed text-white/75 mb-4">
           <strong className="text-white/70">Policy questions:</strong> questions about a policy, coverage or a claim go
-          to {PGI_BROKER}. Questions about this referral service: <a href={`mailto:${SUPPORT_EMAIL}`} className="text-white/75">{SUPPORT_EMAIL}</a>.
+          to {PGI_BROKER} Questions about this referral service: <a href={`mailto:${SUPPORT_EMAIL}`} className="text-white/75">{SUPPORT_EMAIL}</a>.
         </p>
         </>)}
         <div className="border-t border-[#1c2538] pt-4 flex justify-between text-xs text-white/75">
