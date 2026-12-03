@@ -77,8 +77,8 @@ export default function Home() {
             {PGI_BROKER}; everything about the policy comes from them.
           </p>
           <p className="mt-4 text-bf-body">
-            Available in Canada, except to Quebec residents. In the United States the program will be arranged by PGI
-            America Ltd. and is not yet available;{" "}
+            Available in Canada, except to Quebec residents. In the United States it will be offered by PGicover and
+            is not yet available;{" "}
             <Link to="/us" className="underline">US lenders and brokers can leave their details</Link>.
           </p>
           <div className="mt-8">

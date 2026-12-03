@@ -10,11 +10,12 @@ import { apiRequest } from "../api/request";
 import { track } from "../lib/analytics";
 import { emailValid, phoneValid } from "../lib/validation";
 import { OPERATOR_PHONE_DISPLAY, OPERATOR_PHONE_HREF } from "../lib/operator";
+import { US_SMALL_PRINT, US_SMS_CONSENT } from "./USSignup";
 
 export const OCC_LETTER_URL = "https://www.occ.gov/topics/charters-and-licensing/interpretations-and-decisions/2026/int1194.pdf";
 /** Boreal's booking page: pick a time for a phone call or a Teams meeting. */
 export const BOOK_A_CALL_URL = "https://www.boreal.financial/book-pgi";
-export const US_LENDERS_QUICK_CONSENT = "By sending this you agree that Boreal Risk Management may contact you about Personal Guarantee Insurance.";
+export const US_LENDERS_QUICK_CONSENT = "By sending this you agree that Boreal Risk Management may contact you by email about Personal Guarantee Insurance.";
 /** One box takes an email address or a mobile number; null when it is neither. */
 export function quickContact(raw: string): { email: string } | { phone: string } | null {
   const v = raw.trim();
@@ -37,9 +38,11 @@ type Copy = {
 // eligibility rules; no pay figures (Todd: "opportunity, no numbers" - PGI America Ltd. sets the terms);
 // the lender only makes borrowers aware; the policy is optional, never a condition and never part of the credit
 // decision; no claims that it improves the guarantee or the recovery.
+// BI_WEBSITE_PGICOVER_US_v1 (Craig 2026-12-03) - PGicover in the text, the legal name only in the small print; no partner
+// agreement or income promised; capped "if a lender enforces the guarantee"; US small print, not Canadian.
 export const US_TIMELINE: Array<[string, string, string]> = [
-  ["Now", "Partners sign up", "Send the intake, sign the partner agreement and get set up before launch."],
-  ["January 1, 2027", "US quotes open", "Business owners can ask PGI America Ltd. for a quote."],
+  ["Now", "Sign up", "Banks and lenders sign up with us; loan brokers join our list."],
+  ["January 1, 2027", "US quotes open", "Business owners can ask PGicover for a quote."],
   ["March 1, 2027", "US policies can start", "The first United States policies can take effect."],
 ];
 export const US_COPY: Record<Audience, Copy> = {
@@ -47,17 +50,17 @@ export const US_COPY: Record<Audience, Copy> = {
     path: "/us-lenders", other: { path: "/us-brokers", label: "I am a loan broker" },
     eyebrow: "For United States banks and lenders",
     h1: "Offer Personal Guarantee Insurance to your business borrowers.",
-    lead: "Personal Guarantee Insurance opens in the United States in 2027 through PGI America Ltd. Banks and lenders are signing up as partners now, so they are ready on day one.",
-    intake: { path: "/partner-intake", label: "Become a partner" },
+    lead: "Personal Guarantee Insurance opens in the United States in 2027 through PGicover. Banks and lenders are signing up now, so they are ready on day one.",
+    intake: { path: "/us-lender-signup", label: "Sign up" },
     placeholder: "you@yourbank.com or (512) 555-0142", leadCompany: "US lender page (event)",
     occNote: "Any bank that wants to make customers aware of PGI still needs to complete its own due diligence.",
-    product: "In the United States it is for personal guarantees on SBA and conventional business loans, insured by an insurer rated A (Excellent) by AM Best. The limits, pricing and conditions come from PGI America Ltd., the licensed broker.",
-    opportunityTitle: "The opportunity for your institution",
+    product: "In the United States it is for personal guarantees on SBA and conventional business loans, insured by an insurer rated A (Excellent) by AM Best. PGicover, the licensed broker, sets the limits, pricing and conditions.",
+    opportunityTitle: "Why it matters to your institution",
     opportunity: [
-      ["A new source of non-interest income", "Partner institutions can earn from the program. PGI America Ltd. sets the terms; we walk you through them."],
-      ["Be first in your market", "Few US lenders can offer it. Partners signed up before launch can offer it from the first day."],
+      ["More value for your borrowers", "Give owners a way to cap their personal risk on the guarantee, and one more reason to move ahead with the deal."],
+      ["Be first in your market", "Few US lenders can offer it. Institutions signed up before launch can offer it from the first day."],
       ["Something new for business owners", "Owners who sign personal guarantees rarely know the risk can be insured. You can tell them it can."],
-      ["We do the set-up", "The intake, the partner agreement, borrower materials and training for your loan officers."],
+      ["We do the set-up", "Borrower materials and training for your loan officers."],
     ],
     borrowerTitle: "How it helps your deals",
     borrower: "The personal guarantee is often the hardest part of a business loan to sign. When an owner hesitates, letting them know the guarantee can be insured gives them an option to consider, which can help them say yes and close. It is always the borrower's choice: never a condition of a loan and never part of your credit decision.",
@@ -65,42 +68,42 @@ export const US_COPY: Record<Audience, Copy> = {
     part: [
       ["Make borrowers aware it exists", "Your role is to let business owners know the option exists."],
       ["Optional, and separate from credit", "It is the borrower's choice. It is never a condition of a loan and never part of the credit decision."],
-      ["Details come from PGI", "Quotes, policies and conditions come from PGI America Ltd., the licensed broker."],
+      ["Details come from PGicover", "Quotes, policies and conditions come from PGicover, the licensed broker."],
     ],
     steps: [
-      ["Send the partner intake", "Five minutes: who you are, how you lend and who we deal with."],
-      ["We set you up", "The partner agreement with PGI America Ltd., your materials and loan officer training."],
-      ["Make borrowers aware from 2027", "From January 1, 2027 interested owners go to PGI America Ltd. for a quote."],
+      ["Sign up", "One minute: who you are and where you lend."],
+      ["We set you up", "Your borrower materials and loan officer training."],
+      ["Make borrowers aware from 2027", "From January 1, 2027 interested owners go to PGicover for a quote."],
     ],
   },
   broker: {
     path: "/us-brokers", other: { path: "/us-lenders", label: "I work at a bank or lender" },
     eyebrow: "For United States commercial loan brokers",
     h1: "Offer Personal Guarantee Insurance to your clients.",
-    lead: "Personal Guarantee Insurance opens in the United States in 2027 through PGI America Ltd. Commercial loan brokers are signing up as partners now, so they are ready on day one.",
-    intake: { path: "/broker-intake", label: "Become a broker partner" },
+    lead: "Personal Guarantee Insurance opens in the United States in 2027 through PGicover. Join our broker list to hear when it is ready for your clients.",
+    intake: { path: "/us-broker-list", label: "Join the broker list" },
     placeholder: "you@yourfirm.com or (512) 555-0142", leadCompany: "US broker page (event)",
     occNote: "Banks you work with will make their own decisions and complete their own due diligence.",
-    product: "In the United States it is for personal guarantees on SBA and conventional business loans, insured by an insurer rated A (Excellent) by AM Best. The limits, pricing and conditions come from PGI America Ltd., the licensed broker.",
-    opportunityTitle: "The opportunity for your firm",
+    product: "In the United States it is for personal guarantees on SBA and conventional business loans, insured by an insurer rated A (Excellent) by AM Best. PGicover, the licensed broker, sets the limits, pricing and conditions.",
+    opportunityTitle: "Why it matters to your clients",
     opportunity: [
-      ["A new line of revenue", "Broker partners can earn from the program. PGI America Ltd. sets the terms; we walk you through them."],
+      ["More value for your clients", "Give owners a way to cap their personal risk on the guarantee, and one more reason to move ahead with the deal."],
       ["Stand out to clients", "Most owners have never heard that a personal guarantee can be insured. You can be the one who tells them."],
-      ["Ready on day one", "Partners signed up before launch can offer it from the first day."],
-      ["We do the set-up", "The intake, the partner agreement and client materials."],
+      ["Ready on day one", "Brokers on the list hear first when it opens."],
+      ["Client materials", "Simple materials to let clients know the option exists."],
     ],
     borrowerTitle: "How it helps your deals",
     borrower: "Deals stall when an owner will not sign the personal guarantee. Letting them know the guarantee can be insured gives them an option to consider, which can help them say yes and close. It is always the client's choice and never a condition of a loan.",
     partTitle: "Your part",
     part: [
-      ["Let clients know it exists", "Your role is to tell clients the option exists and point them to PGI America Ltd."],
-      ["Quotes come from PGI", "PGI America Ltd., the licensed broker, quotes and issues the policy."],
+      ["Let clients know it exists", "Your role is to tell clients the option exists and point them to PGicover."],
+      ["Quotes come from PGicover", "PGicover, the licensed broker, quotes and issues the policy."],
       ["Optional for the client", "It is the client's choice and is never a condition of a loan."],
     ],
     steps: [
-      ["Send the broker intake", "Five minutes: your firm, the deals you place and who we deal with."],
-      ["We set you up", "The partner agreement with PGI America Ltd. and your client materials."],
-      ["Tell clients from 2027", "From January 1, 2027 interested owners go to PGI America Ltd. for a quote."],
+      ["Join the list", "One minute: your name, firm and email."],
+      ["Hear when it opens", "We let you know when it is ready for your clients."],
+      ["Tell clients from 2027", "From January 1, 2027 interested owners go to PGicover for a quote."],
     ],
   },
 };
@@ -113,6 +116,7 @@ const DARK_BTN = "bf-btn w-full !border-[#0B1F3A] !text-[#0B1F3A] sm:w-auto";
 export function USAudiencePage({ audience }: { audience: Audience }) {
   const copy = US_COPY[audience];
   const [quick, setQuick] = useState("");
+  const [sms, setSms] = useState(false); // BI_WEBSITE_PGICOVER_US_v1 - PGicover's text consent, only kept with a mobile
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   // BI_WEBSITE_FIELD_REPS_v1 - a rep's QR code or email link carries ?rep=<code> (who gets the credit) and, from the
@@ -133,7 +137,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
     if (!c) { setStatus({ ok: false, text: "Enter an email address or a mobile number." }); return; }
     setBusy(true); setStatus(null);
     try {
-      await apiRequest("/api/v1/crm/lead", { method: "POST", body: JSON.stringify({ source: "us_lenders_quick", company: copy.leadCompany, audience, ...c, ...(rep ? { rep } : {}), casl_consent: true, casl_consent_text: US_LENDERS_QUICK_CONSENT }) });
+      await apiRequest("/api/v1/crm/lead", { method: "POST", body: JSON.stringify({ source: "us_lenders_quick", company: copy.leadCompany, audience, ...c, ...(rep ? { rep } : {}), casl_consent: true, casl_consent_text: US_LENDERS_QUICK_CONSENT, ...("phone" in c && sms ? { sms_consent: true, sms_consent_text: US_SMS_CONSENT } : {}) }) });
       track(audience === "broker" ? "us_brokers_quick" : "us_lenders_quick");
       setQuick("");
       setStatus({ ok: true, text: "Got it. We will send you the details and follow up within one business day." });
@@ -183,8 +187,8 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
 
       <section className="border-y border-bf-line bg-bf-mist">
         <div className="mx-auto max-w-3xl px-5 py-10">
-          <h2 className={H2}>What PGI is</h2>
-          <p className={BODY}>When a business borrows, the owners are often asked to guarantee the loan personally. Personal Guarantee Insurance covers a personal guarantee given to a recognised lender on a business loan, and can cap the owner&apos;s personal loss from an insolvency event. It does not prevent default, insolvency or lender enforcement, and it does not protect all of the owner&apos;s assets.</p>
+          <h2 className={H2}>What Personal Guarantee Insurance is</h2>
+          <p className={BODY}>When a business borrows, the owners are often asked to guarantee the loan personally. Personal Guarantee Insurance covers a personal guarantee given to a recognised lender on a business loan, and can cap the owner&apos;s personal loss if a lender enforces the guarantee. It does not prevent default, insolvency or lender enforcement, and it does not protect all of the owner&apos;s assets.</p>
           <p className={BODY}>{copy.product}</p>
         </div>
       </section>
@@ -222,7 +226,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
       </section>
 
       <section id="how" className="mx-auto max-w-3xl scroll-mt-20 px-5 py-10">
-        <h2 className={H2}>How to become a partner</h2>
+        <h2 className={H2}>{audience === "broker" ? "How to join" : "How to sign up"}</h2>
         <ol className="mt-5 grid gap-3 sm:grid-cols-3">
           {copy.steps.map(([t, d], i) => (<li key={t} className="rounded-2xl border border-bf-line p-4"><div className="text-xl font-bold text-bf-ctaInk">{i + 1}</div><div className="mt-1 font-semibold">{t}</div><div className="mt-1 text-sm leading-relaxed text-bf-body">{d}</div></li>))}
         </ol>
@@ -251,12 +255,16 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
           </div>
           {status ? <p role={status.ok ? "status" : "alert"} className={`mt-2 text-sm font-semibold ${status.ok ? "text-green-700" : "text-red-700"}`}>{status.text}</p> : null}
           <p className="mt-2 text-xs text-slate-600">{US_LENDERS_QUICK_CONSENT}</p>
+          <label className="mt-3 flex items-start gap-3 text-xs text-slate-600" data-testid="us-quick-sms">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 flex-none accent-[#0B1F3A]" checked={sms} onChange={(e) => setSms(e.target.checked)} />
+            <span>{US_SMS_CONSENT}</span>
+          </label>
         </form>
         <p className="mt-4"><a href="/boreal-pgi.vcf" download="Boreal-PGI.vcf" className="text-sm font-semibold text-[#1e3a8a] underline" onClick={() => track("us_lenders_save_contact")}>Save our contact</a></p>
       </section>
 
       <section className="mx-auto max-w-3xl px-5 pb-10">
-        <p className="text-xs leading-relaxed text-bf-body">Boreal Risk Management, a trade name of 2630108 Alberta Ltd., makes introductions only. We are not a licensed insurance producer, broker, agent or insurer, and we do not quote, sell, negotiate or bind insurance. In the United States, Personal Guarantee Insurance will be arranged by PGI America Ltd., the licensed broker, from 2027; partner terms are set by PGI America Ltd. Dates are PGI America Ltd.&apos;s and may change. Boreal Risk Management is not affiliated with the Office of the Comptroller of the Currency.</p>
+        <p className="text-xs leading-relaxed text-bf-body">{US_SMALL_PRINT} Dates are PGicover&apos;s and may change. Boreal Risk Management is not affiliated with the Office of the Comptroller of the Currency.</p>
       </section>
     </main>
   );

@@ -209,8 +209,9 @@ export default function QuickApply() {
           <h1 style={{ fontSize: 28, margin: "0 0 6px", color: "#0B1F3A" }}>Tell us about the business</h1>
           <p style={{ margin: "0 0 20px", color: "#475569" }}>Only what is needed to price the guarantee.</p>
 
-          <Q label="Which country is the loan agreement based?">
-            <Choice value={d.country} options={[["US", "USA"], ["CA", "Canada"]]} onChange={(v) => set("country", v)} />
+          {/* BI_WEBSITE_PGICOVER_US_v1 (Craig 2026-12-03) - our application is for Canada only; US applications are not open. */}
+          <Q label="Which country is the loan agreement based?" hint="Available in Canada, excluding Quebec. United States applications are not open yet.">
+            <Choice value={d.country} options={[["CA", "Canada"]]} onChange={(v) => set("country", v)} />
           </Q>
           <Q label="What is the legal name of the business?" hint="Must match the loan documents exactly.">
             <input style={input} value={d.company_name} onChange={(e) => set("company_name", e.target.value)} autoComplete="organization" />

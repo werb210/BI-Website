@@ -103,6 +103,20 @@
       }
     },
     {
+      "route": "/us-lender-signup",
+      "rewrite": "/us-lender-signup/index.html",
+      "headers": {
+        "Cache-Control": "no-cache"
+      }
+    },
+    {
+      "route": "/us-broker-list",
+      "rewrite": "/us-broker-list/index.html",
+      "headers": {
+        "Cache-Control": "no-cache"
+      }
+    },
+    {
       "route": "/partner-intake",
       "rewrite": "/partner-intake/index.html",
       "headers": {

@@ -31,8 +31,7 @@ import QuickApply from "./pages/QuickApply"; // BI_WEBSITE_QUICK_APPLY_v1
 import PgiConsent from "./pages/PgiConsent"; // BI_WEBSITE_PGI_CONSENT_v1
 import { MarketProvider } from "./lib/market";
 import USLenders, { USBrokers, USChooser } from "./pages/USLenders";
-import PartnerIntake from "./pages/PartnerIntake"; // BI_WEBSITE_PARTNER_INTAKE_v1
-import BrokerIntake from "./pages/BrokerIntake"; // BI_WEBSITE_BROKER_INTAKE_v1
+import { USLenderSignup, USBrokerList } from "./pages/USSignup";
 import PgiRegister from "./pages/PgiRegister"; // BI_WEBSITE_PGI_REGISTER_v1
 import Country from "./pages/Country";
 import Score from "./pages/Score";
@@ -64,6 +63,12 @@ function SiteFrame({ part }: { part: "header" | "consent" | "footer" }) {
   const { pathname } = useLocation();
   if (isBare(pathname)) return null;
   return part === "header" ? <Header /> : part === "consent" ? <ConsentBanner /> : <Footer />;
+}
+
+// BI_WEBSITE_PGICOVER_US_v1 - the old long intakes now open the short US sign-ups, keeping ?t= from earlier email links.
+function KeepQuery({ to }: { to: string }) {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search}`} replace />;
 }
 
 export default function App() {
@@ -134,8 +139,10 @@ export default function App() {
             <Route path="/us-lenders" element={<USLenders />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
             <Route path="/us" element={<USChooser />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
             <Route path="/us-brokers" element={<USBrokers />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
-            <Route path="/partner-intake" element={<PartnerIntake />} />
-            <Route path="/broker-intake" element={<BrokerIntake />} />{/* BI_WEBSITE_BROKER_INTAKE_v1 */}{/* BI_WEBSITE_PARTNER_INTAKE_v1 - banks and lenders */}
+            <Route path="/us-lender-signup" element={<USLenderSignup />} />{/* BI_WEBSITE_PGICOVER_US_v1 - the short US bank and lender sign-up */}
+            <Route path="/us-broker-list" element={<USBrokerList />} />{/* BI_WEBSITE_PGICOVER_US_v1 - US brokers only join a list */}
+            <Route path="/partner-intake" element={<KeepQuery to="/us-lender-signup" />} />
+            <Route path="/broker-intake" element={<KeepQuery to="/us-broker-list" />} />{/* BI_WEBSITE_BROKER_INTAKE_v1 */}{/* BI_WEBSITE_PARTNER_INTAKE_v1 - banks and lenders */}
             <Route path="/pgi-register" element={<PgiRegister />} />{/* BI_WEBSITE_PGI_REGISTER_v1 - read only, private link */}
             <Route path="/rep/:code" element={<Navigate to="/us" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rep pages withdrawn: they promised reps a share of commission (PGI notice point 7) */}
             <Route path="/csbfp" element={<Navigate to="/" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}
