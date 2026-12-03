@@ -34,13 +34,13 @@ describe("the United States lender and broker pages", () => {
     expect(screen.getByText("Make borrowers aware it exists")).toBeTruthy();
     cleanup(); broker();
     expect(screen.getByRole("heading", { name: "Your part" })).toBeTruthy();
-    expect(screen.getByText("Quotes come from PGI")).toBeTruthy();
+    expect(screen.getByText("Quotes come from PGicover")).toBeTruthy();
   });
 
   // BI_WEBSITE_US_LENDER_VIDEO_v1 - the lender story sits right under What PGI is, on the lender page only.
-  it("shows the lender video under What PGI is, and not on the broker page", () => {
+  it("shows the lender video under What Personal Guarantee Insurance is, and not on the broker page", () => {
     lender();
-    const what = screen.getByRole("heading", { name: "What PGI is" });
+    const what = screen.getByRole("heading", { name: "What Personal Guarantee Insurance is" });
     const video = screen.getByTestId("us-lender-video");
     expect(what.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(video.querySelector("source")?.getAttribute("src")).toBe("/video/pgi-lender-story.mp4");
@@ -49,14 +49,15 @@ describe("the United States lender and broker pages", () => {
   });
 
   // BI_WEBSITE_US_PARTNERS_v1 - partners sign up now: the first button opens the right intake, and the timeline is PGI America's.
-  it("leads with Become a partner, opening the partner or broker intake, and shows the 2027 timeline", () => {
+  // BI_WEBSITE_PGICOVER_US_v1 - lenders sign up on the short form; brokers join the list.
+  it("leads with Sign up (lenders) or Join the broker list (brokers), and shows the 2027 timeline", () => {
     lender();
     const first = screen.getAllByTestId("us-become-partner")[0]!;
-    expect(first.getAttribute("href")).toBe("/partner-intake");
+    expect(first.getAttribute("href")).toBe("/us-lender-signup");
     expect(screen.getByText("January 1, 2027")).toBeTruthy();
     expect(screen.getByText("March 1, 2027")).toBeTruthy();
     cleanup(); broker();
-    expect(screen.getAllByTestId("us-become-partner")[0]!.getAttribute("href")).toBe("/broker-intake");
+    expect(screen.getAllByTestId("us-become-partner")[0]!.getAttribute("href")).toBe("/us-broker-list");
   });
 
   it("each page links to the other and keeps the rep's code", () => {

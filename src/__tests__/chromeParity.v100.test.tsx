@@ -41,7 +41,6 @@ describe("compliance copy is preserved verbatim", () => {
     "is a referral partner of {PGI_BROKER}",
     "arranged and administered by {PGI_BROKER}, a licensed",
     "except Quebec residents",
-    "will be arranged by PGI America Ltd.",
     "does not prevent business failure",
     "Questions about this referral service",
   ]) {
