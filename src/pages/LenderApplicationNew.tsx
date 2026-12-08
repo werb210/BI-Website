@@ -1,13 +1,5 @@
-// BI_WEBSITE_BLOCK_v335_LENDER_RESTRUCTURE_v1
-// New section order:
-//   1. Guarantor + Company  (no Gov ID here anymore)
-//   2. Co-guarantors  (moved up from later in the page)
-//   3. Business  (Gov ID type + number now beside Business website)
-//   4. Loan & Guarantee
-//   5. Declarations (radio buttons, 2-col grid)
-//   6. Required documents (5 base + 2 startup-conditional)
-// Financials section REMOVED entirely.
-import { MARKETS } from "../lib/market";
+// BI_WEBSITE_LENDER_QUICK_FORM_v1 (Todd 2026-12-08) - the same questions as the "Get Started" application, worded for
+// the bank: 1 Amounts, 2 Business, 3 Guarantor, 4 Loan documents (see components/LenderApplicationFormBody.tsx).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LenderApplicationFormBody } from "../components/LenderApplicationFormBody";
@@ -15,16 +7,12 @@ import {
   API_BASE,
   blankLenderForm,
   buildLenderSubmitBody,
-  declarationsComplete,
-  docSlotsFor,
+  DOC_SLOTS_BASE,
   getLenderToken,
-  LOAN_AMOUNT_MAX,
-  LOAN_AMOUNT_MIN,
   LenderFormState,
+  lenderFormProblems,
   PARTNER_ALLOWED_MIME,
   PARTNER_MAX_BYTES,
-  PGI_LIMIT_MAX,
-  REQUIRED_KEYS,
   GuarantorConsentNote,
 } from "../components/lenderFormShared";
 
@@ -71,8 +59,7 @@ export default function LenderApplicationNew() {
     return () => clearTimeout(t);
   }, [f]);
 
-  // Dynamic doc slots — startup docs auto-append when business < 3 yrs old.
-  const docSlots = useMemo(() => docSlotsFor(f.business_start_date), [f.business_start_date]);
+  const docSlots = DOC_SLOTS_BASE;
 
   function pickFile(slot: string, e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -82,22 +69,9 @@ export default function LenderApplicationNew() {
     setFiles((p) => ({ ...p, [slot]: file }));
   }
 
-  const missingFields = REQUIRED_KEYS.filter((k) => f.country !== "US" || k !== "csbfp_backed").filter((k) => { /* BI_WEBSITE_US_READY_v1 - no CSBFP question for US loans */ const v = f[k]; return typeof v === "string" ? !v.trim() : v == null; });
+  const problems = lenderFormProblems(f);
   const missingDocs = docSlots.filter((d) => d.required && !files[d.key]);
-  const declOk = declarationsComplete(f.declarations);
-  const loanAmt = Number(String(f.loan_amount).replace(/[,$\s]/g, "") || 0);
-  const pgiAmt = Number(String(f.pgi_limit).replace(/[,$\s]/g, "") || 0);
-  const capErrors: string[] = [];
-  if (loanAmt > 0 && loanAmt < LOAN_AMOUNT_MIN) capErrors.push("Loan amount is below the 50,000 minimum.");
-  // BI_WEBSITE_US_FIRST_SITE_v1 - limits follow the country of the business (Canada $1,000,000; United States $5,000,000 cover).
-  const lim = MARKETS[f.country === "US" ? "US" : "CA"];
-  void LOAN_AMOUNT_MAX; void PGI_LIMIT_MAX;
-  if (loanAmt > lim.loanMax) capErrors.push(`Loan amount exceeds the ${lim.loanMax.toLocaleString("en-US")} maximum.`);
-  if (pgiAmt > lim.limit) capErrors.push(`PGI limit exceeds the ${lim.limit.toLocaleString("en-US")} maximum.`);
-  else if (loanAmt && pgiAmt && pgiAmt > Math.floor(loanAmt * lim.share)) capErrors.push(`PGI limit cannot exceed ${Math.round(lim.share * 100)}% of the loan amount.`);
-  if (loanAmt && pgiAmt && pgiAmt > loanAmt) capErrors.push("PGI limit cannot exceed loan amount.");
-  if (f.business_province.toUpperCase() === "QC") capErrors.push("PGI does not currently write business in Quebec.");
-  const canSubmit = missingFields.length === 0 && missingDocs.length === 0 && declOk && capErrors.length === 0 && !busy && !!token;
+  const canSubmit = problems.length === 0 && missingDocs.length === 0 && !busy && !!token;
 
   async function onSubmit() {
     if (!canSubmit) return;
@@ -147,15 +121,10 @@ export default function LenderApplicationNew() {
           happens in LenderApplicationFormBody.tsx, not here. */}
       <LenderApplicationFormBody f={f} set={set} files={files} onPickFile={pickFile} />
 
-      {capErrors.length > 0 && (
-        <div className="bg-rose-900/40 border border-rose-300/40 text-rose-100 p-2 rounded mb-2 text-sm">
-          {capErrors.map((e) => <div key={e}>• {e}</div>)}
-        </div>
-      )}
-      {!declOk && f.declarations.section_1_a && (
-        <div className="bg-amber-900/40 border border-amber-300/40 text-amber-100 p-2 rounded mb-2 text-sm">
-          All 11 declarations must be answered. Any adverse answer requires a reason.
-        </div>
+      {(problems.length > 0 || missingDocs.length > 0) && (
+        <p className="text-xs text-sky-200/80 mb-2" data-testid="lender-missing">
+          Still needed: {[...problems, ...missingDocs.map((d) => d.label)].join(", ")}.
+        </p>
       )}
       {error && <div className="text-rose-300 mb-2">{error}</div>}
 

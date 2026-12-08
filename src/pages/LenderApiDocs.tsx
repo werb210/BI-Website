@@ -9,60 +9,26 @@ import { API_BASE } from "@/config";
 
 type Lang = "curl" | "node" | "python";
 
+// BI_WEBSITE_LENDER_QUICK_FORM_v1 (Todd 2026-12-08) - the API takes the same questions as the "Get Started"
+// application and the lender portal form. The lender comes from the API key.
 const V2_BODY_JSON = `{
-  "company_name": "Lone Star Fabrication LLC",
-  "lender_name": "Acme Bank",
-  "guarantor": {
-    "name": "Sarah Chen",
-    "phone": "+15125550142",
-    "email": "sarah.chen@example.com",
-    "dob": "1985-06-15",
-    "address": "456 Oak Avenue, Austin, TX 78704",
-    "q_ca_id_type": "Driving Licence",
-    "q_ca_id_number": "DL123456789"
-  },
-  "business": {
-    "country": "US",
-    "naics": "332312",
-    "start_date": "2019-03-15",
-    "address": "789 Congress Avenue, Austin, TX 78701",
-    "province": "TX",
-    "entity_type": "Corporation",
-    "website": "https://example.com"
-  },
-  "loan": {
-    "amount": 2000000,
-    "pgi_limit": 1500000,
-    "q_ca_loan_type": "Commercial Mortgage",
-    "use_of_proceeds": "expansion",
-    "loan_funding_date": "2027-03-01",
-    "policy_start_date": "2027-03-01",
-    "csbfp_backed": false,
-    "loan_has_guaranteed_cap": false,
-    "personally_guaranteeing": true
-  },
-  "financials": {
-    "revenue_last_year": 4000000,
-    "ebitda_last_year": 670000,
-    "total_debt": 800000,
-    "monthly_debt_service": 5600,
-    "collateral_value": 400000,
-    "enterprise_value": 6000000
-  },
-  "declarations": {
-    "section_1_a": "yes",
-    "section_1_2": "no",
-    "section_2_a": "no",
-    "section_2_b": "no",
-    "section_2_c": "no",
-    "section_2_d": "no",
-    "section_3_a": "no",
-    "section_3_c": "Agree",
-    "section_4_a": "no",
-    "section_5_a": "no",
-    "section_6_a": "yes"
-  },
-  "co_guarantors": []
+  "form": "pgi_quick_v1",
+  "loan_amount": 2000000,
+  "guarantee_amount": 1000000,
+  "loan_type": "secured",
+  "country": "US",
+  "company_name": "Lone Star Commercial Builders LLC",
+  "business_address": "789 Congress Avenue, Austin, TX 78701",
+  "business_number": "12-3456789",
+  "naics_code": "236220",
+  "revenue_start": "2019-03",
+  "loan_purpose": "Expansion",
+  "pg_signed": false,
+  "other_guarantors": false,
+  "rate_type": "fixed",
+  "guarantor_name": "Sarah Chen",
+  "guarantor_email": "sarah.chen@example.com",
+  "guarantor_phone": "+15125550142"
 }`;
 
 const SAMPLES: Record<Lang, { label: string; submit: string; list: string; docs: string }> = {
@@ -75,10 +41,8 @@ const SAMPLES: Record<Lang, { label: string; submit: string; list: string; docs:
     list: `curl ${API_BASE}/api/v1/lender/applications \\
   -H "Authorization: Bearer bk_xxxxxxxx.yyyyyyyyyyyyyyyy"`,
     docs: `# Upload required documents. Take application_code from the POST response.
-# Required documents (5 always):
+# Required documents:
 #   loan_agreement, profit_loss, balance_sheet, ar_aging, ap_aging
-# Conditional (2 — if business < 3 years old):
-#   founder_cv, financial_forecast
 # Constraints: 5 MB max per file. PDF/DOCX/XLS/XLSX/CSV/MD only (no images).
 
 curl -X POST ${API_BASE}/api/v1/lender/applications/PGI-A1B2C3D4/documents \\
@@ -106,7 +70,7 @@ console.log("application_code:", data.application_code);`,
   headers: { "Authorization": "Bearer bk_xxxxxxxx.yyyyyyyyyyyyyyyy" },
 });
 const data = await res.json();`,
-    docs: `// Multipart upload with the 5 required (or 5+2 startup) docs.
+    docs: `// Multipart upload with the 5 required loan documents.
 import { createReadStream } from "node:fs";
 import FormData from "form-data";
 
@@ -195,26 +159,28 @@ export default function LenderApiDocs() {
         <div>
           <div className="text-xs uppercase tracking-wider text-sky-300/60">Lender</div>
           <h1 className="text-2xl font-semibold">API Documentation</h1>
-          <p className="text-sm text-sky-200/70 mt-1">v2 · carrier-aligned · <a href={`${API_BASE}/api/v1/lender/openapi.json`} download="boreal-lender-openapi.json" className="underline text-sky-200">OpenAPI 3.1 spec</a></p>
+          <p className="text-sm text-sky-200/70 mt-1">Same questions as the online application · <a href={`${API_BASE}/api/v1/lender/openapi.json`} download="boreal-lender-openapi.json" className="underline text-sky-200">OpenAPI 3.1 spec</a></p>
         </div>
         <button onClick={() => navigate("/lender/portal")} className="text-sm text-sky-200 underline">Back to portal</button>
       </div>
 
-      {/* Eligibility — carrier rules. Lenders need to know these before integrating. */}
+      {/* BI_WEBSITE_LENDER_QUICK_FORM_v1 - the rules the API checks, the same as the online application. */}
       <div className="mb-6 p-4 rounded border border-amber-300/40 bg-amber-500/10">
-        <div className="text-xs uppercase tracking-wider text-amber-100/80 mb-2">Eligibility rules (carrier-enforced)</div>
+        <div className="text-xs uppercase tracking-wider text-amber-100/80 mb-2">Eligibility rules</div>
         <ul className="text-sm text-amber-50 space-y-1 list-disc pl-5">
-          {/* BI_WEBSITE_PGI_COMPLIANCE_v1 - Canada only: there is no US program or agreement yet. */}
-          <li><strong>Canada:</strong> <code>business.country</code> = <code>"CA"</code> (the default when left out); not Quebec. Loan from <code>$50,000</code> to <code>$1,000,000</code> CAD, PGI limit at most 80% of the loan; secured loans only (<code>"Commercial Mortgage"</code> or <code>"Other Secured Loan"</code>).</li>
-          <li><strong>Government ID:</strong> <code>guarantor.q_ca_id_type</code> ∈ {`{`}<code>"Passport"</code>, <code>"National ID"</code>, <code>"Driving Licence"</code>, <code>"Other"</code>{`}`}.</li>
+          <li><strong>Amounts:</strong> <code>loan_amount</code> from <code>$50,000</code> to <code>$5,000,000</code>; <code>guarantee_amount</code> from <code>$50,000</code> to <code>$1,000,000</code> and no more than the loan. Coverage is up to 80% of the personal guarantee.</li>
+          <li><strong>Country:</strong> <code>"US"</code> or <code>"CA"</code>. Canadian businesses in Quebec are not eligible.</li>
+          <li><strong>Industry:</strong> <code>naics_code</code> must be an approved 6-digit NAICS code.</li>
+          <li><strong>Loan:</strong> <code>loan_type</code> is <code>"secured"</code> or <code>"unsecured"</code>; <code>rate_type</code> is <code>"fixed"</code> or <code>"variable"</code>; <code>loan_purpose</code> is one of Working Capital, Acquisition, Expansion, Equipment Purchase, Real Estate, Refinance, Other.</li>
+          <li><strong>Guarantor:</strong> full legal name, email and mobile number (E.164). We contact the guarantor to confirm the application before it goes further.</li>
         </ul>
       </div>
 
       <div className="mb-6 p-3 rounded border border-sky-300/30 bg-sky-500/5">
         <p className="text-sm">
-          JSON over HTTPS. Bearer-key auth. Pre-Approval Score returned synchronously on submit. v1 (flat) payloads
-          remain accepted with a <code>Deprecation: true</code> header — migrate to the v2 nested shape below
-          before 2026-12-31.
+          JSON over HTTPS with Bearer-key auth. Send <code>"form": "pgi_quick_v1"</code> with the fields below, then upload the
+          loan documents. Integrations built on the earlier nested shape (<code>guarantor</code>, <code>business</code>,
+          <code>loan</code>, <code>declarations</code>) are still accepted.
         </p>
       </div>
 
@@ -265,7 +231,6 @@ export default function LenderApiDocs() {
       <p className="text-sm text-sky-200/70 mb-1"><code>POST /api/v1/lender/applications/&lt;code&gt;/documents</code></p>
       <p className="text-xs text-sky-200/70 mb-2">
         Required <code>doc_types</code>: <code>loan_agreement</code>, <code>profit_loss</code>, <code>balance_sheet</code>, <code>ar_aging</code>, <code>ap_aging</code>.
-        If the business started within the last 3 years, also upload <code>founder_cv</code> and <code>financial_forecast</code>.
         5 MB max per file. PDF/DOCX/XLS/XLSX/CSV/MD only.
       </p>
       <pre className="bg-slate-900/70 border border-sky-300/20 rounded p-3 text-xs text-sky-100 overflow-x-auto mb-6"><code>{SAMPLES[lang].docs}</code></pre>
@@ -280,14 +245,14 @@ export default function LenderApiDocs() {
         {[
           ["created", "Application exists, not yet submitted by lender"],
           ["in_progress", "Draft being edited"],
-          ["ready_for_submission", "Docs accepted, ready to send to carrier"],
-          ["submitted", "Forwarded to PGI"],
-          ["under_review", "PGI returned a quote (carrier event: application.quoted)"],
-          ["information_required", "PGI requested more info"],
-          ["approved", "Reserved — PGI uses quote-then-bound"],
-          ["declined", "PGI declined"],
-          ["policy_issued", "Policy bound — final approval (carrier event: policy.bound)"],
-          ["cancelled", "Application cancelled by staff or carrier"],
+          ["ready_for_submission", "Documents in, ready for underwriting"],
+          ["submitted", "In underwriting"],
+          ["under_review", "Quote issued"],
+          ["information_required", "More information requested"],
+          ["approved", "Approved"],
+          ["declined", "Declined"],
+          ["policy_issued", "Policy issued"],
+          ["cancelled", "Cancelled"],
         ].map(([k, desc]) => (
           <div key={k} className="p-2 rounded bg-sky-500/5 border border-sky-300/20">
             <code className="text-sky-100">{k}</code>
@@ -296,15 +261,12 @@ export default function LenderApiDocs() {
         ))}
       </div>
 
-      <h2 className="text-lg font-semibold text-sky-100 mb-2 border-b border-sky-300/30 pb-1">Migration from v1</h2>
-      <p className="text-sm text-sky-200/70 mb-2">If your integration still uses the flat shape (single-level JSON with <code>annual_revenue</code>, <code>bankruptcy_history</code>, etc.):</p>
+      <h2 className="text-lg font-semibold text-sky-100 mb-2 border-b border-sky-300/30 pb-1">Moving from the earlier shape</h2>
       <ul className="text-sm text-sky-200/70 space-y-1 list-disc pl-5 mb-6">
-        <li>Group the personal fields under <code>guarantor</code> (add <code>dob</code>, <code>address</code>, <code>q_ca_id_type</code>, <code>q_ca_id_number</code>).</li>
-        <li>Group business fields under <code>business</code> (add <code>address</code>, <code>province</code>).</li>
-        <li>Group loan fields under <code>loan</code> (add <code>q_ca_loan_type</code>).</li>
-        <li>Replace the 3 boolean risk fields with the full 11-key <code>declarations</code> object.</li>
-        <li>Financials are now optional under <code>financials</code> — include them to speed up our Pre-Approval Score.</li>
-        <li>The v1 endpoint still works until <strong>2026-12-31</strong>; the response sets <code>Deprecation: true</code> when it does.</li>
+        <li>Add <code>"form": "pgi_quick_v1"</code> and send the fields flat, as in the example.</li>
+        <li><code>loan.pgi_limit</code> becomes <code>guarantee_amount</code> (the personal guarantee); coverage is worked out from it.</li>
+        <li><code>business.start_date</code> becomes <code>revenue_start</code> (the month the business started generating revenue, <code>YYYY-MM</code>).</li>
+        <li>Birth date, home address, government ID, the 11 declarations and co-guarantor rows are no longer asked for. Answer <code>other_guarantors</code> instead.</li>
       </ul>
     </div>
   );

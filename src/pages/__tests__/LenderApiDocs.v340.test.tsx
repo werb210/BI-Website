@@ -6,31 +6,26 @@ import * as path from "node:path";
 const src = fs.readFileSync(path.resolve(__dirname, "../LenderApiDocs.tsx"), "utf8");
 
 describe("LenderApiDocs v340 — v2 carrier-aligned content", () => {
-  it("page heading mentions v2 carrier-aligned", () => {
-    expect(src).toMatch(/v2 · carrier-aligned/);
+  // BI_WEBSITE_LENDER_QUICK_FORM_v1 - the API docs show the same questions as the online application.
+  it("page heading says the API asks the same questions as the online application", () => {
+    expect(src).toMatch(/Same questions as the online application/);
   });
 
-  it("includes Eligibility rules call-out at the top", () => {
-    expect(src).toMatch(/Eligibility rules \(carrier-enforced\)/);
-    expect(src).toMatch(/Canada:/); // BI_WEBSITE_PGI_COMPLIANCE_v1 - Canada only
-    expect(src).toMatch(/\$1,000,000/); // BI_WEBSITE_PGI_COMPLIANCE_v1 - Canada only
-    expect(src).toMatch(/not Quebec/);
-    expect(src).toMatch(/80% of/);
+  it("includes the eligibility rules at the top", () => {
+    expect(src).toMatch(/Eligibility rules/);
     expect(src).toMatch(/\$50,000/);
+    expect(src).toMatch(/\$5,000,000/);
     expect(src).toMatch(/\$1,000,000/);
+    expect(src).toMatch(/80% of the personal guarantee/);
+    expect(src).toMatch(/Quebec are not eligible/);
   });
 
-  it("sample body uses the v2 nested shape (guarantor / business / loan / declarations)", () => {
-    expect(src).toMatch(/"guarantor":\s*\{[\s\S]*?"name":/);
-    expect(src).toMatch(/"business":\s*\{[\s\S]*?"naics":/);
-    expect(src).toMatch(/"loan":\s*\{[\s\S]*?"q_ca_loan_type":/);
-    expect(src).toMatch(/"declarations":\s*\{[\s\S]*?"section_1_a":/);
-  });
-
-  it("sample body has all 11 declaration keys", () => {
-    for (const k of ["section_1_a", "section_1_2", "section_2_a", "section_2_b", "section_2_c", "section_2_d", "section_3_a", "section_3_c", "section_4_a", "section_5_a", "section_6_a"]) {
+  it("sample body is the quick form shape", () => {
+    for (const k of ["form", "loan_amount", "guarantee_amount", "loan_type", "country", "company_name", "business_address", "naics_code", "revenue_start", "loan_purpose", "pg_signed", "other_guarantors", "rate_type", "guarantor_name", "guarantor_email", "guarantor_phone"]) {
       expect(src).toContain(`"${k}"`);
     }
+    expect(src).toMatch(/"form": "pgi_quick_v1"/);
+    expect(src).not.toMatch(/"declarations":\s*\{/);
   });
 
   it("doc upload sample uses the 5 required doc_types", () => {
@@ -39,12 +34,6 @@ describe("LenderApiDocs v340 — v2 carrier-aligned content", () => {
     expect(src).toMatch(/balance_sheet/);
     expect(src).toMatch(/ar_aging/);
     expect(src).toMatch(/ap_aging/);
-  });
-
-  it("doc upload section mentions the 2 startup-conditional types", () => {
-    expect(src).toMatch(/founder_cv/);
-    expect(src).toMatch(/financial_forecast/);
-    expect(src).toMatch(/last 3 years/);
   });
 
   it("doc upload section mentions size + MIME constraints", () => {
@@ -69,9 +58,9 @@ describe("LenderApiDocs v340 — v2 carrier-aligned content", () => {
     expect(src).not.toMatch(/sent_to_pgi/);
   });
 
-  it("includes a migration-from-v1 section explaining the deprecation", () => {
-    expect(src).toMatch(/Migration from v1/);
-    expect(src).toMatch(/2026-12-31/);
+  it("explains how to move from the earlier nested shape", () => {
+    expect(src).toMatch(/Moving from the earlier shape/);
+    expect(src).toMatch(/guarantee_amount/);
   });
 
   it("offers all 3 language samples (curl, node, python)", () => {

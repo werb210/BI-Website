@@ -31,29 +31,25 @@ type ApiKey = {
 
 type CreatedKey = ApiKey & { secret: string };
 
-// Plausible body for a test submission. Mirrors the 14 PGI form fields
-// + lender-side identification. Numbers are obviously synthetic.
+// BI_WEBSITE_LENDER_QUICK_FORM_v1 - a test submission in the same shape as the lender form and the API docs.
 const TEST_BODY = {
-  // Identification
-  company_name: "Sandbox Test Co. Ltd.",
-  guarantor_name: "Test Guarantor",
-  guarantor_phone: "+15875550100",
-  guarantor_email: "sandbox@example.com",
-  // PGI form_data — required by carrier
-  country: "CA",
-  naics_code: "541511",
-  formation_date: "2022-01-15",
+  form: "pgi_quick_v1",
   loan_amount: 500000,
-  pgi_limit: 400000,
-  annual_revenue: 3000000,
-  ebitda: 400000,
-  total_debt: 600000,
-  monthly_debt_service: 7800,
-  collateral_value: 1200000,
-  enterprise_value: 20000000,
-  bankruptcy_history: false,
-  insolvency_history: false,
-  judgment_history: false,
+  guarantee_amount: 400000,
+  loan_type: "secured",
+  country: "CA",
+  company_name: "Sandbox Test Co. Ltd.",
+  business_address: "100 Test Street, Calgary, AB T2P 0A1",
+  business_number: null,
+  naics_code: "541511",
+  revenue_start: "2022-01",
+  loan_purpose: "Working Capital",
+  pg_signed: false,
+  other_guarantors: false,
+  rate_type: "fixed",
+  guarantor_name: "Test Guarantor",
+  guarantor_email: "sandbox@example.com",
+  guarantor_phone: "+15875550100",
 };
 
 function shortPrefix(p: string) {
