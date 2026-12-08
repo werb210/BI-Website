@@ -5,7 +5,7 @@ import {
   API_BASE,
   buildLenderSubmitBody,
   demoLenderForm,
-  docSlotsFor,
+  DOC_SLOTS_BASE,
   getLenderToken,
   LenderFormState,
   GuarantorConsentNote,
@@ -18,8 +18,6 @@ const DEMO_FILENAMES: Record<string, string> = {
   balance_sheet: "demo_balance_sheet.pdf",
   ar_aging: "demo_ar_aging.xlsx",
   ap_aging: "demo_ap_aging.xlsx",
-  founder_cv: "demo_founder_cv.pdf",
-  financial_forecast: "demo_financial_forecast.xlsx",
 };
 
 export default function LenderApplicationDemo() {
@@ -39,14 +37,12 @@ export default function LenderApplicationDemo() {
   const [error, setError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
 
-  const docSlotsForCurrent = useMemo(() => docSlotsFor(f.business_start_date), [f.business_start_date]);
+  // BI_WEBSITE_LENDER_QUICK_FORM_v1 - the same five loan documents the "Get Started" application asks for.
   const files = useMemo(() => {
     const out: Record<string, { name: string; size: number }> = {};
-    for (const slot of docSlotsForCurrent) {
-      out[slot.key] = { name: DEMO_FILENAMES[slot.key] || `${slot.key}.pdf`, size: 0 };
-    }
+    for (const slot of DOC_SLOTS_BASE) out[slot.key] = { name: DEMO_FILENAMES[slot.key] || `${slot.key}.pdf`, size: 0 };
     return out;
-  }, [docSlotsForCurrent]);
+  }, []);
 
   function set<K extends keyof LenderFormState>(k: K, v: LenderFormState[K]) {
     setF((p) => ({ ...p, [k]: v }));
@@ -122,7 +118,7 @@ export default function LenderApplicationDemo() {
         <div>
           <div className="text-xs uppercase tracking-wider text-sky-300/60">Lender · Live demo</div>
           <h1 className="text-xl font-semibold">New Application</h1>
-          <p className="text-xs text-sky-200/70 mt-1">Sample application for a demo. Change any field; "Reset to demo data" puts the sample back. Submitting adds it to your demo pipeline. Nothing is sent to the insurer.</p>
+          <p className="text-xs text-sky-200/70 mt-1">Sample application for a demo. Change any field; "Reset to demo data" puts the sample back. Submitting adds it to your demo pipeline, where you can follow it through review. Nothing is submitted for underwriting.</p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={resetDemo} className="text-xs text-sky-200 underline">Reset to demo data</button>

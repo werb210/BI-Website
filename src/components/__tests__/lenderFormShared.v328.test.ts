@@ -1,58 +1,32 @@
-// BI_WEBSITE_BLOCK_v328_LENDER_PURBECK_WIZARD_v1
+// BI_WEBSITE_LENDER_QUICK_FORM_v1 - the lender form asks what the "Get Started" application asks.
 import { describe, it, expect } from "vitest";
-import {
-  blankLenderForm,
-  buildLenderSubmitBody,
-  declarationsComplete,
-  blankDeclarations,
-  DOC_SLOTS,
-  ELIGIBLE_LOAN_TYPES,
-  REQUIRED_KEYS,
-  PROVINCES_NO_QC,
-} from "../lenderFormShared";
+import { blankLenderForm, buildLenderSubmitBody, demoLenderForm, DOC_SLOTS, lenderFormProblems, PROVINCES_NO_QC, toE164 } from "../lenderFormShared";
+import { COVER_SHARE, GUARANTEE_MAX, LOAN_MAX, LOAN_MIN } from "../../pages/QuickApply";
 
-describe("lenderFormShared v328 — Purbeck alignment", () => {
-  it("REQUIRED_KEYS does NOT include risk booleans (hard-cut)", () => {
-    const dropped = ["bankruptcy_history","insolvency_history","judgment_history","payables_threatening","upcoming_adverse_events","personal_investigations","business_investigations","property_insurance_in_force","personal_judgments","business_judgments"];
-    for (const k of dropped) {
-      expect(REQUIRED_KEYS as readonly string[]).not.toContain(k);
-    }
+describe("lender form = Get Started questions", () => {
+  it("the demo file is complete and the blank form is not", () => {
+    expect(lenderFormProblems(demoLenderForm)).toEqual([]);
+    expect(lenderFormProblems(blankLenderForm).length).toBeGreaterThan(10);
   });
-  it("REQUIRED_KEYS includes new q_ca_loan_type + business_province", () => {
-    expect(REQUIRED_KEYS as readonly string[]).toContain("q_ca_loan_type");
-    expect(REQUIRED_KEYS as readonly string[]).toContain("business_province");
+  it("uses Get Started's limits: guarantee capped at the loan and at the maximum", () => {
+    expect(lenderFormProblems({ ...demoLenderForm, loan_amount: String(LOAN_MAX + 1) })).toContain(`loan amount between $${LOAN_MIN.toLocaleString("en-US")} and $${LOAN_MAX.toLocaleString("en-US")}`);
+    expect(lenderFormProblems({ ...demoLenderForm, guarantee_amount: String(GUARANTEE_MAX + 10_000) }).some((p) => p.startsWith("personal guarantee between"))).toBe(true);
+    expect(lenderFormProblems({ ...demoLenderForm, loan_amount: "100000", guarantee_amount: "200000" }).some((p) => p.startsWith("personal guarantee between"))).toBe(true);
+    expect(COVER_SHARE).toBeGreaterThan(0);
   });
-  it("PROVINCES_NO_QC excludes Quebec", () => {
-    const codes = PROVINCES_NO_QC.map((p) => p.value);
-    expect(codes).not.toContain("QC"); expect(codes).toContain("ON"); expect(codes).toContain("AB");
+  it("refuses a Quebec business on a Canadian file", () => {
+    expect(lenderFormProblems({ ...demoLenderForm, country: "CA", business_address: "1 Rue Peel, Montréal, QC H3C 0A1" })).toContain("a business outside Quebec");
   });
-  it("DOC_SLOTS includes loan_agreement as 8th required doc", () => {
-    const slot = DOC_SLOTS.find((d) => d.key === "loan_agreement"); expect(slot).toBeDefined(); expect(slot?.required).toBe(true);
+  it("sends the quick form shape with the guarantor's phone in E.164 and no lender name", () => {
+    const body = buildLenderSubmitBody(demoLenderForm) as Record<string, unknown>;
+    expect(body.form).toBe("pgi_quick_v1");
+    expect(body).toMatchObject({ loan_amount: 2_000_000, guarantee_amount: 1_000_000, loan_type: "secured", country: "US", naics_code: "236220", revenue_start: "2019-03", pg_signed: false, other_guarantors: false, rate_type: "fixed", guarantor_phone: "+15125550142" });
+    expect(body).not.toHaveProperty("declarations");
+    expect(body).not.toHaveProperty("lender_name");
+    expect(toE164("512-555-0142")).toBe("+15125550142");
   });
-  it("ELIGIBLE_LOAN_TYPES has exactly 2 values", () => {
-    expect([...ELIGIBLE_LOAN_TYPES]).toEqual(["Commercial Mortgage", "Other Secured Loan"]);
-  });
-  it("declarationsComplete returns false on a blank state", () => { expect(declarationsComplete(blankDeclarations)).toBe(false); });
-  it("declarationsComplete returns true on a fully-answered non-adverse state", () => {
-    const d = { ...blankDeclarations, section_1_a: "yes" as const, section_1_2: "no" as const, section_2_a: "no" as const, section_2_b: "no" as const, section_2_c: "no" as const, section_2_d: "no" as const, section_3_a: "no" as const, section_3_c: "Agree" as const, section_4_a: "no" as const, section_5_a: "no" as const, section_6_a: "yes" as const };
-    expect(declarationsComplete(d)).toBe(true);
-  });
-  it("declarationsComplete requires reason when section_1_2 is yes", () => {
-    const d = { ...blankDeclarations, section_1_a: "yes" as const, section_1_2: "yes" as const, section_2_a: "no" as const, section_2_b: "no" as const, section_2_c: "no" as const, section_2_d: "no" as const, section_3_a: "no" as const, section_3_c: "Agree" as const, section_4_a: "no" as const, section_5_a: "no" as const, section_6_a: "yes" as const };
-    expect(declarationsComplete(d)).toBe(false);
-    expect(declarationsComplete({ ...d, section_1_2_reason: "Loan called by RBC in 2018; settled." })).toBe(true);
-  });
-  it("buildLenderSubmitBody produces nested wire shape WITHOUT risk.* keys", () => {
-    const body = buildLenderSubmitBody({ ...blankLenderForm, company_name: "X", q_ca_loan_type: "Commercial Mortgage" });
-    expect((body as any).risk).toBeUndefined(); expect(body.declarations).toBeDefined(); expect(Array.isArray((body as any).co_guarantors)).toBe(true);
-  });
-  it("buildLenderSubmitBody body.business.province is included for QC server-side block", () => {
-    const body = buildLenderSubmitBody({ ...blankLenderForm, business_province: "ON" }); expect((body as any).business.province).toBe("ON");
-  });
-  it("buildLenderSubmitBody body.loan.q_ca_loan_type is included", () => {
-    const body = buildLenderSubmitBody({ ...blankLenderForm, q_ca_loan_type: "Commercial Mortgage" }); expect((body as any).loan.q_ca_loan_type).toBe("Commercial Mortgage");
-  });
-  it("buildLenderSubmitBody omits empty adverse reasons", () => {
-    const body = buildLenderSubmitBody({ ...blankLenderForm }); const decl = (body as any).declarations as Record<string, unknown>; expect(decl.section_1_2_reason).toBeUndefined(); expect(decl.section_2_a_reason).toBeUndefined();
+  it("keeps the five loan documents and leaves Quebec out of the province list", () => {
+    expect(DOC_SLOTS.map((d) => d.key)).toEqual(["loan_agreement", "profit_loss", "balance_sheet", "ar_aging", "ap_aging"]);
+    expect(PROVINCES_NO_QC.map((p) => p.value)).not.toContain("QC");
   });
 });

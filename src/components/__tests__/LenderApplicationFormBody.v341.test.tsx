@@ -55,25 +55,19 @@ describe("v341 — LenderApplicationDemo demo session safety", () => {
   });
 });
 
-describe("v341 — shared body renders the carrier-aligned schema", () => {
-  it("has all 11 declarations", () => {
-    for (const k of ["section_1_a", "section_1_2", "section_2_a", "section_2_b", "section_2_c", "section_2_d", "section_3_a", "section_3_c", "section_4_a", "section_5_a", "section_6_a"]) {
-      expect(bodySrc).toMatch(new RegExp(`\\b${k}\\b`));
+describe("BI_WEBSITE_LENDER_QUICK_FORM_v1 — the shared body asks the Get Started questions, worded for the bank", () => {
+  it("has the four Get Started steps in order", () => {
+    const order = ["1. Amounts", "2. Business", "3. Guarantor", "4. Loan documents"].map((h) => bodySrc.indexOf(h));
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+  it("asks every Get Started question", () => {
+    for (const q of ["Personal guarantee amount", "legal name of the business", "business operating address", "NAICS code", "start generating revenue", "purpose of the loan", "signed the personal guarantee", "other guarantors", "fixed or variable"]) {
+      expect(bodySrc).toContain(q);
     }
   });
-  it("uses YesNoRadio (buttons) not <select> dropdowns for declarations", () => {
-    expect(bodySrc).toMatch(/YesNoRadio/);
-    expect(bodySrc).toMatch(/AgreeRadio/);
-  });
-  it("doc slots are computed dynamically via docSlotsFor", () => {
-    expect(bodySrc).toMatch(/docSlotsFor\(f\.business_start_date\)/);
-  });
-  it("Gov ID fields are inside the Business section, not Guarantor + Company", () => {
-    const guarantorStart = bodySrc.indexOf("Guarantor + Company");
-    const businessStart = bodySrc.indexOf("<h2 className={SECTION_H}>Business</h2>");
-    const govIdIdx = bodySrc.indexOf("Government ID type");
-    expect(guarantorStart).toBeGreaterThan(-1);
-    expect(businessStart).toBeGreaterThan(guarantorStart);
-    expect(govIdIdx).toBeGreaterThan(businessStart);
+  it("never addresses the borrower as \"you\" and drops the old carrier declarations", () => {
+    expect(bodySrc).not.toMatch(/Have you ever|Do you currently|Are you aware|What is your/);
+    expect(bodySrc).not.toMatch(/section_1_a|Government ID|Guarantor DOB|Add co-guarantor/);
   });
 });
