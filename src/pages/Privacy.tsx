@@ -55,14 +55,19 @@ export default function Privacy() {
               advertising and may be used to show you our ads on other sites. These
               cookies are set by Google LLC and the information they collect (such as
               pages viewed, the ad you clicked and a cookie identifier) is processed by
-              Google, which may store it outside Canada. We also keep our own anonymous
+              Google, which may store it outside Canada. With your consent we also use the
+              LinkedIn Insight Tag (LinkedIn Ireland Unlimited Company and LinkedIn
+              Corporation), which sets cookies and tells LinkedIn about your visit so we can
+              measure our LinkedIn ads and show them to people who have visited this site;
+              LinkedIn does not share your identity with us. We also keep our own anonymous
               record of the pages visited during a session, linked to an application if
               you start one, to understand how applicants reach us.
             </p>
             <p className="mt-3 text-slate-300">
               On your first visit a consent banner asks whether you accept analytics and
               advertising cookies. Until you choose Accept, Google's Consent Mode keeps
-              those cookies off, and our own page-visit record is not collected. If you
+              those cookies off, the LinkedIn Insight Tag is not loaded, and our own
+              page-visit record is not collected. If you
               choose Decline, they stay off. Your choice is saved in your browser; to
               change it, clear this site's data in your browser and the banner will ask
               again. You can also opt out of personalised Google ads at

@@ -2,6 +2,8 @@
 // Google Consent Mode v2. gtag() must be called with the gtag function so
 // dataLayer receives a real Arguments object - GTM ignores a plain array, so
 // pushing ["consent", "update", {...}] never updated consent at all.
+import { loadLinkedInInsight } from "./linkedinInsight";
+
 export const CONSENT_KEY = "boreal_consent_v1";
 export const CONSENT_EVENT = "boreal:consent";
 
@@ -39,6 +41,7 @@ export function hasAnalyticsConsent(): boolean {
 
 export function applyConsent(granted: boolean): void {
   const value = granted ? "granted" : "denied";
+  if (granted) void loadLinkedInInsight(); // BI_WEBSITE_LINKEDIN_INSIGHT_v1 - only after Accept
   getGtag()("consent", "update", {
     ad_storage: value,
     analytics_storage: value,
