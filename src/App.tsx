@@ -7,13 +7,13 @@ import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from "
 import RouteMeta from "./seo/RouteMeta"; // BI_WEBSITE_BLOCK_v789_AUDIT_ROUND2 [146]
 import NotFound from "./pages/NotFound"; // BI_WEBSITE_BLOCK_v789_AUDIT_ROUND2 [152]
 import Header from "./components/Header";
+import CountryBanner from "./components/CountryBanner"; // BI_WEBSITE_US_REFERRAL_v1
 import Footer from "./components/Footer";
 // BI_WEBSITE_BLOCK_v346_MOBILE_FIRST_LAUNCH_v1
 import ScrollToTop from "./components/ScrollToTop";
 import LegacyReferrerRedirect from "./components/LegacyReferrerRedirect"; // BI_WEBSITE_BLOCK_v784_OCT11_AUDIT_v1
 import RouteTracker from "./components/RouteTracker";
 import ConsentBanner from "./components/ConsentBanner";
-import Home from "./pages/Home";
 // BI_WEBSITE_BLOCK_v90_LENDER_API_DOCS_v1
 // BI_WEBSITE_BLOCK_v94_LAUNCH_HARDENING_v1
 import Privacy from "./pages/Privacy";
@@ -27,7 +27,7 @@ import PgiDocuments from "./pages/PgiDocuments";
 import Contact from "./pages/Contact";
 // BI_WEBSITE_BLOCK_v99_MARKETING_HOME_v1
 import NewApplication from "./pages/NewApplication";
-import QuickApply from "./pages/QuickApply"; // BI_WEBSITE_QUICK_APPLY_v1
+import ApplyWithPgicover from "./pages/ApplyWithPgicover"; // BI_WEBSITE_US_REFERRAL_v1 (replaces QuickApply on the site)
 import PgiConsent from "./pages/PgiConsent"; // BI_WEBSITE_PGI_CONSENT_v1
 import { MarketProvider } from "./lib/market";
 import USLenders, { USBrokers, USChooser } from "./pages/USLenders";
@@ -44,7 +44,6 @@ import Saved from "./pages/Saved"; // BI_WEBSITE_BLOCK_v130_DEFER_DOCS_FLOW_v1
 import LenderPortal from "./pages/LenderPortal";
 import LenderApplicationDemo from "./pages/LenderApplicationDemo"; // BI_WEBSITE_BLOCK_v125_LENDER_FIXES_AND_PUBLIC_POLISH_v1
 import ReferralLandingPgi from "./pages/ReferralLandingPgi"; // BI_WEBSITE_REFERRAL_LANDING_v1
-import LenderApplicationNew from "./pages/LenderApplicationNew";
 import LenderLogin from "./pages/LenderLogin"; // BI_WEBSITE_BLOCK_v120_MULTI_LENDER_PUBLIC_AND_LENDER_DOCS_AND_LOGIN_v1
 import LenderApplicationDetail from "./pages/LenderApplicationDetail";
 import LenderApplicationTimeline from "./pages/LenderApplicationTimeline"; // BI_WEBSITE_BLOCK_v126_DEMO_SANDBOX_AND_CARRIER_FEEDBACK_v1
@@ -63,7 +62,7 @@ const isBare = (pathname: string) => pathname.startsWith("/rep/");
 function SiteFrame({ part }: { part: "header" | "consent" | "footer" }) {
   const { pathname } = useLocation();
   if (isBare(pathname)) return null;
-  return part === "header" ? <Header /> : part === "consent" ? <ConsentBanner /> : <Footer />;
+  return part === "header" ? <><CountryBanner /><Header /></> : part === "consent" ? <ConsentBanner /> : <Footer />;
 }
 
 export default function App() {
@@ -95,14 +94,14 @@ export default function App() {
         <SiteFrame part="consent" />
         <main className="bi-main flex-1">
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<USLenders />} />{/* BI_WEBSITE_US_REFERRAL_v1 - the site is for US banks and lenders */}
             {/* BI_WEBSITE_US_FIRST_SITE_v1 - the root is the United States site; /ca opens the Canadian one. */}
             <Route path="/ca" element={<Navigate to="/" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}
             <Route path="/usa" element={<Navigate to="/" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}
             <Route path="/faq" element={<Navigate to="/" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}
             <Route path="/quote" element={<Navigate to="/" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}
             <Route path="/consent/:token" element={<PgiConsent />} />{/* BI_WEBSITE_PGI_CONSENT_v1 */}
-            <Route path="/applications/new" element={<QuickApply />} />{/* BI_WEBSITE_QUICK_APPLY_v1 - PGI's new short form */}
+            <Route path="/applications/new" element={<ApplyWithPgicover />} />{/* BI_WEBSITE_US_REFERRAL_v1 - owners apply directly with PGicover (agreement 2.3, 9.11); was QuickApply */}
             {/* BI_WEBSITE_BLOCK_v97_OTP_GATE_AND_FLOW_v1 — country picker moved into the score form */}
             <Route path="/applications/new/country" element={<Navigate to="/applications/new" replace />} />
             <Route path="/applications/new/score" element={<Navigate to="/applications/new" replace />} />{/* BI_WEBSITE_QUICK_APPLY_v1 - the score step is gone */}
@@ -147,7 +146,7 @@ export default function App() {
             <Route path="/lender/demo" element={<LenderApplicationDemo />} /> {/* BI_WEBSITE_BLOCK_v125_LENDER_FIXES_AND_PUBLIC_POLISH_v1 */}
             <Route path="/lender/login" element={<LenderLogin />} />
             <Route path="/lender/portal" element={<LenderPortal />} />
-            <Route path="/lender/applications/new" element={<LenderApplicationNew />} />
+            <Route path="/lender/applications/new" element={<ApplyWithPgicover />} />{/* BI_WEBSITE_US_REFERRAL_v1 - lenders do not take applications (agreement 9.11); was LenderApplicationNew */}
             <Route path="/lender/applications/:code" element={<LenderApplicationDetail />} />
             <Route path="/lender/applications/:code/timeline" element={<LenderApplicationTimeline />} /> {/* BI_WEBSITE_BLOCK_v126_DEMO_SANDBOX_AND_CARRIER_FEEDBACK_v1 */}
             <Route path="/login" element={<NewApplication />} /> {/* BI_WEBSITE_BLOCK_v402_LOGIN_ROUTE_v1 — receives the BF→BI handoff SMS link (https://www.boreal.insure/login?next=/applications/<id>) */}

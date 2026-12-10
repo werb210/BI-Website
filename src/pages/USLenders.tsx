@@ -10,6 +10,7 @@ import { apiRequest } from "../api/request";
 import { track } from "../lib/analytics";
 import { emailValid, phoneValid } from "../lib/validation";
 import { OPERATOR_PHONE_DISPLAY, OPERATOR_PHONE_HREF } from "../lib/operator";
+import { APPLY_PATH, BOREAL_ROLE, PGI_DISCLAIMER, US_KEY_TERMS, VOID_LINE } from "../lib/pgiPartner"; // BI_WEBSITE_US_REFERRAL_v1
 
 export const OCC_LETTER_URL = "https://www.occ.gov/topics/charters-and-licensing/interpretations-and-decisions/2026/int1194.pdf";
 /** Boreal's booking page: pick a time for a phone call or a Teams meeting. */
@@ -38,69 +39,73 @@ type Copy = {
 // the lender only makes borrowers aware; the policy is optional, never a condition and never part of the credit
 // decision; no claims that it improves the guarantee or the recovery.
 export const US_TIMELINE: Array<[string, string, string]> = [
-  ["Now", "Partners sign up", "Send the intake, sign the partner agreement and get set up before launch."],
-  ["January 1, 2027", "US quotes open", "Business owners can ask PGI America Ltd. for a quote."],
+  ["Now", "Partners sign up", "Send the intake and get set up before launch. PGicover (PGI America Ltd.) appoints partners directly."],
+  ["January 1, 2027", "US quotes open", "Business owners apply directly with PGicover."],
   ["March 1, 2027", "US policies can start", "The first United States policies can take effect."],
 ];
 export const US_COPY: Record<Audience, Copy> = {
   lender: {
     path: "/us-lenders", other: { path: "/us-brokers", label: "I am a loan broker" },
     eyebrow: "For United States banks and lenders",
-    h1: "Offer Personal Guarantee Insurance to your business borrowers.",
-    lead: "Personal Guarantee Insurance opens in the United States in 2027 through PGI America Ltd. Banks and lenders are signing up as partners now, so they are ready on day one.",
+    h1: "Personal Guarantee Insurance for Lenders",
+    lead: "Loans with a personal guarantee, SBA or conventional, often stall at the signature. Personal Guarantee Insurance gives owners a clear answer, with no insurance risk for the lender.",
     intake: { path: "/partner-intake", label: "Become a partner" },
     placeholder: "you@yourbank.com or (512) 555-0142", leadCompany: "US lender page (event)",
-    occNote: "Any bank that wants to make customers aware of PGI still needs to complete its own due diligence.",
-    product: "In the United States it is for personal guarantees on SBA and conventional business loans, insured by an insurer rated A (Excellent) by AM Best. The limits, pricing and conditions come from PGI America Ltd., the licensed broker.",
-    opportunityTitle: "The opportunity for your institution",
+    occNote: "Each lender's own counsel decides how it applies.",
+    product: "",
+    opportunityTitle: "What the lender gains",
     opportunity: [
-      ["A new source of non-interest income", "Partner institutions can earn from the program. PGI America Ltd. sets the terms; we walk you through them."],
-      ["Be first in your market", "Few US lenders can offer it. Partners signed up before launch can offer it from the first day."],
-      ["Something new for business owners", "Owners who sign personal guarantees rarely know the risk can be insured. You can tell them it can."],
-      ["We do the set-up", "The intake, the partner agreement, borrower materials and training for your loan officers."],
+      ["A clear answer at the guarantee", "A clear answer for owners who hesitate at the guarantee."],
+      ["No insurance risk", "No captive, no capital and no new operations for the lender."],
+      ["Nothing changes in the loan", "No change to the loan agreement, the guarantee or the credit decision."],
+      ["A named role, if you choose it", "The lender may be named as an additional insured and can open a claim through a demand notice."],
+      ["Partnership options", "PGicover is open to referral partnerships, revenue share arrangements, technology integrations and lender programs, with terms agreed with each partner."],
+      ["Onboarding support", "Boreal Risk Management supports you through onboarding."],
     ],
-    borrowerTitle: "How it helps your deals",
-    borrower: "The personal guarantee is often the hardest part of a business loan to sign. When an owner hesitates, letting them know the guarantee can be insured gives them an option to consider, which can help them say yes and close. It is always the borrower's choice: never a condition of a loan and never part of your credit decision.",
-    partTitle: "The lender's part",
+    borrowerTitle: "The issue",
+    borrower: "SBA rules generally require each owner of 20% or more to guarantee the loan (13 CFR 120.160). Conventional term, line, equipment, acquisition and commercial real estate loans often carry one too. Owners who weigh that exposure may delay, negotiate hard or withdraw, even on a loan the lender is ready to approve. What the lender needs is a way for the owner to manage the personal exposure without changing the loan.",
+    partTitle: "The lender's role",
     part: [
-      ["Make borrowers aware it exists", "Your role is to let business owners know the option exists."],
-      ["Optional, and separate from credit", "It is the borrower's choice. It is never a condition of a loan and never part of the credit decision."],
-      ["Details come from PGI", "Quotes, policies and conditions come from PGI America Ltd., the licensed broker."],
+      ["Does", "Makes the option known to borrowers; may be named as an additional insured; may open a claim through a demand notice."],
+      ["Does not", "Quote, advise on or recommend cover, take applications or handle policies."],
+      ["Borrower choice", "Optional only, never a condition of the loan."],
+      ["How an owner applies", "Directly with PGicover, which does its own underwriting."],
     ],
     steps: [
       ["Send the partner intake", "Five minutes: who you are, how you lend and who we deal with."],
-      ["We set you up", "The partner agreement with PGI America Ltd., your materials and loan officer training."],
-      ["Make borrowers aware from 2027", "From January 1, 2027 interested owners go to PGI America Ltd. for a quote."],
+      ["Get set up", "PGicover (PGI America Ltd.) appoints partners directly. We support you through onboarding."],
+      ["Make borrowers aware from 2027", "US quotes open January 1, 2027. Interested owners apply directly with PGicover."],
     ],
   },
   broker: {
     path: "/us-brokers", other: { path: "/us-lenders", label: "I work at a bank or lender" },
     eyebrow: "For United States commercial loan brokers",
-    h1: "Offer Personal Guarantee Insurance to your clients.",
-    lead: "Personal Guarantee Insurance opens in the United States in 2027 through PGI America Ltd. Commercial loan brokers are signing up as partners now, so they are ready on day one.",
+    h1: "Personal Guarantee Insurance for loan brokers",
+    lead: "Loans with a personal guarantee, SBA or conventional, often stall at the signature. Personal Guarantee Insurance gives owners a clear answer, without changing the loan.",
     intake: { path: "/broker-intake", label: "Become a broker partner" },
     placeholder: "you@yourfirm.com or (512) 555-0142", leadCompany: "US broker page (event)",
-    occNote: "Banks you work with will make their own decisions and complete their own due diligence.",
-    product: "In the United States it is for personal guarantees on SBA and conventional business loans, insured by an insurer rated A (Excellent) by AM Best. The limits, pricing and conditions come from PGI America Ltd., the licensed broker.",
-    opportunityTitle: "The opportunity for your firm",
+    occNote: "Banks you work with decide for themselves, with their own counsel.",
+    product: "",
+    opportunityTitle: "Working together",
     opportunity: [
-      ["A new line of revenue", "Broker partners can earn from the program. PGI America Ltd. sets the terms; we walk you through them."],
-      ["Stand out to clients", "Most owners have never heard that a personal guarantee can be insured. You can be the one who tells them."],
-      ["Ready on day one", "Partners signed up before launch can offer it from the first day."],
-      ["We do the set-up", "The intake, the partner agreement and client materials."],
+      ["A clear answer at the guarantee", "A clear answer for clients who hesitate at the guarantee."],
+      ["Nothing changes in the loan", "No change to the loan, the guarantee or the lender's credit decision."],
+      ["Partnership options", "PGicover is open to referral partnerships, revenue share arrangements, technology integrations and lender programs, with terms agreed with each partner."],
+      ["Onboarding support", "Boreal Risk Management supports you through onboarding."],
     ],
-    borrowerTitle: "How it helps your deals",
-    borrower: "Deals stall when an owner will not sign the personal guarantee. Letting them know the guarantee can be insured gives them an option to consider, which can help them say yes and close. It is always the client's choice and never a condition of a loan.",
-    partTitle: "Your part",
+    borrowerTitle: "The issue",
+    borrower: "SBA rules generally require each owner of 20% or more to guarantee the loan (13 CFR 120.160), and many conventional business loans carry one too. Owners who weigh that exposure may delay, negotiate hard or withdraw. Personal Guarantee Insurance gives them a clear answer, without changing the loan. It is always the client's choice and never a condition of the loan.",
+    partTitle: "Your role",
     part: [
-      ["Let clients know it exists", "Your role is to tell clients the option exists and point them to PGI America Ltd."],
-      ["Quotes come from PGI", "PGI America Ltd., the licensed broker, quotes and issues the policy."],
-      ["Optional for the client", "It is the client's choice and is never a condition of a loan."],
+      ["Does", "Makes the option known to clients and points them to PGicover."],
+      ["Does not", "Quote, advise on or recommend cover, take applications or handle policies."],
+      ["Client choice", "Optional only, never a condition of the loan."],
+      ["How an owner applies", "Directly with PGicover, which does its own underwriting."],
     ],
     steps: [
       ["Send the broker intake", "Five minutes: your firm, the deals you place and who we deal with."],
-      ["We set you up", "The partner agreement with PGI America Ltd. and your client materials."],
-      ["Tell clients from 2027", "From January 1, 2027 interested owners go to PGI America Ltd. for a quote."],
+      ["Get set up", "PGicover (PGI America Ltd.) appoints partners directly. We support you through onboarding."],
+      ["Tell clients from 2027", "US quotes open January 1, 2027. Interested owners apply directly with PGicover."],
     ],
   },
 };
@@ -163,6 +168,8 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
             <a href={OPERATOR_PHONE_HREF} className="text-white underline">Call {OPERATOR_PHONE_DISPLAY}</a>
             <span aria-hidden="true"> · </span>
             <Link to={otherPath} className="text-white underline">{copy.other.label}</Link>
+            <span aria-hidden="true"> · </span>
+            <Link to={APPLY_PATH} className="text-white underline" data-testid="us-owner-apply">Business owner? Apply with PGicover</Link>
           </p>
         </div>
       </section>
@@ -183,9 +190,13 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
 
       <section className="border-y border-bf-line bg-bf-mist">
         <div className="mx-auto max-w-3xl px-5 py-10">
-          <h2 className={H2}>What PGI is</h2>
-          <p className={BODY}>When a business borrows, the owners are often asked to guarantee the loan personally. Personal Guarantee Insurance covers a personal guarantee given to a recognised lender on a business loan, and can cap the owner&apos;s personal loss from an insolvency event. It does not prevent default, insolvency or lender enforcement, and it does not protect all of the owner&apos;s assets.</p>
-          <p className={BODY}>{copy.product}</p>
+          <h2 className={H2}>What Personal Guarantee Insurance is</h2>
+          <p className={BODY}>Personal Guarantee Insurance is a claims-made policy held by the business owner who signs the personal guarantee on a business loan. If the guarantee is called, it caps the owner&apos;s personal loss, subject to the policy terms.</p>
+          <p className={BODY}>It does not pay the whole loan, and it does not prevent default or business failure. The owner still signs the guarantee, and the loan is unchanged. It sits beside the loan as a separate, optional policy.</p>
+          <h3 className="mt-8 text-xl font-bold">Key terms (USA)</h3>
+          <table className="mt-3 w-full text-left text-sm" data-testid="us-key-terms"><tbody>
+            {US_KEY_TERMS.map(([k, v]) => (<tr key={k} className="border-b border-bf-line"><th scope="row" className="py-2 pr-4 align-top font-semibold">{k}</th><td className="py-2 text-bf-body">{v}</td></tr>))}
+          </tbody></table>
         </div>
       </section>
 
@@ -215,7 +226,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
           <h2 className={H2}>{copy.borrowerTitle}</h2>
           <p className={BODY}>{copy.borrower}</p>
           <h3 className="mt-8 text-xl font-bold">{copy.partTitle}</h3>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {copy.part.map(([t, d]) => (<li key={t} className="rounded-2xl border border-bf-line bg-white p-4"><div className="font-semibold">{t}</div><div className="mt-1 text-sm leading-relaxed text-bf-body">{d}</div></li>))}
           </ul>
         </div>
@@ -235,10 +246,10 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
       <section className="border-y border-bf-line bg-bf-mist">
         <div className="mx-auto max-w-3xl px-5 py-10">
           <h2 className={H2}>What the OCC has said</h2>
-          <p className={BODY}>On September 3, 2026 the Office of the Comptroller of the Currency published Interpretive Letter 1194. A national bank asked whether it could offer PGI, as an optional product, to its commercial loan customers. The OCC concluded that PGI is credit-related insurance, an authorized product under section 302 of the Gramm-Leach-Bliley Act, and that offering it as proposed is permissible for a national bank.</p>
-          <p className={BODY}>{copy.occNote}</p>
+          <p className={BODY}>In September 2026 the OCC issued Interpretive Letter 1194. It found personal guarantee insurance to be credit-related insurance that a national bank may offer to commercial loan customers as an optional product, on the facts presented. {copy.occNote}</p>
+          <p className={BODY}>Personal Guarantee Insurance is not an SBA product, and it is not endorsed by the SBA.</p>
           <p className="mt-4"><a href={OCC_LETTER_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1e3a8a] underline">Read OCC Interpretive Letter 1194 (PDF)</a></p>
-          <p className="mt-4 rounded-xl border border-bf-line bg-white p-4 text-sm text-bf-body">The letter is limited to the facts that bank presented, which included the bank reinsuring the policies through its own subsidiary, and the OCC says different facts could lead to a different conclusion. It speaks to national banks. How it applies to any institution is a question for that institution&apos;s own counsel. This page is information, not legal advice.</p>
+          <p className="mt-4 rounded-xl border border-bf-line bg-white p-4 text-sm text-bf-body">This page is information, not legal advice.</p>
         </div>
       </section>
 
@@ -256,7 +267,8 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
       </section>
 
       <section className="mx-auto max-w-3xl px-5 pb-10">
-        <p className="text-xs leading-relaxed text-bf-body">Boreal Risk Management, a trade name of 2630108 Alberta Ltd., makes introductions only. We are not a licensed insurance producer, broker, agent or insurer, and we do not quote, sell, negotiate or bind insurance. In the United States, Personal Guarantee Insurance will be arranged by PGI America Ltd., the licensed broker, from 2027; partner terms are set by PGI America Ltd. Dates are PGI America Ltd.&apos;s and may change. Boreal Risk Management is not affiliated with the Office of the Comptroller of the Currency.</p>
+        <p className="text-xs leading-relaxed text-bf-body">{BOREAL_ROLE} Boreal Risk Management, a trade name of 2630108 Alberta Ltd., is not a licensed insurance producer and does not quote, sell, negotiate or bind insurance. Dates are PGI America Ltd.&apos;s and may change. Boreal Risk Management is not affiliated with the Office of the Comptroller of the Currency.</p>
+        <p className="mt-2 text-xs leading-relaxed text-bf-body">{PGI_DISCLAIMER} {VOID_LINE}</p>
       </section>
     </main>
   );

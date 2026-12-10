@@ -16,7 +16,6 @@ const navItems = [
   { to: "/us", label: "US partners" },
   { to: "/lender/login", label: "Lender Login" },
 ];
-import { APPLY_PATH } from "../lib/pgiPartner";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -49,10 +48,10 @@ export default function Header() {
           ))}
           {/* BI_WEBSITE_NO_REFERRER_LOGIN_v1 (Todd, 2026-11-19) - referrer login lives on boreal.financial only. */}
           <Link
-            to={APPLY_PATH}
+            to="/partner-intake" /* BI_WEBSITE_US_REFERRAL_v1 - the site is for lenders: the main button signs a partner up */
             className="rounded-full bg-blue-600 px-5 py-2 font-medium text-white no-underline hover:bg-blue-700"
           >
-            Get Started
+            Become a partner
           </Link>
         </nav>
 
@@ -75,11 +74,11 @@ export default function Header() {
             </Link>
           ))}
           <Link
-            to={APPLY_PATH}
+            to="/partner-intake" /* BI_WEBSITE_US_REFERRAL_v1 - the site is for lenders: the main button signs a partner up */
             className="rounded-full bg-blue-600 px-5 py-2 text-center font-medium text-white no-underline hover:bg-blue-700"
             onClick={() => setOpen(false)}
           >
-            Get Started
+            Become a partner
           </Link>
         </div>
       ) : null}

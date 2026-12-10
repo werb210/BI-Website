@@ -35,15 +35,15 @@ describe("footer geometry matches BF-Website", () => {
 });
 
 describe("compliance copy is preserved verbatim", () => {
-  // BI_WEBSITE_PGI_COMPLIANCE_v1 (2026-11-19) - the disclosures PGI Canada Ltd.'s notice requires.
+  // BI_WEBSITE_US_REFERRAL_v1 (2026-12-10) - the disclosures under the agreement with PGI America Ltd.
   for (const phrase of [
-    "is not a licensed insurance broker, agent or insurer",
-    "is a referral partner of {PGI_BROKER}",
-    "arranged and administered by {PGI_BROKER}, a licensed",
-    "except Quebec residents",
-    "will be arranged by PGI America Ltd.",
-    "does not prevent business failure",
-    "Questions about this referral service",
+    "is not a licensed insurance producer",
+    "{BOREAL_ROLE}",
+    "{PGI_DISCLAIMER}",
+    "{VOID_LINE}",
+    "Not available in Quebec",
+    "does not prevent default or business failure",
+    "Questions about a policy, coverage or a claim go to PGicover",
   ]) {
     it(`still states: ${phrase}`, () => {
       expect(FOOTER).toContain(phrase);

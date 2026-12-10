@@ -47,7 +47,7 @@ describe("header geometry matches BF-Website", () => {
 describe("BI keeps its own brand", () => {
   it("wordmark and links are BI's", () => {
     expect(HEADER).toContain("Boreal Risk Management");
-    expect(HEADER).toContain("to={APPLY_PATH}"); // BI_WEBSITE_OWN_APPLICATION_v1
+    expect(HEADER).toContain('to="/partner-intake"'); // BI_WEBSITE_US_REFERRAL_v1 - the main button signs a lender up
     expect(HEADER).toContain("/lender/login");
   });
 

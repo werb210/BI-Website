@@ -79,7 +79,7 @@ describe("QuickApply", () => {
 
   it("the application route uses it and the score step redirects", () => {
     const app = readFileSync("src/App.tsx", "utf8");
-    expect(app).toContain('<Route path="/applications/new" element={<QuickApply />} />');
+    expect(app).toContain('<Route path="/applications/new" element={<ApplyWithPgicover />} />'); // BI_WEBSITE_US_REFERRAL_v1 - QuickApply is off the site
     expect(app).toMatch(/path="\/applications\/new\/score" element=\{<Navigate/);
   });
 });

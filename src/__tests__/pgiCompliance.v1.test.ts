@@ -36,12 +36,15 @@ describe("visitor pages carry only what PGI authorized", () => {
   });
 });
 
-// BI_WEBSITE_OWN_APPLICATION_v1 (2026-11-20) - visitors apply on our own form; nothing sends them to the carrier's site.
-describe("applications stay on our site", () => {
-  it("no visitor page links to pgicover.com", () => {
-    for (const f of ["pages/Home.tsx", "components/Footer.tsx", "components/Header.tsx", "lib/pgiPartner.ts"]) {
-      expect(read(f), f).not.toMatch(/pgicover\.com/);
-    }
+// BI_WEBSITE_US_REFERRAL_v1 (2026-12-10) - replaces BI_WEBSITE_OWN_APPLICATION_v1: until Boreal US Agency is licensed
+// in a state, the Boreal Platform takes no applications there (agreement 2.3, 9.11). Owners apply with PGicover.
+describe("owners apply directly with PGicover", () => {
+  it("every apply link goes to PGicover's application with Boreal's link; nothing takes an application here", () => {
     expect(read("lib/pgiPartner.ts")).toContain('APPLY_PATH = "/applications/new"');
+    expect(read("lib/pgiPartner.ts")).toContain('PGICOVER_APPLY_URL = "https://pgicover.com/boreal"');
+    const app = read("App.tsx");
+    expect(app).toContain('<Route path="/applications/new" element={<ApplyWithPgicover />} />');
+    expect(app).toContain('<Route path="/lender/applications/new" element={<ApplyWithPgicover />} />');
+    expect(app).not.toMatch(/element=\{<(QuickApply|LenderApplicationNew) \/>\}/);
   });
 });
