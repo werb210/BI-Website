@@ -7,7 +7,7 @@
 // fit a layout. If BF-Website's footer geometry changes, change it here too -
 // the two are compared by src/__tests__/chromeParity.v100.test.tsx.
 import { Link, useLocation } from "react-router-dom";
-import { APPLY_PATH, PGI_BROKER } from "../lib/pgiPartner";
+import { APPLY_PATH, BOREAL_ROLE, PGI_DISCLAIMER, VOID_LINE } from "../lib/pgiPartner"; // BI_WEBSITE_US_REFERRAL_v1
 import logoUrl from "../assets/logo-boreal-mountains-white.svg";
 import { OPERATOR_NAME, OPERATOR_PHONE_DISPLAY, OPERATOR_PHONE_HREF } from "../lib/operator";
 
@@ -26,7 +26,7 @@ export function isLenderArea(pathname: string): boolean {
 
 export default function Footer() {
   const { pathname } = useLocation();
-  const lenderArea = isLenderArea(pathname);
+  void isLenderArea(pathname); // BI_WEBSITE_US_REFERRAL_v1 - the lender area now shows the same disclosures
   return (
     <footer className="bg-[#0a1120] border-t border-[#1c2538] text-white/80 px-6 py-8">
       <div className="max-w-[1200px] mx-auto">
@@ -37,15 +37,14 @@ export default function Footer() {
               <span className="font-semibold text-white">Boreal Risk Management</span>
             </div>
             <p className="text-sm leading-relaxed text-white/75">
-              {lenderArea
-                ? "Personal Guarantee Insurance for business owners who sign a personal guarantee."
-                : <>A referral partner of {PGI_BROKER}, the licensed broker for Personal Guarantee Insurance in Canada.</>}
+              {/* BI_WEBSITE_US_REFERRAL_v1 - the same referral wording everywhere, the lender area included */}
+              Working with PGicover to introduce Personal Guarantee Insurance to US lenders and brokers.
             </p>
           </div>
           <div>
             <div className="font-semibold text-white mb-3">Explore</div>
             <ul className="list-none p-0 m-0 text-sm leading-loose">
-              <li><Link to={APPLY_PATH} className="text-white/75 no-underline">Apply now</Link></li>
+              <li><Link to={APPLY_PATH} className="text-white/75 no-underline">Business owners: apply with PGicover</Link></li>
               <li><Link to="/contact" className="text-white/75 no-underline">Contact us</Link></li>
               <li><Link to="/us-lenders" className="text-white/75 no-underline">US banks and lenders</Link></li>
               <li><Link to="/us-brokers" className="text-white/75 no-underline">US loan brokers</Link></li>
@@ -71,31 +70,23 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* BI_WEBSITE_PGI_COMPLIANCE_v1 (2026-11-19) - disclosures rewritten after PGI Canada Ltd.'s written notice: name the
-            licensed broker, no insurer brand, no rates or estimates, no US offer, Canada only. Regulatory text; do not
-            reword to fit a layout. */}
-        {!lenderArea && (
-        <p className="text-xs leading-relaxed text-white/75 mt-6 mb-2">
-          Boreal Risk Management, a trade name of 2630108 Alberta Ltd., is a referral partner of {PGI_BROKER}. Boreal
-          Risk Management is not a licensed insurance broker, agent or insurer and does not quote, underwrite, sell or
-          bind insurance. Personal Guarantee Insurance is arranged and administered by {PGI_BROKER}, a licensed
-          insurance broker. The offer, program details, conditions and claims information come from {PGI_BROKER}.
+        {/* BI_WEBSITE_US_REFERRAL_v1 (2026-12-10) - disclosures under the Marketing and Distribution Agreement with PGI
+            America Ltd.: Boreal is a referral source until Boreal US Agency is licensed in a state (sections 2.3, 9.11), and
+            all marketing carries "This offer is void where prohibited." (section 3.3). Regulatory text; do not reword it
+            to fit a layout. Shown on every page, the lender area included. */}
+        <p className="text-xs leading-relaxed text-white/75 mt-6 mb-2" data-testid="footer-role">
+          {BOREAL_ROLE} Boreal Risk Management, a trade name of 2630108 Alberta Ltd., is not a licensed insurance producer,
+          broker, agent or insurer and does not quote, underwrite, sell, negotiate or bind insurance.
         </p>
-        )}
         <p className="text-xs leading-relaxed text-white/75 mb-2">
-          Personal Guarantee Insurance does not prevent business failure, default, insolvency or lender enforcement.
-          Coverage is subject to underwriting and the policy wording.
+          Personal Guarantee Insurance does not pay the whole loan, and it does not prevent default or business failure.
+          {" "}{PGI_DISCLAIMER}
         </p>
-        {!lenderArea && (<>
-        <p className="text-xs leading-relaxed text-white/75 mb-2">
-          <strong className="text-white/70">Where available:</strong> Canada, except Quebec residents. In the United
-          States, Personal Guarantee Insurance will be arranged by PGI America Ltd. and is not yet available.
+        <p className="text-xs leading-relaxed text-white/75 mb-4" data-testid="footer-void">
+          <strong className="text-white/70">{VOID_LINE}</strong> Available in the United States from PGicover&apos;s launch
+          dates. Not available in Quebec. Questions about a policy, coverage or a claim go to PGicover. Questions about
+          Boreal Risk Management: <a href={`mailto:${SUPPORT_EMAIL}`} className="text-white/75">{SUPPORT_EMAIL}</a>.
         </p>
-        <p className="text-xs leading-relaxed text-white/75 mb-4">
-          <strong className="text-white/70">Policy questions:</strong> questions about a policy, coverage or a claim go
-          to {PGI_BROKER}. Questions about this referral service: <a href={`mailto:${SUPPORT_EMAIL}`} className="text-white/75">{SUPPORT_EMAIL}</a>.
-        </p>
-        </>)}
         <div className="border-t border-[#1c2538] pt-4 flex justify-between text-xs text-white/75">
           <div className="flex gap-4">
             <Link to="/privacy" className="text-inherit no-underline">Privacy Policy</Link>

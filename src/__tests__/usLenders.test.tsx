@@ -17,11 +17,12 @@ const broker = (path = "/us-brokers") => render(<MemoryRouter initialEntries={[p
 describe("the United States lender and broker pages", () => {
   beforeEach(() => { cleanup(); h.apiRequest.mockClear(); });
 
-  it("both say what the OCC letter says, with its limits (including the bank's own reinsurance), and link to it", () => {
+  // BI_WEBSITE_US_REFERRAL_v1 - the OCC wording is PGI America Ltd.'s approved text.
+  it("both say what the OCC letter says, in PGI's approved words, and link to it", () => {
     for (const open of [lender, broker]) {
       cleanup(); open();
-      expect(screen.getByText(/Interpretive Letter 1194\. A national bank asked/)).toBeTruthy();
-      expect(screen.getByText(/limited to the facts that bank presented, which included the bank reinsuring the policies through its own subsidiary/)).toBeTruthy();
+      expect(screen.getByText(/In September 2026 the OCC issued Interpretive Letter 1194\. It found personal guarantee insurance to be credit-related insurance/)).toBeTruthy();
+      expect(screen.getByText(/not an SBA product, and it is not endorsed by the SBA/)).toBeTruthy();
       expect(screen.getByRole("link", { name: /Read OCC Interpretive Letter 1194/ }).getAttribute("href")).toBe(OCC_LETTER_URL);
     }
     expect(OCC_LETTER_URL).toMatch(/^https:\/\/www\.occ\.gov\/.*int1194\.pdf$/);
@@ -30,17 +31,18 @@ describe("the United States lender and broker pages", () => {
   // BI_WEBSITE_PGI_COMPLIANCE_v1 - introduction only: lenders only make borrowers aware; brokers never sell.
   it("the lender page asks lenders only to make borrowers aware; the broker page says brokers never sell", () => {
     lender();
-    expect(screen.getByRole("heading", { name: "The lender's part" })).toBeTruthy();
-    expect(screen.getByText("Make borrowers aware it exists")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "The lender's role" })).toBeTruthy();
+    expect(screen.getByText(/Makes the option known to borrowers/)).toBeTruthy();
+    expect(screen.getAllByText(/Quote, advise on or recommend cover, take applications or handle policies/).length).toBe(1);
     cleanup(); broker();
-    expect(screen.getByRole("heading", { name: "Your part" })).toBeTruthy();
-    expect(screen.getByText("Quotes come from PGI")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Your role" })).toBeTruthy();
+    expect(screen.getAllByText(/Directly with PGicover, which does its own underwriting/).length).toBe(1);
   });
 
   // BI_WEBSITE_US_LENDER_VIDEO_v1 - the lender story sits right under What PGI is, on the lender page only.
   it("shows the lender video under What PGI is, and not on the broker page", () => {
     lender();
-    const what = screen.getByRole("heading", { name: "What PGI is" });
+    const what = screen.getByRole("heading", { name: "What Personal Guarantee Insurance is" });
     const video = screen.getByTestId("us-lender-video");
     expect(what.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(video.querySelector("source")?.getAttribute("src")).toBe("/video/pgi-lender-story.mp4");
@@ -66,12 +68,16 @@ describe("the United States lender and broker pages", () => {
     expect(screen.getByRole("link", { name: "I work at a bank or lender" }).getAttribute("href")).toBe("/us-lenders");
   });
 
-  it("names no underwriter and no commission (added only once the carrier confirms them)", () => {
+  // BI_WEBSITE_US_REFERRAL_v1 - the key terms and partnership options are PGI America Ltd.'s own approved wording
+  // (December 2026 lender materials); still no underwriter name, no commission and no income claims.
+  it("names no underwriter, no commission and no income claims; shows PGI's approved key terms", () => {
     const src = readFileSync("src/pages/USLenders.tsx", "utf8");
     expect(src).not.toMatch(/Markel/);
-    expect(src).not.toMatch(/commission|% of premium|referral fee/i);
+    expect(src).not.toMatch(/commission|% of premium|referral fee|non-interest income|can earn/i);
     expect(src).toMatch(/PGI America Ltd\./);
-    expect(src).not.toMatch(/EBITDA|\$5,000,000|90%|deductible|revenue share|stronger guarant|additional insured/i); // BI_WEBSITE_US_PARTNERS_v1 - Todd: the timeline from PGI America's one-pager is published
+    expect(src).not.toMatch(/EBITDA|stronger guarant/i);
+    lender();
+    expect(screen.getByTestId("us-key-terms").textContent).toMatch(/personal guarantees up to \$5m/);
     expect(JSON.stringify(US_COPY)).not.toMatch(/guarantee[sd]? approval|risk[- ]free/i);
   });
 
