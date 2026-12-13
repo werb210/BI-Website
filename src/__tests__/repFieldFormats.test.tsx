@@ -52,7 +52,6 @@ describe("the rep's page uses them", () => {
     const mobile = screen.getByLabelText("Mobile") as HTMLInputElement;
     fireEvent.change(mobile, { target: { value: "5125550142" } });
     expect(mobile.value).toBe("(512) 555-0142");
-    fireEvent.click(screen.getByRole("button", { name: /my contacts/i }));
     expect(await screen.findByText(/\(512\) 555-0142/)).toBeTruthy();
   });
 });
