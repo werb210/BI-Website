@@ -184,6 +184,8 @@ function RepPageBody() {
   const [showQr, setShowQr] = useState(false);
   const [quick, setQuick] = useState("");
   const [quickSend, setQuickSend] = useState(false);
+  const [firm, setFirm] = useState("");
+  const [firmKind, setFirmKind] = useState("lender");
   const [stageFilter, setStageFilter] = useState("");
   const [rowBusy, setRowBusy] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -223,13 +225,28 @@ function RepPageBody() {
 
   async function save(ev: React.FormEvent) {
     ev.preventDefault();
-    if (!form.email.trim() && !form.phone.trim()) { setNote({ ok: false, text: "Enter an email address or a mobile number." }); return; }
+    if (!form.email.trim() && !form.phone.trim() && !form.company_name.trim()) { setNote({ ok: false, text: "Enter an email address, a mobile number or the firm's name." }); return; }
     setBusy("save"); setNote(null);
     try {
       const r = await apiRequest<{ created: boolean; emailed: boolean }>("/api/v1/field/contacts", { method: "POST", headers: auth, body: JSON.stringify({ ...form, source: fromCard ? "card" : "manual" }) });
       const who = form.full_name.trim() || form.email.trim() || form.phone.trim();
       setNote({ ok: true, text: r.emailed ? `Saved. We emailed ${who} the information.` : r.created ? `Saved ${who}.` : `${who} was already on your list. Details updated.` });
       setForm(EMPTY); setFromCard(false); setShowForm(false);
+      void load();
+    } catch (err) { setNote({ ok: false, text: message(err, `We could not save that. Try again, or call us at ${OPERATOR_PHONE_DISPLAY}.`) }); }
+    finally { setBusy(""); }
+  }
+
+  // BI_WEBSITE_REP_ADD_FIRM_v1 (Todd 2026-12-13) - Tony lists firms before he has a person: a firm on its own.
+  async function saveFirm(ev: React.FormEvent) {
+    ev.preventDefault();
+    const name = firm.replace(/\s+/g, " ").trim();
+    if (!name) { setNote({ ok: false, text: "Enter the firm's name." }); return; }
+    setBusy("save"); setNote(null);
+    try {
+      const r = await apiRequest<{ created: boolean }>("/api/v1/field/contacts", { method: "POST", headers: auth, body: JSON.stringify({ company_name: name, audience: firmKind, stage: "contacted", source: "manual" }) });
+      setNote({ ok: true, text: r.created ? `Saved ${name}.` : `${name} was already on your list.` });
+      setFirm("");
       void load();
     } catch (err) { setNote({ ok: false, text: message(err, `We could not save that. Try again, or call us at ${OPERATOR_PHONE_DISPLAY}.`) }); }
     finally { setBusy(""); }
@@ -364,6 +381,17 @@ function RepPageBody() {
         </section>
 
         <h2 className="mt-6 text-lg font-bold">Add a contact</h2>
+
+        <form onSubmit={saveFirm} noValidate className="mt-2 rounded-2xl bg-white p-4 text-[#0B1F3A]" aria-label="Add a firm">
+          <label className={LABEL} htmlFor="rep-firm">Add a firm (no person yet)</label>
+          <div className="mt-1 grid gap-2 sm:grid-cols-[1fr_12rem_auto]">
+            <input id="rep-firm" className={INPUT} autoComplete="off" placeholder="e.g. Celtic Bank" value={firm} onChange={(e) => setFirm(e.target.value)} />
+            <select aria-label="Kind of firm" className={INPUT} value={firmKind} onChange={(e) => setFirmKind(e.target.value)}>
+              <option value="lender">Bank or lender</option><option value="broker">Broker</option><option value="other">Other (law firm, adviser)</option>
+            </select>
+            <button type="submit" disabled={busy === "save"} className="bf-btn bf-btn--primary">Save firm</button>
+          </div>
+        </form>
 
         <form onSubmit={saveQuick} noValidate className="mt-2 rounded-2xl bg-white p-4 text-[#0B1F3A]" aria-label="Quick add">
           <label className={LABEL} htmlFor="rep-quick">Their email or mobile</label>

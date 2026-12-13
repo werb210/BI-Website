@@ -149,14 +149,14 @@ describe("the rep's page", () => {
     expect((await screen.findByRole("status")).textContent).toBe("Saved. We emailed Card Person the information.");
   });
 
-  it("adding by hand needs an email or a mobile", async () => {
+  it("adding by hand needs an email, a mobile or the firm", async () => {
     localStorage.setItem("bi.rep.ab12cd", "tok");
     page();
     await screen.findByText("Hi Sam");
     fireEvent.click(screen.getByRole("button", { name: "Add full details by hand" }));
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "No Details" } });
     fireEvent.click(screen.getByRole("button", { name: "Save contact" }));
-    expect((await screen.findByRole("alert")).textContent).toBe("Enter an email address or a mobile number.");
+    expect((await screen.findByRole("alert")).textContent).toBe("Enter an email address, a mobile number or the firm's name.");
     expect(calls("/api/v1/field/contacts")).toHaveLength(0);
     fireEvent.change(screen.getByLabelText("Mobile"), { target: { value: "2125550150" } });
     fireEvent.click(screen.getByRole("button", { name: "Save contact" }));
@@ -207,6 +207,16 @@ describe("the rep's page", () => {
     expect(screen.getByText("Firm (no person added yet)")).toBeTruthy();
     expect(screen.queryByText("Not emailed by Boreal")).toBeNull();
     expect((screen.getByTestId("rep-stage") as HTMLSelectElement).value).toBe("contacted");
+  });
+
+  it("a firm can be added on its own, with its kind", async () => {
+    localStorage.setItem("bi.rep.ab12cd", "tok");
+    page();
+    await screen.findByText("Hi Sam");
+    fireEvent.change(screen.getByLabelText("Add a firm (no person yet)"), { target: { value: "  Celtic   Bank " } });
+    fireEvent.click(screen.getByRole("button", { name: "Save firm" }));
+    await waitFor(() => expect(calls("/api/v1/field/contacts")).toHaveLength(1));
+    expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body)).toEqual({ company_name: "Celtic Bank", audience: "lender", stage: "contacted", source: "manual" });
   });
 
   it("goes back to the sign-in when it has run out", async () => {
