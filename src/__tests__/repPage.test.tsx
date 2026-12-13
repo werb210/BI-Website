@@ -204,7 +204,7 @@ describe("the rep's page", () => {
       ? { ...ME, contacts: [{ id: "f1", full_name: null, company_name: "Newtek", email: null, phone_e164: null, status: "Not emailed by Boreal", rep_stage: "contacted", created_at: "2026-12-13" }] } : { ok: true }));
     page();
     expect(await screen.findByText("Newtek")).toBeTruthy();
-    expect(screen.getByText("Firm (no person added yet)")).toBeTruthy();
+    expect(screen.getByText("Firm (no person yet)")).toBeTruthy();
     expect(screen.queryByText("Not emailed by Boreal")).toBeNull();
     expect((screen.getByTestId("rep-stage") as HTMLSelectElement).value).toBe("contacted");
   });
@@ -217,6 +217,25 @@ describe("the rep's page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save firm" }));
     await waitFor(() => expect(calls("/api/v1/field/contacts")).toHaveLength(1));
     expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body)).toEqual({ company_name: "Celtic Bank", audience: "lender", stage: "contacted", source: "manual" });
+  });
+
+  // BI_WEBSITE_REP_PIPELINE_v1
+  it("the contacts are a pipeline: a column per stage, and dropping a card on a column moves it", async () => {
+    localStorage.setItem("bi.rep.ab12cd", "tok");
+    h.apiRequest.mockImplementation(async (path: string) => (path === "/api/v1/field/me"
+      ? { ...ME, contacts: [{ id: "f1", full_name: null, company_name: "Newtek", email: null, phone_e164: null, status: "Not emailed by Boreal", rep_stage: "contacted", created_at: "2026-12-13" }] } : { ok: true }));
+    page();
+    expect(await screen.findByText("Newtek")).toBeTruthy();
+    const contacted = screen.getByTestId("rep-col-contacted");
+    expect(contacted.textContent).toContain("Newtek");
+    const booked = screen.getByTestId("rep-col-meeting_booked");
+    const data = { getData: () => "f1", setData: () => undefined };
+    fireEvent.drop(booked, { dataTransfer: data });
+    await waitFor(() => expect(calls("/api/v1/field/contacts/f1")).toHaveLength(1));
+    expect(JSON.parse(calls("/api/v1/field/contacts/f1")[0]![1].body)).toEqual({ stage: "meeting_booked" });
+    // The add boxes come before the pipeline.
+    const html = document.body.innerHTML;
+    expect(html.indexOf("Add a contact")).toBeLessThan(html.indexOf("Your pipeline"));
   });
 
   it("goes back to the sign-in when it has run out", async () => {

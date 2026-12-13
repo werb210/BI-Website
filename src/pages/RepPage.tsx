@@ -186,7 +186,6 @@ function RepPageBody() {
   const [quickSend, setQuickSend] = useState(false);
   const [firm, setFirm] = useState("");
   const [firmKind, setFirmKind] = useState("lender");
-  const [stageFilter, setStageFilter] = useState("");
   const [rowBusy, setRowBusy] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const auth = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
@@ -333,7 +332,6 @@ function RepPageBody() {
 
   const set = <K extends Exclude<keyof Form, "send_info">>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
   const stages = me?.stages ?? REP_STAGES;
-  const shown = (me?.contacts ?? []).filter((c) => !stageFilter || (c.rep_stage ?? "") === stageFilter);
   return (
     <main className="min-h-screen bg-bf-bg px-4 pb-16 pt-6 text-white" data-testid="rep-page">
       <div className="mx-auto max-w-3xl">
@@ -341,46 +339,7 @@ function RepPageBody() {
           <h1 className="text-2xl font-bold">{me ? `Hi ${me.rep.full_name.split(" ")[0]}` : "Your contact page"}</h1>
           <button type="button" onClick={signOut} className="text-sm text-bf-textMuted underline">Lock</button>
         </div>
-        {/* BI_WEBSITE_REP_LIST_FIRST_v1 (Todd 2026-12-13) - the rep's list and stages come first, always shown. */}
-        <section className="mt-5 rounded-2xl bg-white p-4 text-[#0B1F3A]" aria-label="Your contacts">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-bold">Your contacts{me ? ` (${me.contacts.length})` : ""}</h2>
-            {me && me.contacts.length ? <p className="text-xs text-slate-600">{stages.map((st) => `${st.label} ${me.contacts.filter((c) => c.rep_stage === st.key).length}`).join(" · ")}</p> : null}
-          </div>
-          {!me ? <p className="mt-2 text-sm text-slate-600">Loading...</p> : me.contacts.length === 0 ? <p className="mt-2 text-sm text-slate-600">Nobody yet. Add someone below.</p> : (
-            <>
-            <label className="mt-3 block text-sm text-slate-600" htmlFor="rep-filter">Show</label>
-            <select id="rep-filter" className={INPUT} value={stageFilter} onChange={(e) => setStageFilter(e.target.value)}>
-              <option value="">Everyone ({me.contacts.length})</option>
-              {stages.map((st) => <option key={st.key} value={st.key}>{st.label} ({me.contacts.filter((c) => c.rep_stage === st.key).length})</option>)}
-            </select>
-            <ul className="mt-3 grid gap-2">
-              {shown.map((c) => {
-                const firmOnly = !c.full_name && !c.email && !c.phone_e164;
-                return (
-                <li key={c.id} className="grid gap-2 rounded-xl border border-slate-200 px-4 py-3 sm:grid-cols-[1fr_14rem] sm:items-center">
-                  <div className="min-w-0">
-                    <p className="font-semibold">{firmOnly ? c.company_name : c.full_name || c.email || shownPhone(c.phone_e164)}</p>
-                    {firmOnly ? <p className="text-xs text-slate-600">Firm (no person added yet)</p> : c.company_name ? <p className="text-sm text-slate-700">{c.company_name}</p> : null}
-                    {!firmOnly ? <p className="text-sm text-slate-700">{[c.full_name ? c.email : null, c.phone_e164 ? shownPhone(c.phone_e164) : null].filter(Boolean).join(" | ")}</p> : null}
-                    {c.status && c.status !== "Not emailed by Boreal" ? <p className="mt-1 text-xs font-semibold text-[#1e3a8a]">{c.status}</p> : null}
-                    {c.email && !c.email_sent_at ? <button type="button" disabled={rowBusy === c.id} onClick={() => void sendInfo(c)} className="mt-1 text-sm font-semibold text-[#1e3a8a] underline">Email them the PGI information</button> : null}
-                  </div>
-                  <div>
-                    <label className="sr-only" htmlFor={`stage-${c.id}`}>Stage</label>
-                    <select id={`stage-${c.id}`} data-testid="rep-stage" className={INPUT} disabled={rowBusy === c.id} value={c.rep_stage ?? ""} onChange={(e) => void moveStage(c, e.target.value)}>
-                      {!c.rep_stage ? <option value="">Pick a stage</option> : null}
-                      {stages.map((st) => <option key={st.key} value={st.key}>{st.label}</option>)}
-                    </select>
-                  </div>
-                </li>
-              );})}
-            </ul>
-            </>
-          )}
-        </section>
-
-        <h2 className="mt-6 text-lg font-bold">Add a contact</h2>
+        <h2 className="mt-5 text-lg font-bold">Add a contact</h2>
 
         <form onSubmit={saveFirm} noValidate className="mt-2 rounded-2xl bg-white p-4 text-[#0B1F3A]" aria-label="Add a firm">
           <label className={LABEL} htmlFor="rep-firm">Add a firm (no person yet)</label>
@@ -458,7 +417,51 @@ function RepPageBody() {
         ) : null}
 
 
+
       </div>
+      {/* BI_WEBSITE_REP_PIPELINE_v1 (Todd 2026-12-13) - the rep's contacts as a pipeline, below the add boxes: a column per
+          stage, drag a card to another column to move it (or pick the stage on the card on a phone). */}
+      <section className="mx-auto mt-8 max-w-[96rem]" aria-label="Your contacts">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold">Your pipeline{me ? ` (${me.contacts.length})` : ""}</h2>
+          <p className="text-xs text-bf-textMuted">Drag a card to another column to change its stage.</p>
+        </div>
+        {!me ? <p className="mt-2 text-sm text-bf-textMuted">Loading...</p> : me.contacts.length === 0 ? <p className="mt-2 text-sm text-bf-textMuted">Nobody yet. Add someone above.</p> : (
+          <div className="mt-3 flex gap-3 overflow-x-auto pb-3">
+            {[...(me.contacts.some((c) => !c.rep_stage) ? [{ key: "", label: "No stage" }] : []), ...stages].map((st) => {
+              const cards = me.contacts.filter((c) => (c.rep_stage ?? "") === st.key);
+              return (
+                <div key={st.key || "none"} data-testid={`rep-col-${st.key || "none"}`}
+                  onDragOver={(e) => { if (st.key) e.preventDefault(); }}
+                  onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); const c = me.contacts.find((x) => x.id === id); if (c && st.key && c.rep_stage !== st.key) void moveStage(c, st.key); }}
+                  className={`flex w-64 shrink-0 flex-col rounded-2xl p-2 ${st.key === "not_interested" ? "bg-white/5" : "bg-white/10"}`}>
+                  <div className="flex items-baseline justify-between px-1 pb-2"><span className="text-sm font-semibold">{st.label}</span><span className="text-xs text-bf-textMuted">{cards.length}</span></div>
+                  <div className="grid min-h-[3rem] gap-2">
+                    {cards.map((c) => {
+                      const firmOnly = !c.full_name && !c.email && !c.phone_e164;
+                      return (
+                        <div key={c.id} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)} data-testid="rep-card"
+                          className={`cursor-grab rounded-xl bg-white p-3 text-[#0B1F3A] shadow-sm ${rowBusy === c.id ? "opacity-60" : ""}`}>
+                          <p className="font-semibold leading-tight">{firmOnly ? c.company_name : c.full_name || c.email || shownPhone(c.phone_e164)}</p>
+                          {firmOnly ? <p className="text-xs text-slate-600">Firm (no person yet)</p> : c.company_name ? <p className="text-xs text-slate-700">{c.company_name}</p> : null}
+                          {!firmOnly && (c.email || c.phone_e164) ? <p className="truncate text-xs text-slate-600">{[c.full_name ? c.email : null, c.phone_e164 ? shownPhone(c.phone_e164) : null].filter(Boolean).join(" | ")}</p> : null}
+                          {c.status && c.status !== "Not emailed by Boreal" ? <p className="mt-1 text-xs font-semibold text-[#1e3a8a]">{c.status}</p> : null}
+                          <label className="sr-only" htmlFor={`stage-${c.id}`}>Stage</label>
+                          <select id={`stage-${c.id}`} data-testid="rep-stage" className="mt-2 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs" disabled={rowBusy === c.id} value={c.rep_stage ?? ""} onChange={(e) => void moveStage(c, e.target.value)}>
+                            {!c.rep_stage ? <option value="">Pick a stage</option> : null}
+                            {stages.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+                          </select>
+                          {c.email && !c.email_sent_at ? <button type="button" disabled={rowBusy === c.id} onClick={() => void sendInfo(c)} className="mt-1 text-xs font-semibold text-[#1e3a8a] underline">Email them the PGI information</button> : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </main>
   );
 }
