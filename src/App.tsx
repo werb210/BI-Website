@@ -28,6 +28,7 @@ import Contact from "./pages/Contact";
 // BI_WEBSITE_BLOCK_v99_MARKETING_HOME_v1
 import NewApplication from "./pages/NewApplication";
 import ApplyWithPgicover from "./pages/ApplyWithPgicover"; // BI_WEBSITE_US_REFERRAL_v1 (replaces QuickApply on the site)
+import RepPage, { RepStart } from "./pages/RepPage"; // BI_WEBSITE_REP_CODE_LOGIN_v1
 import PgiConsent from "./pages/PgiConsent"; // BI_WEBSITE_PGI_CONSENT_v1
 import { MarketProvider } from "./lib/market";
 import USLenders, { USBrokers, USChooser } from "./pages/USLenders";
@@ -58,7 +59,7 @@ function ApplicationIndexRedirect() {
 
 // BI_WEBSITE_REP_PAGE_BARE - a rep's contact page (/rep/<code>) is a tool that gets handed to the person the rep is
 // talking to, so it carries none of the site's menus, footer or cookie banner.
-const isBare = (pathname: string) => pathname.startsWith("/rep/");
+const isBare = (pathname: string) => pathname === "/rep" || pathname.startsWith("/rep/");
 function SiteFrame({ part }: { part: "header" | "consent" | "footer" }) {
   const { pathname } = useLocation();
   if (isBare(pathname)) return null;
@@ -136,7 +137,10 @@ export default function App() {
             <Route path="/partner-intake" element={<PartnerIntake />} />
             <Route path="/broker-intake" element={<BrokerIntake />} />{/* BI_WEBSITE_BROKER_INTAKE_v1 */}{/* BI_WEBSITE_PARTNER_INTAKE_v1 - banks and lenders */}
             <Route path="/pgi-register" element={<PgiRegister />} />{/* BI_WEBSITE_PGI_REGISTER_v1 - read only, private link */}
-            <Route path="/rep/:code" element={<Navigate to="/us" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rep pages withdrawn: they promised reps a share of commission (PGI notice point 7) */}
+            {/* BI_WEBSITE_REP_CODE_LOGIN_v1 (Todd 2026-12-13) - rep pages back for Tony, with no commission wording on them
+                (the reason they were withdrawn under PGI's notice point 7). www.boreal.insure/rep is the one address to give a rep. */}
+            <Route path="/rep" element={<RepStart />} />
+            <Route path="/rep/:code" element={<RepPage />} />
             <Route path="/csbfp" element={<Navigate to="/" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}
             <Route path="/resources" element={<Navigate to="/" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}
             <Route path="/privacy" element={<Privacy />} />

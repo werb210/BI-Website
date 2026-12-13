@@ -8,7 +8,7 @@ vi.mock("../api/request", () => ({ apiRequest: h.apiRequest }));
 vi.mock("../lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("../lib/fieldRep", async (orig) => ({ ...(await orig<typeof import("../lib/fieldRep")>()), shrinkPhoto: vi.fn(async () => "data:image/jpeg;base64,AAAA") }));
 
-import RepPage from "../pages/RepPage";
+import RepPage, { RepStart } from "../pages/RepPage";
 import USLenders, { USChooser } from "../pages/USLenders";
 import { bookUrlFor, contactToken, qrPath, repCode } from "../lib/fieldRep";
 
@@ -20,6 +20,12 @@ const ME = {
 };
 const page = (path = "/rep/ab12cd") => render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/rep/:code" element={<RepPage />} /><Route path="/us-lenders" element={<USLenders />} /></Routes></MemoryRouter>);
 const calls = (path: string) => h.apiRequest.mock.calls.filter((c) => c[0] === path);
+async function signIn() {
+  fireEvent.change(screen.getByLabelText("Mobile number or email"), { target: { value: "tony@example.com" } });
+  fireEvent.click(screen.getByRole("button", { name: "Send me a code" }));
+  fireEvent.change(await screen.findByLabelText("6-digit code"), { target: { value: "123456" } });
+  fireEvent.click(screen.getByRole("button", { name: "Open my page" }));
+}
 
 describe("rep links", () => {
   it("only accepts tidy codes and tokens", () => {
@@ -41,7 +47,7 @@ describe("the rep's page", () => {
     localStorage.clear();
     h.apiRequest.mockReset();
     h.apiRequest.mockImplementation(async (path: string) => {
-      if (path === "/api/v1/field/login") return { ok: true, token: "tok" };
+      if (path === "/api/v1/field/code/verify") return { ok: true, token: "tok", rep: { code: "ab12cd" } };
       if (path === "/api/v1/field/me") return ME;
       if (path === "/api/v1/field/scan") return { ok: true, found: true, fields: { full_name: "Card Person", company_name: "Card Bank", title: "VP", email: "card@example.com", phone: "2125550142" } };
       if (path === "/api/v1/field/contacts") return { ok: true, created: true, emailed: true };
@@ -49,44 +55,59 @@ describe("the rep's page", () => {
     });
   });
 
-  it("asks for the PIN first and shows nothing else", () => {
+  // BI_WEBSITE_REP_CODE_LOGIN_v1 (Todd 2026-12-13) - mobile number or email, then a 6-digit code; no PIN.
+  it("asks for a mobile number or email first and shows nothing else", () => {
     page();
-    expect(screen.getByLabelText("PIN")).toBeTruthy();
+    expect(screen.getByLabelText("Mobile number or email")).toBeTruthy();
+    expect(screen.queryByLabelText("PIN")).toBeNull();
     expect(screen.queryByText("Scan a business card")).toBeNull();
     expect(calls("/api/v1/field/me")).toHaveLength(0);
   });
 
-  it("a forgotten PIN can be sent again from the sign-in screen", async () => {
-    h.apiRequest.mockImplementation(async (path: string) => (path === "/api/v1/field/pin-reset" ? { ok: true, message: "If we have your email or mobile on file, a new PIN is on its way. It can take a minute." } : { ok: true }));
-    page();
-    fireEvent.click(screen.getByRole("button", { name: "Forgot your PIN? Send me a new one" }));
-    expect((await screen.findByRole("status")).textContent).toContain("a new PIN is on its way");
-    expect(JSON.parse(calls("/api/v1/field/pin-reset")[0]![1].body)).toEqual({ code: "ab12cd" });
-    expect(screen.getByLabelText("PIN")).toBeTruthy();
+  it("www.boreal.insure/rep signs a rep in and opens their own page; a signed-in phone goes straight there", async () => {
+    const start = () => render(<MemoryRouter initialEntries={["/rep"]}><Routes><Route path="/rep" element={<RepStart />} /><Route path="/rep/:code" element={<RepPage />} /></Routes></MemoryRouter>);
+    const first = start();
+    await signIn();
+    expect(await screen.findByText("Hi Sam")).toBeTruthy();
+    expect(localStorage.getItem("bi.rep.last")).toBe("ab12cd");
+    first.unmount();
+    start();
+    expect(await screen.findByText("Hi Sam")).toBeTruthy();
   });
 
-  it("says so when the PIN is wrong", async () => {
-    h.apiRequest.mockImplementationOnce(async () => { throw Object.assign(new Error("x"), { status: 401, detail: { message: "That PIN is not right." } }); });
+  it("a staff view link opens the rep's page without a sign-in and keeps nothing on the device", async () => {
+    window.history.replaceState(null, "", "/rep/ab12cd#t=staffview");
     page();
-    fireEvent.change(screen.getByLabelText("PIN"), { target: { value: "123456" } });
+    expect(await screen.findByText("Hi Sam")).toBeTruthy();
+    expect(calls("/api/v1/field/me")[0]![1].headers.Authorization).toBe("Bearer staffview");
+    expect(localStorage.getItem("bi.rep.ab12cd")).toBeNull();
+    expect(window.location.hash).toBe("");
+  });
+
+  it("says so when the code is wrong", async () => {
+    h.apiRequest.mockImplementation(async (path: string) => { if (path === "/api/v1/field/code/verify") throw Object.assign(new Error("x"), { status: 401, detail: { message: "That code is not right." } }); return { ok: true }; });
+    page();
+    fireEvent.change(screen.getByLabelText("Mobile number or email"), { target: { value: "(512) 555-0142" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send me a code" }));
+    fireEvent.change(await screen.findByLabelText("6-digit code"), { target: { value: "123456" } });
     fireEvent.click(screen.getByRole("button", { name: "Open my page" }));
-    expect((await screen.findByRole("alert")).textContent).toBe("That PIN is not right.");
+    expect((await screen.findByRole("alert")).textContent).toBe("That code is not right.");
+    expect(JSON.parse(calls("/api/v1/field/code")[0]![1].body)).toEqual({ who: "(512) 555-0142" });
   });
 
   // BI_WEBSITE_REP_AGREEMENT_v1
   it("a rep who has not signed the agreement sees only that; once signed, the page opens", async () => {
     let signed = false;
     h.apiRequest.mockImplementation(async (path: string) => {
-      if (path === "/api/v1/field/login") return { ok: true, token: "tok" };
+      if (path === "/api/v1/field/code/verify") return { ok: true, token: "tok", rep: { code: "ab12cd" } };
       if (path === "/api/v1/field/me") { if (signed) return ME; throw Object.assign(new Error("agreement_required"), { status: 403 }); }
       if (path === "/api/v1/field/agreement") return { ok: true, signed, url: signed ? null : "https://sign.example/fresh" };
       return { ok: true };
     });
     page();
-    fireEvent.change(screen.getByLabelText("PIN"), { target: { value: "123456" } });
-    fireEvent.click(screen.getByRole("button", { name: "Open my page" }));
+    await signIn();
     expect(await screen.findByTestId("rep-agreement")).toBeTruthy();
-    expect(screen.getByText(/20% of the commission/)).toBeTruthy();
+    expect(screen.queryByText(/commission/)).toBeNull(); // PGI notice point 7: no commission wording on rep pages
     expect(screen.queryByTestId("rep-page")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "I have signed. Open my page" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/do not have your signature yet/);
@@ -95,14 +116,13 @@ describe("the rep's page", () => {
     expect(await screen.findByText("Hi Sam")).toBeTruthy();
   });
 
-  it("after the PIN: the QR code, the share link, booking, and the rep's contacts with their status", async () => {
+  it("after the code: the QR code, the share link, booking, and the rep's contacts with their status", async () => {
     page();
-    fireEvent.change(screen.getByLabelText("PIN"), { target: { value: "123456" } });
-    fireEvent.click(screen.getByRole("button", { name: "Open my page" }));
+    await signIn();
     expect(await screen.findByText("Hi Sam")).toBeTruthy();
     expect(screen.queryByText(/credited to you/)).toBeNull();
     expect(screen.queryByText(/contacts? so far/)).toBeNull();
-    expect(JSON.parse(calls("/api/v1/field/login")[0]![1].body)).toEqual({ code: "ab12cd", pin: "123456" });
+    expect(JSON.parse(calls("/api/v1/field/code/verify")[0]![1].body)).toEqual({ who: "tony@example.com", code: "123456" });
     expect(screen.getByRole("img", { name: /QR code/ })).toBeTruthy();
     expect(screen.getByText(/\/us\?rep=ab12cd$/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Book a call with Boreal" }).getAttribute("href")).toBe("https://www.boreal.financial/book-pgi?rep=ab12cd");
@@ -125,9 +145,9 @@ describe("the rep's page", () => {
     expect(((await screen.findByLabelText("Name")) as HTMLInputElement).value).toBe("Card Person");
     expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe("card@example.com");
     expect(calls("/api/v1/field/scan")[0]![1].headers.Authorization).toBe("Bearer tok");
-    fireEvent.click(screen.getByRole("button", { name: "Save and send the information" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save contact" }));
     await waitFor(() => expect(calls("/api/v1/field/contacts")).toHaveLength(1));
-    expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body)).toMatchObject({ full_name: "Card Person", email: "card@example.com", source: "card" });
+    expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body)).toMatchObject({ full_name: "Card Person", email: "card@example.com", source: "card", audience: "lender", stage: "contacted", send_info: false });
     expect((await screen.findByRole("status")).textContent).toBe("Saved. We emailed Card Person the information.");
   });
 
@@ -137,11 +157,11 @@ describe("the rep's page", () => {
     await screen.findByText("Hi Sam");
     fireEvent.click(screen.getByRole("button", { name: "Add full details by hand" }));
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "No Details" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save and send the information" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save contact" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Enter an email address or a mobile number.");
     expect(calls("/api/v1/field/contacts")).toHaveLength(0);
     fireEvent.change(screen.getByLabelText("Mobile"), { target: { value: "2125550150" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save and send the information" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save contact" }));
     await waitFor(() => expect(calls("/api/v1/field/contacts")).toHaveLength(1));
     expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body).source).toBe("manual");
   });
@@ -151,12 +171,12 @@ describe("the rep's page", () => {
     page();
     await screen.findByText("Hi Sam");
     expect(screen.queryByRole("button", { name: "Loan broker" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Save and send them the information" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Enter an email address or a mobile number.");
     fireEvent.change(screen.getByLabelText("Their email or mobile"), { target: { value: "bo@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save and send them the information" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(calls("/api/v1/field/contacts")).toHaveLength(1));
-    expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body)).toEqual({ email: "bo@example.com", source: "manual" });
+    expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body)).toEqual({ email: "bo@example.com", source: "manual", send_info: false });
     expect((await screen.findByRole("status")).textContent).toBe("Saved. We emailed bo@example.com the information.");
   });
 
@@ -166,11 +186,26 @@ describe("the rep's page", () => {
     expect(screen.getByRole("link", { name: "I am a loan broker" }).getAttribute("href")).toBe("/us-brokers?rep=ab12cd&c=abcDEF123456_-abcd");
   });
 
-  it("goes back to the PIN when the sign-in has run out", async () => {
+  // BI_WEBSITE_REP_STAGES_v1
+  it("the rep moves a contact to a new stage from the list, and can email the information later", async () => {
+    localStorage.setItem("bi.rep.ab12cd", "tok");
+    page();
+    await screen.findByText("Hi Sam");
+    fireEvent.click(screen.getByRole("button", { name: "Show my contacts" }));
+    const sel = (await screen.findAllByTestId("rep-stage"))[0] as HTMLSelectElement;
+    fireEvent.change(sel, { target: { value: "meeting_booked" } });
+    await waitFor(() => expect(calls("/api/v1/field/contacts/1")).toHaveLength(1));
+    expect(calls("/api/v1/field/contacts/1")[0]![1].method).toBe("PATCH");
+    expect(JSON.parse(calls("/api/v1/field/contacts/1")[0]![1].body)).toEqual({ stage: "meeting_booked" });
+    fireEvent.click(screen.getByRole("button", { name: "Email them the PGI information" }));
+    await waitFor(() => expect(calls("/api/v1/field/contacts/1/send-info")).toHaveLength(1));
+  });
+
+  it("goes back to the sign-in when it has run out", async () => {
     localStorage.setItem("bi.rep.ab12cd", "old");
     h.apiRequest.mockImplementation(async () => { throw Object.assign(new Error("x"), { status: 401 }); });
     page();
-    expect(await screen.findByLabelText("PIN")).toBeTruthy();
+    expect(await screen.findByLabelText("Mobile number or email")).toBeTruthy();
     expect(localStorage.getItem("bi.rep.ab12cd")).toBeNull();
   });
 });
