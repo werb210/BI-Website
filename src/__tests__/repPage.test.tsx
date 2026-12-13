@@ -125,9 +125,9 @@ describe("the rep's page", () => {
     expect(((await screen.findByLabelText("Name")) as HTMLInputElement).value).toBe("Card Person");
     expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe("card@example.com");
     expect(calls("/api/v1/field/scan")[0]![1].headers.Authorization).toBe("Bearer tok");
-    fireEvent.click(screen.getByRole("button", { name: "Save and send the information" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save contact" }));
     await waitFor(() => expect(calls("/api/v1/field/contacts")).toHaveLength(1));
-    expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body)).toMatchObject({ full_name: "Card Person", email: "card@example.com", source: "card" });
+    expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body)).toMatchObject({ full_name: "Card Person", email: "card@example.com", source: "card", audience: "lender", stage: "contacted", send_info: false });
     expect((await screen.findByRole("status")).textContent).toBe("Saved. We emailed Card Person the information.");
   });
 
@@ -137,11 +137,11 @@ describe("the rep's page", () => {
     await screen.findByText("Hi Sam");
     fireEvent.click(screen.getByRole("button", { name: "Add full details by hand" }));
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "No Details" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save and send the information" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save contact" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Enter an email address or a mobile number.");
     expect(calls("/api/v1/field/contacts")).toHaveLength(0);
     fireEvent.change(screen.getByLabelText("Mobile"), { target: { value: "2125550150" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save and send the information" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save contact" }));
     await waitFor(() => expect(calls("/api/v1/field/contacts")).toHaveLength(1));
     expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body).source).toBe("manual");
   });
@@ -151,12 +151,12 @@ describe("the rep's page", () => {
     page();
     await screen.findByText("Hi Sam");
     expect(screen.queryByRole("button", { name: "Loan broker" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Save and send them the information" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Enter an email address or a mobile number.");
     fireEvent.change(screen.getByLabelText("Their email or mobile"), { target: { value: "bo@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save and send them the information" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(calls("/api/v1/field/contacts")).toHaveLength(1));
-    expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body)).toEqual({ email: "bo@example.com", source: "manual" });
+    expect(JSON.parse(calls("/api/v1/field/contacts")[0]![1].body)).toEqual({ email: "bo@example.com", source: "manual", send_info: false });
     expect((await screen.findByRole("status")).textContent).toBe("Saved. We emailed bo@example.com the information.");
   });
 
@@ -164,6 +164,21 @@ describe("the rep's page", () => {
     render(<MemoryRouter initialEntries={["/us?rep=AB12cd&c=abcDEF123456_-abcd"]}><USChooser /></MemoryRouter>);
     expect(screen.getByRole("link", { name: "I work at a bank or lender" }).getAttribute("href")).toBe("/us-lenders?rep=ab12cd&c=abcDEF123456_-abcd");
     expect(screen.getByRole("link", { name: "I am a loan broker" }).getAttribute("href")).toBe("/us-brokers?rep=ab12cd&c=abcDEF123456_-abcd");
+  });
+
+  // BI_WEBSITE_REP_STAGES_v1
+  it("the rep moves a contact to a new stage from the list, and can email the information later", async () => {
+    localStorage.setItem("bi.rep.ab12cd", "tok");
+    page();
+    await screen.findByText("Hi Sam");
+    fireEvent.click(screen.getByRole("button", { name: "Show my contacts" }));
+    const sel = (await screen.findAllByTestId("rep-stage"))[0] as HTMLSelectElement;
+    fireEvent.change(sel, { target: { value: "meeting_booked" } });
+    await waitFor(() => expect(calls("/api/v1/field/contacts/1")).toHaveLength(1));
+    expect(calls("/api/v1/field/contacts/1")[0]![1].method).toBe("PATCH");
+    expect(JSON.parse(calls("/api/v1/field/contacts/1")[0]![1].body)).toEqual({ stage: "meeting_booked" });
+    fireEvent.click(screen.getByRole("button", { name: "Email them the PGI information" }));
+    await waitFor(() => expect(calls("/api/v1/field/contacts/1/send-info")).toHaveLength(1));
   });
 
   it("goes back to the PIN when the sign-in has run out", async () => {

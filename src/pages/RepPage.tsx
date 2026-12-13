@@ -8,13 +8,20 @@ import { OPERATOR_PHONE_DISPLAY } from "../lib/operator";
 import { REP_TOKEN_KEY, bookUrlFor, qrPath, repCode, repQrUrl, shrinkPhoto, shownPhone, typedEmail, typedEmailOrPhone, typedPhone } from "../lib/fieldRep";
 import { quickContact } from "./USLenders";
 
-type Contact = { id: string; full_name: string | null; company_name: string | null; email: string | null; phone_e164: string | null; status: string; created_at: string };
-type Me = { rep: { code: string; full_name: string; company_name: string | null }; links: { share: string; share_lender?: string; share_broker?: string; book: string }; counts: { total: number; opened: number }; contacts: Contact[] };
-type Form = { full_name: string; company_name: string; title: string; email: string; phone: string; notes: string };
-const EMPTY: Form = { full_name: "", company_name: "", title: "", email: "", phone: "", notes: "" };
+// BI_WEBSITE_REP_STAGES_v1 (Todd 2026-12-13) - the rep does the outreach and records the stage of each contact.
+type Contact = { id: string; full_name: string | null; company_name: string | null; email: string | null; phone_e164: string | null; status: string; created_at: string; rep_stage?: string | null; rep_stage_label?: string | null; email_sent_at?: string | null; audience?: string | null };
+type Stage = { key: string; label: string };
+type Me = { rep: { code: string; full_name: string; company_name: string | null }; links: { share: string; share_lender?: string; share_broker?: string; book: string }; counts: { total: number; opened: number }; contacts: Contact[]; stages?: Stage[] };
+type Form = { full_name: string; company_name: string; title: string; email: string; phone: string; notes: string; audience: string; stage: string; send_info: boolean };
+const EMPTY: Form = { full_name: "", company_name: "", title: "", email: "", phone: "", notes: "", audience: "lender", stage: "contacted", send_info: false };
+export const REP_STAGES: Stage[] = [
+  { key: "contacted", label: "Contacted" }, { key: "following_up", label: "Following up" }, { key: "meeting_booked", label: "Meeting booked" },
+  { key: "meeting_held", label: "Meeting held" }, { key: "intake_sent", label: "Partner intake sent" }, { key: "signed_up", label: "Partner signed up" },
+  { key: "not_interested", label: "Not interested" },
+];
 const INPUT = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-base text-[#0B1F3A]";
 const LABEL = "block text-sm font-semibold text-[#0B1F3A]";
-export const REP_CONSENT_NOTE = "Only add people who gave you their details and are happy to hear from us. Each person gets one email with the information; if it is not opened in 72 hours and you entered a mobile number, one text follows.";
+export const REP_CONSENT_NOTE = "Boreal sends nothing to the people you add unless you tick \"Email them the PGI information\". Only tick it for people who are happy to hear from us.";
 
 const readToken = (code: string) => { try { return localStorage.getItem(REP_TOKEN_KEY(code)) || ""; } catch { return ""; } };
 const saveToken = (code: string, t: string) => { try { if (t) localStorage.setItem(REP_TOKEN_KEY(code), t); else localStorage.removeItem(REP_TOKEN_KEY(code)); } catch { /* private window */ } };
@@ -105,6 +112,9 @@ function RepPageBody() {
   // information email links to.
   const [showContacts, setShowContacts] = useState(false);
   const [quick, setQuick] = useState("");
+  const [quickSend, setQuickSend] = useState(false);
+  const [stageFilter, setStageFilter] = useState("");
+  const [rowBusy, setRowBusy] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const auth = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
@@ -180,12 +190,30 @@ function RepPageBody() {
     if (!c) { setNote({ ok: false, text: "Enter an email address or a mobile number." }); return; }
     setBusy("save"); setNote(null);
     try {
-      const r = await apiRequest<{ created: boolean; emailed: boolean }>("/api/v1/field/contacts", { method: "POST", headers: auth, body: JSON.stringify({ ...c, source: "manual" }) });
+      const r = await apiRequest<{ created: boolean; emailed: boolean }>("/api/v1/field/contacts", { method: "POST", headers: auth, body: JSON.stringify({ ...c, source: "manual", send_info: quickSend }) });
       setNote({ ok: true, text: r.emailed ? `Saved. We emailed ${quick.trim()} the information.` : r.created ? `Saved ${quick.trim()}.` : `${quick.trim()} was already on your list.` });
-      setQuick("");
+      setQuick(""); setQuickSend(false);
       void load();
     } catch (err) { setNote({ ok: false, text: message(err, `We could not save that. Try again, or call us at ${OPERATOR_PHONE_DISPLAY}.`) }); }
     finally { setBusy(""); }
+  }
+
+  async function moveStage(c: Contact, stage: string) {
+    setRowBusy(c.id); setNote(null);
+    try {
+      await apiRequest("/api/v1/field/contacts/" + c.id, { method: "PATCH", headers: auth, body: JSON.stringify({ stage }) });
+      setMe((m) => (m ? { ...m, contacts: m.contacts.map((x) => (x.id === c.id ? { ...x, rep_stage: stage, rep_stage_label: (me?.stages ?? REP_STAGES).find((s) => s.key === stage)?.label ?? stage } : x)) } : m));
+    } catch (err) { setNote({ ok: false, text: message(err, "That stage could not be saved. Try again.") }); }
+    finally { setRowBusy(""); }
+  }
+  async function sendInfo(c: Contact) {
+    setRowBusy(c.id); setNote(null);
+    try {
+      const r = await apiRequest<{ message?: string }>("/api/v1/field/contacts/" + c.id + "/send-info", { method: "POST", headers: auth, body: "{}" });
+      setNote({ ok: true, text: `${c.full_name || c.email}: ${r?.message || "Sent."}` });
+      void load();
+    } catch (err) { setNote({ ok: false, text: message(err, "It could not be sent. Try again later.") }); }
+    finally { setRowBusy(""); }
   }
 
   const shareUrl = code ? repQrUrl(typeof window === "undefined" ? "" : window.location.origin.replace("//boreal.insure", "//www.boreal.insure"), code) : "";
@@ -249,7 +277,9 @@ function RepPageBody() {
     </main>
   );
 
-  const set = <K extends keyof Form>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const set = <K extends Exclude<keyof Form, "send_info">>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const stages = me?.stages ?? REP_STAGES;
+  const shown = (me?.contacts ?? []).filter((c) => !stageFilter || (c.rep_stage ?? "") === stageFilter);
   return (
     <main className="min-h-screen bg-bf-bg px-4 pb-16 pt-6 text-white" data-testid="rep-page">
       <div className="mx-auto max-w-xl">
@@ -262,7 +292,8 @@ function RepPageBody() {
         <form onSubmit={saveQuick} noValidate className="mt-5 rounded-2xl bg-white p-4 text-[#0B1F3A]" aria-label="Quick add">
           <label className={LABEL} htmlFor="rep-quick">Their email or mobile</label>
           <input id="rep-quick" className={INPUT} inputMode="email" autoComplete="off" autoCapitalize="none" placeholder="name@bank.com or (512) 555-0142" value={quick} onChange={(e) => setQuick(typedEmailOrPhone(e.target.value))} />
-          <button type="submit" disabled={busy === "save"} className="bf-btn bf-btn--primary mt-3 w-full">Save and send them the information</button>
+          <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={quickSend} onChange={(e) => setQuickSend(e.target.checked)} /> Email them the PGI information</label>
+          <button type="submit" disabled={busy === "save"} className="bf-btn bf-btn--primary mt-3 w-full">Save</button>
           <p className="mt-2 text-xs text-slate-600">{REP_CONSENT_NOTE}</p>
         </form>
 
@@ -279,6 +310,10 @@ function RepPageBody() {
             <h2 className="text-lg font-bold">{fromCard ? "From the card" : "New contact"}</h2>
             <label className={`${LABEL} mt-3`} htmlFor="rc-name">Name</label>
             <input id="rc-name" className={INPUT} autoComplete="off" value={form.full_name} onChange={(e) => set("full_name", e.target.value)} />
+            <label className={`${LABEL} mt-3`} htmlFor="rc-audience">They are</label>
+            <select id="rc-audience" className={INPUT} value={form.audience} onChange={(e) => set("audience", e.target.value)}>
+              <option value="lender">A bank or lender</option><option value="broker">A broker</option><option value="other">Other (law firm, adviser)</option>
+            </select>
             <label className={`${LABEL} mt-3`} htmlFor="rc-company">Bank, lender or brokerage</label>
             <input id="rc-company" className={INPUT} autoComplete="off" value={form.company_name} onChange={(e) => set("company_name", e.target.value)} />
             <label className={`${LABEL} mt-3`} htmlFor="rc-title">Title</label>
@@ -289,9 +324,14 @@ function RepPageBody() {
             <input id="rc-phone" className={INPUT} type="tel" inputMode="tel" autoComplete="off" placeholder="(512) 555-0142" maxLength={14} value={form.phone} onChange={(e) => set("phone", typedPhone(e.target.value))} />
             <label className={`${LABEL} mt-3`} htmlFor="rc-notes">Notes for us</label>
             <textarea id="rc-notes" className={INPUT} rows={2} value={form.notes} onChange={(e) => set("notes", e.target.value)} />
+            <label className={`${LABEL} mt-3`} htmlFor="rc-stage">Stage</label>
+            <select id="rc-stage" className={INPUT} value={form.stage} onChange={(e) => set("stage", e.target.value)}>
+              {(me?.stages ?? REP_STAGES).map((st) => <option key={st.key} value={st.key}>{st.label}</option>)}
+            </select>
+            <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={form.send_info} onChange={(e) => setForm((f) => ({ ...f, send_info: e.target.checked }))} /> Email them the PGI information</label>
             <p className="mt-3 text-xs text-slate-600">{REP_CONSENT_NOTE}</p>
             <div className="mt-4 flex gap-3">
-              <button type="submit" disabled={busy === "save"} className="bf-btn bf-btn--primary flex-1">{busy === "save" ? "Saving..." : "Save and send the information"}</button>
+              <button type="submit" disabled={busy === "save"} className="bf-btn bf-btn--primary flex-1">{busy === "save" ? "Saving..." : "Save contact"}</button>
               <button type="button" onClick={() => { setShowForm(false); setNote(null); }} className="bf-btn bf-btn--secondary !border-[#0B1F3A] !text-[#0B1F3A]">Cancel</button>
             </div>
           </form>
@@ -316,16 +356,29 @@ function RepPageBody() {
           <button type="button" onClick={() => setShowContacts((v) => !v)} aria-expanded={showContacts} className="text-sm text-bf-textMuted underline">{showContacts ? "Hide my contacts" : "Show my contacts"}</button>
           {showContacts ? (<div className="text-left">
           {!me ? <p className="mt-2 text-sm text-bf-textMuted">Loading...</p> : me.contacts.length === 0 ? <p className="mt-2 text-sm text-bf-textMuted">Nobody yet. Scan a card or add someone by hand.</p> : (
+            <>
+            <label className="mt-3 block text-sm text-bf-textMuted" htmlFor="rep-filter">Show</label>
+            <select id="rep-filter" className={INPUT} value={stageFilter} onChange={(e) => setStageFilter(e.target.value)}>
+              <option value="">Everyone ({me.contacts.length})</option>
+              {stages.map((st) => <option key={st.key} value={st.key}>{st.label} ({me.contacts.filter((c) => c.rep_stage === st.key).length})</option>)}
+            </select>
             <ul className="mt-3 grid gap-2">
-              {me.contacts.map((c) => (
+              {shown.map((c) => (
                 <li key={c.id} className="rounded-xl bg-white px-4 py-3 text-[#0B1F3A]">
                   <p className="font-semibold">{c.full_name || c.email || shownPhone(c.phone_e164)}</p>
                   {c.company_name ? <p className="text-sm text-slate-700">{c.company_name}</p> : null}
                   <p className="text-sm text-slate-700">{[c.full_name ? c.email : null, c.phone_e164 ? shownPhone(c.phone_e164) : null].filter(Boolean).join(" | ")}</p>
+                  <label className="mt-2 block text-xs font-semibold" htmlFor={`stage-${c.id}`}>Stage</label>
+                  <select id={`stage-${c.id}`} data-testid="rep-stage" className={INPUT} disabled={rowBusy === c.id} value={c.rep_stage ?? ""} onChange={(e) => void moveStage(c, e.target.value)}>
+                    {!c.rep_stage ? <option value="">Pick a stage</option> : null}
+                    {stages.map((st) => <option key={st.key} value={st.key}>{st.label}</option>)}
+                  </select>
                   <p className="mt-1 text-xs font-semibold text-[#1e3a8a]">{c.status}</p>
+                  {c.email && !c.email_sent_at ? <button type="button" disabled={rowBusy === c.id} onClick={() => void sendInfo(c)} className="mt-2 text-sm font-semibold text-[#1e3a8a] underline">Email them the PGI information</button> : null}
                 </li>
               ))}
             </ul>
+            </>
           )}
           </div>) : null}
         </section>
