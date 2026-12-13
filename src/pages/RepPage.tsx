@@ -181,7 +181,7 @@ function RepPageBody() {
   const [copied, setCopied] = useState(false);
   // BI_WEBSITE_US_AUDIENCE_v2 - who the rep is talking to. It picks the page the QR code opens and the page the
   // information email links to.
-  const [showContacts, setShowContacts] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [quick, setQuick] = useState("");
   const [quickSend, setQuickSend] = useState(false);
   const [stageFilter, setStageFilter] = useState("");
@@ -319,14 +319,53 @@ function RepPageBody() {
   const shown = (me?.contacts ?? []).filter((c) => !stageFilter || (c.rep_stage ?? "") === stageFilter);
   return (
     <main className="min-h-screen bg-bf-bg px-4 pb-16 pt-6 text-white" data-testid="rep-page">
-      <div className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-3xl">
         <div className="flex items-baseline justify-between gap-3">
           <h1 className="text-2xl font-bold">{me ? `Hi ${me.rep.full_name.split(" ")[0]}` : "Your contact page"}</h1>
           <button type="button" onClick={signOut} className="text-sm text-bf-textMuted underline">Lock</button>
         </div>
-        {/* The rep may hand the phone to the person they are talking to: nothing about counts or credit is shown here. */}
+        {/* BI_WEBSITE_REP_LIST_FIRST_v1 (Todd 2026-12-13) - the rep's list and stages come first, always shown. */}
+        <section className="mt-5 rounded-2xl bg-white p-4 text-[#0B1F3A]" aria-label="Your contacts">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-bold">Your contacts{me ? ` (${me.contacts.length})` : ""}</h2>
+            {me && me.contacts.length ? <p className="text-xs text-slate-600">{stages.map((st) => `${st.label} ${me.contacts.filter((c) => c.rep_stage === st.key).length}`).join(" · ")}</p> : null}
+          </div>
+          {!me ? <p className="mt-2 text-sm text-slate-600">Loading...</p> : me.contacts.length === 0 ? <p className="mt-2 text-sm text-slate-600">Nobody yet. Add someone below.</p> : (
+            <>
+            <label className="mt-3 block text-sm text-slate-600" htmlFor="rep-filter">Show</label>
+            <select id="rep-filter" className={INPUT} value={stageFilter} onChange={(e) => setStageFilter(e.target.value)}>
+              <option value="">Everyone ({me.contacts.length})</option>
+              {stages.map((st) => <option key={st.key} value={st.key}>{st.label} ({me.contacts.filter((c) => c.rep_stage === st.key).length})</option>)}
+            </select>
+            <ul className="mt-3 grid gap-2">
+              {shown.map((c) => {
+                const firmOnly = !c.full_name && !c.email && !c.phone_e164;
+                return (
+                <li key={c.id} className="grid gap-2 rounded-xl border border-slate-200 px-4 py-3 sm:grid-cols-[1fr_14rem] sm:items-center">
+                  <div className="min-w-0">
+                    <p className="font-semibold">{firmOnly ? c.company_name : c.full_name || c.email || shownPhone(c.phone_e164)}</p>
+                    {firmOnly ? <p className="text-xs text-slate-600">Firm (no person added yet)</p> : c.company_name ? <p className="text-sm text-slate-700">{c.company_name}</p> : null}
+                    {!firmOnly ? <p className="text-sm text-slate-700">{[c.full_name ? c.email : null, c.phone_e164 ? shownPhone(c.phone_e164) : null].filter(Boolean).join(" | ")}</p> : null}
+                    {c.status && c.status !== "Not emailed by Boreal" ? <p className="mt-1 text-xs font-semibold text-[#1e3a8a]">{c.status}</p> : null}
+                    {c.email && !c.email_sent_at ? <button type="button" disabled={rowBusy === c.id} onClick={() => void sendInfo(c)} className="mt-1 text-sm font-semibold text-[#1e3a8a] underline">Email them the PGI information</button> : null}
+                  </div>
+                  <div>
+                    <label className="sr-only" htmlFor={`stage-${c.id}`}>Stage</label>
+                    <select id={`stage-${c.id}`} data-testid="rep-stage" className={INPUT} disabled={rowBusy === c.id} value={c.rep_stage ?? ""} onChange={(e) => void moveStage(c, e.target.value)}>
+                      {!c.rep_stage ? <option value="">Pick a stage</option> : null}
+                      {stages.map((st) => <option key={st.key} value={st.key}>{st.label}</option>)}
+                    </select>
+                  </div>
+                </li>
+              );})}
+            </ul>
+            </>
+          )}
+        </section>
 
-        <form onSubmit={saveQuick} noValidate className="mt-5 rounded-2xl bg-white p-4 text-[#0B1F3A]" aria-label="Quick add">
+        <h2 className="mt-6 text-lg font-bold">Add a contact</h2>
+
+        <form onSubmit={saveQuick} noValidate className="mt-2 rounded-2xl bg-white p-4 text-[#0B1F3A]" aria-label="Quick add">
           <label className={LABEL} htmlFor="rep-quick">Their email or mobile</label>
           <input id="rep-quick" className={INPUT} inputMode="email" autoComplete="off" autoCapitalize="none" placeholder="name@bank.com or (512) 555-0142" value={quick} onChange={(e) => setQuick(typedEmailOrPhone(e.target.value))} />
           <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" checked={quickSend} onChange={(e) => setQuickSend(e.target.checked)} /> Email them the PGI information</label>
@@ -374,7 +413,9 @@ function RepPageBody() {
           </form>
         ) : null}
 
-        <section className="mt-5 rounded-2xl bg-white p-5 text-center text-[#0B1F3A]" aria-label="Your QR code">
+        <button type="button" onClick={() => setShowQr((v) => !v)} aria-expanded={showQr} className="mt-6 text-sm text-bf-textMuted underline">{showQr ? "Hide my QR code" : "At an event? Show my QR code"}</button>
+        {showQr ? (
+        <section className="mt-3 rounded-2xl bg-white p-5 text-center text-[#0B1F3A]" aria-label="Your QR code">
           <h2 className="text-lg font-bold">Let them scan this</h2>
           <p className="mt-1 text-sm text-slate-700">It opens the information on their own phone.</p>
           {qr ? (
@@ -386,39 +427,9 @@ function RepPageBody() {
           <button type="button" onClick={share} className="bf-btn bf-btn--secondary mt-3 w-full !border-[#0B1F3A] !text-[#0B1F3A]">{copied ? "Link copied" : "Share the link"}</button>
           <a href={me?.links.book || bookUrlFor(code)} target="_blank" rel="noopener noreferrer" className="bf-btn bf-btn--primary mt-3 block w-full text-center">Book a call with Boreal</a>
         </section>
+        ) : null}
 
 
-        {/* Hidden until the rep asks: the phone may be in someone else's hands. */}
-        <section className="mt-10 text-center" aria-label="Your contacts">
-          <button type="button" onClick={() => setShowContacts((v) => !v)} aria-expanded={showContacts} className="text-sm text-bf-textMuted underline">{showContacts ? "Hide my contacts" : "Show my contacts"}</button>
-          {showContacts ? (<div className="text-left">
-          {!me ? <p className="mt-2 text-sm text-bf-textMuted">Loading...</p> : me.contacts.length === 0 ? <p className="mt-2 text-sm text-bf-textMuted">Nobody yet. Scan a card or add someone by hand.</p> : (
-            <>
-            <label className="mt-3 block text-sm text-bf-textMuted" htmlFor="rep-filter">Show</label>
-            <select id="rep-filter" className={INPUT} value={stageFilter} onChange={(e) => setStageFilter(e.target.value)}>
-              <option value="">Everyone ({me.contacts.length})</option>
-              {stages.map((st) => <option key={st.key} value={st.key}>{st.label} ({me.contacts.filter((c) => c.rep_stage === st.key).length})</option>)}
-            </select>
-            <ul className="mt-3 grid gap-2">
-              {shown.map((c) => (
-                <li key={c.id} className="rounded-xl bg-white px-4 py-3 text-[#0B1F3A]">
-                  <p className="font-semibold">{c.full_name || c.email || shownPhone(c.phone_e164)}</p>
-                  {c.company_name ? <p className="text-sm text-slate-700">{c.company_name}</p> : null}
-                  <p className="text-sm text-slate-700">{[c.full_name ? c.email : null, c.phone_e164 ? shownPhone(c.phone_e164) : null].filter(Boolean).join(" | ")}</p>
-                  <label className="mt-2 block text-xs font-semibold" htmlFor={`stage-${c.id}`}>Stage</label>
-                  <select id={`stage-${c.id}`} data-testid="rep-stage" className={INPUT} disabled={rowBusy === c.id} value={c.rep_stage ?? ""} onChange={(e) => void moveStage(c, e.target.value)}>
-                    {!c.rep_stage ? <option value="">Pick a stage</option> : null}
-                    {stages.map((st) => <option key={st.key} value={st.key}>{st.label}</option>)}
-                  </select>
-                  <p className="mt-1 text-xs font-semibold text-[#1e3a8a]">{c.status}</p>
-                  {c.email && !c.email_sent_at ? <button type="button" disabled={rowBusy === c.id} onClick={() => void sendInfo(c)} className="mt-2 text-sm font-semibold text-[#1e3a8a] underline">Email them the PGI information</button> : null}
-                </li>
-              ))}
-            </ul>
-            </>
-          )}
-          </div>) : null}
-        </section>
       </div>
     </main>
   );

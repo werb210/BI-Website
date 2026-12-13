@@ -116,24 +116,22 @@ describe("the rep's page", () => {
     expect(await screen.findByText("Hi Sam")).toBeTruthy();
   });
 
-  it("after the code: the QR code, the share link, booking, and the rep's contacts with their status", async () => {
+  it("after the code: the rep's list with stages comes first; the QR code, share link and booking are one tap away", async () => {
     page();
     await signIn();
     expect(await screen.findByText("Hi Sam")).toBeTruthy();
     expect(screen.queryByText(/credited to you/)).toBeNull();
-    expect(screen.queryByText(/contacts? so far/)).toBeNull();
     expect(JSON.parse(calls("/api/v1/field/code/verify")[0]![1].body)).toEqual({ who: "tony@example.com", code: "123456" });
+    // BI_WEBSITE_REP_LIST_FIRST_v1 - the list is always shown, with a stage for each.
+    expect(screen.getByText("Pat Example")).toBeTruthy();
+    expect(screen.getByText("Emailed")).toBeTruthy();
+    expect(screen.getAllByTestId("rep-stage")).toHaveLength(1);
+    expect(screen.queryByRole("img", { name: /QR code/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "At an event? Show my QR code" }));
     expect(screen.getByRole("img", { name: /QR code/ })).toBeTruthy();
     expect(screen.getByText(/\/us\?rep=ab12cd$/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Book a call with Boreal" }).getAttribute("href")).toBe("https://www.boreal.financial/book-pgi?rep=ab12cd");
-    // The phone may be handed over: contacts stay hidden until the rep asks, with no second PIN.
-    expect(screen.queryByText("Pat Example")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Show my contacts" }));
-    expect(screen.getByText("Pat Example")).toBeTruthy();
-    expect(screen.getByText("Emailed")).toBeTruthy();
     expect(screen.queryByLabelText("PIN")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Hide my contacts" }));
-    expect(screen.queryByText("Pat Example")).toBeNull();
     expect(localStorage.getItem("bi.rep.ab12cd")).toBe("tok");
   });
 
@@ -191,7 +189,6 @@ describe("the rep's page", () => {
     localStorage.setItem("bi.rep.ab12cd", "tok");
     page();
     await screen.findByText("Hi Sam");
-    fireEvent.click(screen.getByRole("button", { name: "Show my contacts" }));
     const sel = (await screen.findAllByTestId("rep-stage"))[0] as HTMLSelectElement;
     fireEvent.change(sel, { target: { value: "meeting_booked" } });
     await waitFor(() => expect(calls("/api/v1/field/contacts/1")).toHaveLength(1));
@@ -199,6 +196,17 @@ describe("the rep's page", () => {
     expect(JSON.parse(calls("/api/v1/field/contacts/1")[0]![1].body)).toEqual({ stage: "meeting_booked" });
     fireEvent.click(screen.getByRole("button", { name: "Email them the PGI information" }));
     await waitFor(() => expect(calls("/api/v1/field/contacts/1/send-info")).toHaveLength(1));
+  });
+
+  it("a firm logged without a person shows as the firm, with its stage", async () => {
+    localStorage.setItem("bi.rep.ab12cd", "tok");
+    h.apiRequest.mockImplementation(async (path: string) => (path === "/api/v1/field/me"
+      ? { ...ME, contacts: [{ id: "f1", full_name: null, company_name: "Newtek", email: null, phone_e164: null, status: "Not emailed by Boreal", rep_stage: "contacted", created_at: "2026-12-13" }] } : { ok: true }));
+    page();
+    expect(await screen.findByText("Newtek")).toBeTruthy();
+    expect(screen.getByText("Firm (no person added yet)")).toBeTruthy();
+    expect(screen.queryByText("Not emailed by Boreal")).toBeNull();
+    expect((screen.getByTestId("rep-stage") as HTMLSelectElement).value).toBe("contacted");
   });
 
   it("goes back to the sign-in when it has run out", async () => {
