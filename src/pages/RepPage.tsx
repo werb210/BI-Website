@@ -2,7 +2,7 @@
 // the people they meet (photo of a business card, or typed), a button to book a call, and the list of who they have
 // added and what has happened since. Signed in with the rep's PIN.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { apiRequest } from "../api/request";
 import { OPERATOR_PHONE_DISPLAY } from "../lib/operator";
 import { REP_TOKEN_KEY, bookUrlFor, qrPath, repCode, repQrUrl, shrinkPhoto, shownPhone, typedEmail, typedEmailOrPhone, typedPhone } from "../lib/fieldRep";
@@ -24,7 +24,73 @@ const LABEL = "block text-sm font-semibold text-[#0B1F3A]";
 export const REP_CONSENT_NOTE = "Boreal sends nothing to the people you add unless you tick \"Email them the PGI information\". Only tick it for people who are happy to hear from us.";
 
 const readToken = (code: string) => { try { return localStorage.getItem(REP_TOKEN_KEY(code)) || ""; } catch { return ""; } };
-const saveToken = (code: string, t: string) => { try { if (t) localStorage.setItem(REP_TOKEN_KEY(code), t); else localStorage.removeItem(REP_TOKEN_KEY(code)); } catch { /* private window */ } };
+const saveToken = (code: string, t: string) => { try { if (t) { localStorage.setItem(REP_TOKEN_KEY(code), t); localStorage.setItem(LAST_REP_KEY, code); } else localStorage.removeItem(REP_TOKEN_KEY(code)); } catch { /* private window */ } };
+// BI_WEBSITE_REP_CODE_LOGIN_v1 (Todd 2026-12-13) - one easy address, www.boreal.insure/rep: mobile number or email, then a
+// 6-digit code by text and email. No PIN.
+const LAST_REP_KEY = "bi.rep.last";
+const lastRep = () => { try { return localStorage.getItem(LAST_REP_KEY) || ""; } catch { return ""; } };
+
+export function RepCodeSignIn({ onSignedIn }: { onSignedIn: (code: string, token: string) => void }) {
+  const [who, setWho] = useState("");
+  const [step, setStep] = useState<"who" | "code">("who");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [info, setInfo] = useState("");
+  async function ask(ev?: React.FormEvent) {
+    ev?.preventDefault();
+    if (!who.trim()) { setErr("Enter your mobile number or email."); return; }
+    setBusy(true); setErr(""); setInfo("");
+    try {
+      const r = await apiRequest<{ message?: string }>("/api/v1/field/code", { method: "POST", headers: { Authorization: "" }, body: JSON.stringify({ who: who.trim() }) });
+      setInfo(r?.message || "A 6-digit code is on its way by text and email."); setStep("code");
+    } catch { setErr(`We could not send a code just now. Try again, or call us at ${OPERATOR_PHONE_DISPLAY}.`); }
+    finally { setBusy(false); }
+  }
+  async function verify(ev: React.FormEvent) {
+    ev.preventDefault();
+    setBusy(true); setErr("");
+    try {
+      const r = await apiRequest<{ token: string; rep: { code: string } }>("/api/v1/field/code/verify", { method: "POST", headers: { Authorization: "" }, body: JSON.stringify({ who: who.trim(), code }) });
+      saveToken(r.rep.code, r.token);
+      onSignedIn(r.rep.code, r.token);
+    } catch (e) { setErr(message(e, "That code is not right.")); }
+    finally { setBusy(false); }
+  }
+  return (
+    <main className="min-h-screen bg-bf-bg px-5 py-12 text-white" data-testid="rep-page">
+      {step === "who" ? (
+        <form onSubmit={ask} className="mx-auto max-w-sm rounded-2xl bg-white p-6 text-[#0B1F3A]" aria-label="Sign in">
+          <h1 className="text-2xl font-bold">Your Boreal contact page</h1>
+          <p className="mt-2 text-sm text-slate-700">Enter your mobile number or email. We will text and email you a 6-digit code.</p>
+          <label className={`${LABEL} mt-4`} htmlFor="rep-who">Mobile number or email</label>
+          <input id="rep-who" className={INPUT} autoComplete="username" autoCapitalize="none" inputMode="email" placeholder="(512) 555-0142 or you@firm.com" value={who} onChange={(e) => setWho(e.target.value)} />
+          {err ? <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{err}</p> : null}
+          <button type="submit" disabled={busy} className="bf-btn bf-btn--primary mt-4 w-full">{busy ? "Sending..." : "Send me a code"}</button>
+        </form>
+      ) : (
+        <form onSubmit={verify} className="mx-auto max-w-sm rounded-2xl bg-white p-6 text-[#0B1F3A]" aria-label="Enter your code">
+          <h1 className="text-2xl font-bold">Enter your code</h1>
+          {info ? <p role="status" className="mt-2 text-sm text-slate-700">{info}</p> : null}
+          <label className={`${LABEL} mt-4`} htmlFor="rep-code">6-digit code</label>
+          <input id="rep-code" className={`${INPUT} text-center text-2xl tracking-[0.4em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+          {err ? <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{err}</p> : null}
+          <button type="submit" disabled={busy || code.length !== 6} className="bf-btn bf-btn--primary mt-4 w-full">{busy ? "Checking..." : "Open my page"}</button>
+          <button type="button" onClick={() => void ask()} disabled={busy} className="mt-4 block w-full text-center text-sm font-semibold text-[#1e3a8a] underline">Send a new code</button>
+          <button type="button" onClick={() => { setStep("who"); setCode(""); setErr(""); }} className="mt-2 block w-full text-center text-xs text-slate-600 underline">Use a different number or email</button>
+        </form>
+      )}
+    </main>
+  );
+}
+
+/** www.boreal.insure/rep - straight to the rep's page if this phone is already signed in, otherwise the sign-in. */
+export function RepStart() {
+  const navigate = useNavigate();
+  const last = lastRep();
+  useEffect(() => { if (last && readToken(last)) navigate(`/rep/${last}`, { replace: true }); }, [last, navigate]);
+  return <RepCodeSignIn onSignedIn={(c) => navigate(`/rep/${c}`, { replace: true })} />;
+}
 const message = (err: unknown, fallback: string) => { const d = (err as { detail?: { message?: string } })?.detail; return d?.message || fallback; };
 
 // BI_WEBSITE_REP_AGREEMENT_v2 - the link in the agreement email (/rep/<code>?sign=<token>). A new rep signs the
@@ -76,8 +142,8 @@ export function RepSign({ code, token }: { code: string; token: string }) {
         ) : (
           <>
             <h1 className="text-2xl font-bold">Your Introducer Agreement</h1>
-            <p className="mt-2 text-sm text-slate-700">Please read and sign our Introducer Agreement. It sets out how you are paid: 20% of the commission we receive on Personal Guarantee Insurance business from the banks, lenders and brokers you introduce.</p>
-            <p className="mt-2 text-sm text-slate-700">It takes about two minutes. You are paid for introductions only; you never sell or quote insurance. As soon as it is signed we email your personal page and your PIN.</p>
+            <p className="mt-2 text-sm text-slate-700">Please read and sign our Introducer Agreement. It sets out how the banks, lenders and brokers you introduce are credited to you.</p>
+            <p className="mt-2 text-sm text-slate-700">It takes about two minutes. You make introductions only; you never sell or quote insurance. As soon as it is signed we email your personal page and your PIN.</p>
             <button type="button" onClick={open} disabled={busy || state === "checking"} className="bf-btn bf-btn--primary mt-4 w-full">{busy ? "Opening..." : "Read and sign the agreement"}</button>
             <button type="button" onClick={check} disabled={busy} className="mt-4 block w-full text-center text-sm font-semibold text-[#1e3a8a] underline">I have signed</button>
             {note ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{note}</p> : null}
@@ -97,15 +163,12 @@ export default function RepPage() {
 function RepPageBody() {
   const code = repCode(useParams().code);
   const [token, setToken] = useState(() => (code ? readToken(code) : ""));
-  const [pin, setPin] = useState("");
-  const [pinError, setPinError] = useState("");
-  const [pinSent, setPinSent] = useState("");
-  const [sendingPin, setSendingPin] = useState(false);
+  const navigate = useNavigate();
   const [me, setMe] = useState<Me | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
   const [fromCard, setFromCard] = useState(false);
   const [showForm, setShowForm] = useState(false);
-  const [busy, setBusy] = useState<"" | "pin" | "scan" | "save">("");
+  const [busy, setBusy] = useState<"" | "scan" | "save">("");
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
   // BI_WEBSITE_US_AUDIENCE_v2 - who the rep is talking to. It picks the page the QR code opens and the page the
@@ -133,26 +196,6 @@ function RepPageBody() {
     }
   }, [token, auth, signOut]);
   useEffect(() => { void load(); }, [load]);
-
-  async function signIn(ev: React.FormEvent) {
-    ev.preventDefault();
-    setBusy("pin"); setPinError("");
-    try {
-      const r = await apiRequest<{ token: string }>("/api/v1/field/login", { method: "POST", headers: { Authorization: "" }, body: JSON.stringify({ code, pin }) });
-      saveToken(code, r.token); setToken(r.token); setPin("");
-    } catch (err) { setPinError(message(err, "That PIN is not right.")); }
-    finally { setBusy(""); }
-  }
-
-  // A rep who has forgotten the PIN is sent a new one, to the email address and mobile number we hold for them.
-  async function forgotPin() {
-    setSendingPin(true); setPinError(""); setPinSent("");
-    try {
-      const r = await apiRequest<{ message?: string }>("/api/v1/field/pin-reset", { method: "POST", headers: { Authorization: "" }, body: JSON.stringify({ code }) });
-      setPinSent(r?.message || "If we have your email or mobile on file, a new PIN is on its way.");
-    } catch { setPinError(`We could not send a new PIN just now. Call us at ${OPERATOR_PHONE_DISPLAY}.`); }
-    finally { setSendingPin(false); }
-  }
 
   async function onPhoto(ev: React.ChangeEvent<HTMLInputElement>) {
     const file = ev.target.files?.[0];
@@ -226,21 +269,7 @@ function RepPageBody() {
 
   if (!code) return <main className="min-h-screen bg-bf-bg px-5 py-16 text-center text-white" data-testid="rep-page"><h1 className="text-2xl font-bold">This link is not right.</h1><p className="mt-3 text-bf-textMuted">Ask us for your link again, or call {OPERATOR_PHONE_DISPLAY}.</p></main>;
 
-  if (!token) return (
-    <main className="min-h-screen bg-bf-bg px-5 py-12 text-white" data-testid="rep-page">
-      <form onSubmit={signIn} className="mx-auto max-w-sm rounded-2xl bg-white p-6 text-[#0B1F3A]" aria-label="Enter your PIN">
-        <h1 className="text-2xl font-bold">Your Boreal contact page</h1>
-        <p className="mt-2 text-sm text-slate-700">Enter the PIN we sent you.</p>
-        <label className={`${LABEL} mt-4`} htmlFor="rep-pin">PIN</label>
-        <input id="rep-pin" className={`${INPUT} text-center text-2xl tracking-[0.4em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
-        {pinError ? <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{pinError}</p> : null}
-        <button type="submit" disabled={busy === "pin" || pin.length < 4} className="bf-btn bf-btn--primary mt-4 w-full">{busy === "pin" ? "Checking..." : "Open my page"}</button>
-        {pinSent ? <p role="status" className="mt-3 rounded-lg bg-green-100 px-3 py-2 text-sm font-semibold text-green-900">{pinSent}</p> : null}
-        <button type="button" onClick={forgotPin} disabled={sendingPin} className="mt-4 block w-full text-center text-sm font-semibold text-[#1e3a8a] underline">{sendingPin ? "Sending..." : "Forgot your PIN? Send me a new one"}</button>
-        <p className="mt-3 text-center text-xs text-slate-600">It goes to the email and mobile we have for you. Still stuck? Call {OPERATOR_PHONE_DISPLAY}.</p>
-      </form>
-    </main>
-  );
+  if (!token) return <RepCodeSignIn onSignedIn={(c, t) => { if (c === code) setToken(t); else navigate(`/rep/${c}`, { replace: true }); }} />;
 
   async function openAgreement() {
     setAgreeBusy(true); setAgreeNote("");
@@ -267,8 +296,8 @@ function RepPageBody() {
     <main className="min-h-screen bg-bf-bg px-4 py-10 text-white" data-testid="rep-agreement">
       <div className="mx-auto max-w-sm rounded-2xl bg-white p-6 text-[#0B1F3A]">
         <h1 className="text-2xl font-bold">One thing first</h1>
-        <p className="mt-2 text-sm text-slate-700">Before your page opens, please sign our Introducer Agreement. It sets out how you are paid: 20% of the commission we receive on Personal Guarantee Insurance business from the banks, lenders and brokers you introduce.</p>
-        <p className="mt-2 text-sm text-slate-700">It takes about two minutes. You are paid for introductions only; you never sell or quote insurance.</p>
+        <p className="mt-2 text-sm text-slate-700">Before your page opens, please sign our Introducer Agreement. It sets out how the banks, lenders and brokers you introduce are credited to you.</p>
+        <p className="mt-2 text-sm text-slate-700">It takes about two minutes. You make introductions only; you never sell or quote insurance.</p>
         <button type="button" onClick={openAgreement} disabled={agreeBusy} className="bf-btn bf-btn--primary mt-4 w-full">{agreeBusy ? "Opening..." : "Read and sign the agreement"}</button>
         <button type="button" onClick={checkSigned} disabled={agreeBusy} className="mt-4 block w-full text-center text-sm font-semibold text-[#1e3a8a] underline">I have signed. Open my page</button>
         {agreeNote ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{agreeNote}</p> : null}

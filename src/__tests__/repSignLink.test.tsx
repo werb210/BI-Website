@@ -39,8 +39,8 @@ describe("the agreement link a new rep is emailed", () => {
     page("/rep/ab12cd?sign=old");
     expect(await screen.findByRole("heading", { name: "This link no longer works" })).toBeTruthy();
   });
-  it("without the link, the page still asks for the PIN", () => {
+  it("without the link, the page asks the rep to sign in with a code", () => {
     page("/rep/ab12cd");
-    expect(screen.getByLabelText("PIN")).toBeTruthy();
+    expect(screen.getByLabelText("Mobile number or email")).toBeTruthy();
   });
 });

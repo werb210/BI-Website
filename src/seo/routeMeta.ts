@@ -36,6 +36,7 @@ export const ROUTES: RouteEntry[] = [
   { path: "/partner-intake", title: `Partner intake for banks and lenders | ${SITE_NAME}`, description: "Banks and lenders: tell us about your institution so we can set you up to make borrowers aware of Personal Guarantee Insurance.", sitemap: false, noindex: true },
   { path: "/broker-intake", title: `Broker intake | ${SITE_NAME}`, description: "Commercial loan brokers: tell us about your firm so we can set you up to let clients know a personal guarantee can be insured.", sitemap: false, noindex: true },
   { path: "/pgi-register", title: `PGI register | ${SITE_NAME}`, description: "Read-only register.", sitemap: false, noindex: true },
+  { path: "/rep", title: `Your contact page | ${SITE_NAME}`, description: "Sign in to your Boreal contact page.", sitemap: false, noindex: true }, // BI_WEBSITE_REP_CODE_LOGIN_v1
   { path: "/ca", title: `${SITE_NAME} - Personal Guarantee Insurance for Canadian Business Owners`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/usa", title: `${SITE_NAME} - Personal Guarantee Insurance for United States Business Owners`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/us", title: `Personal Guarantee Insurance for US Lenders and Brokers | ${SITE_NAME}`, description: "Personal Guarantee Insurance in the United States will be arranged by PGI America Ltd. and is not yet available.", sitemap: false, noindex: true },

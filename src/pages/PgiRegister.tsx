@@ -73,11 +73,12 @@ export default function PgiRegister() {
           <h1 className="mt-1 text-3xl font-bold text-[#0B1F3A]">Banks and lenders introduced to PGI</h1>
           <p className="mt-2 text-bf-body">
             A firm is registered the first time one of its people engages with us: clicks a link in our email, replies, books a call, meets with us,
-            or opens our partner intake. Being emailed alone does not register a firm. The registered date does not change afterwards.
+            or opens our partner intake, or a Boreal rep introduces it. Being emailed alone does not register a firm. The registered date does not change afterwards.
           </p>
           <p className="mt-1 text-sm text-slate-500">{data.rows.length} firms · as of {new Date(data.generated_at).toLocaleString("en-CA")}</p>
         </div>
-        <button type="button" onClick={download} className="bf-btn bf-btn--secondary">Download CSV</button>
+        {/* BI_WEBSITE_REGISTER_DOWNLOAD_v1 - the old button was white on white. Opens in Excel. */}
+        <button type="button" onClick={download} className="rounded-lg bg-[#0B1F3A] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1e3a8a]">Download (Excel / CSV)</button>
       </div>
       <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200">
         <table className="min-w-full divide-y divide-slate-200 bg-white">
