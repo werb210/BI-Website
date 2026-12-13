@@ -75,6 +75,15 @@ describe("the rep's page", () => {
     expect(await screen.findByText("Hi Sam")).toBeTruthy();
   });
 
+  it("a staff view link opens the rep's page without a sign-in and keeps nothing on the device", async () => {
+    window.history.replaceState(null, "", "/rep/ab12cd#t=staffview");
+    page();
+    expect(await screen.findByText("Hi Sam")).toBeTruthy();
+    expect(calls("/api/v1/field/me")[0]![1].headers.Authorization).toBe("Bearer staffview");
+    expect(localStorage.getItem("bi.rep.ab12cd")).toBeNull();
+    expect(window.location.hash).toBe("");
+  });
+
   it("says so when the code is wrong", async () => {
     h.apiRequest.mockImplementation(async (path: string) => { if (path === "/api/v1/field/code/verify") throw Object.assign(new Error("x"), { status: 401, detail: { message: "That code is not right." } }); return { ok: true }; });
     page();

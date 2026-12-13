@@ -162,7 +162,15 @@ export default function RepPage() {
 
 function RepPageBody() {
   const code = repCode(useParams().code);
-  const [token, setToken] = useState(() => (code ? readToken(code) : ""));
+  // BI_WEBSITE_REP_VIEW_AS_v1 - staff open a rep's page from the portal with a two-hour link (#t=<token>). The token is
+  // used for this tab only (not kept on the device) and taken out of the address bar.
+  const [token, setToken] = useState(() => {
+    if (typeof window !== "undefined") {
+      const m = /[#&]t=([^&]+)/.exec(window.location.hash || "");
+      if (m) { try { window.history.replaceState(null, "", window.location.pathname); } catch { /* ignore */ } return decodeURIComponent(m[1]!); }
+    }
+    return code ? readToken(code) : "";
+  });
   const navigate = useNavigate();
   const [me, setMe] = useState<Me | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
