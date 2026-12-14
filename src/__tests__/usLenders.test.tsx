@@ -18,10 +18,11 @@ describe("the United States lender and broker pages", () => {
   beforeEach(() => { cleanup(); h.apiRequest.mockClear(); });
 
   // BI_WEBSITE_US_REFERRAL_v1 - the OCC wording is PGI America Ltd.'s approved text.
-  it("both say what the OCC letter says, in PGI's approved words, and link to it", () => {
+  it("both say only what the OCC letter says, and link to it", () => {
     for (const open of [lender, broker]) {
       cleanup(); open();
-      expect(screen.getByText(/In September 2026 the OCC issued Interpretive Letter 1194\. It found personal guarantee insurance to be credit-related insurance/)).toBeTruthy();
+      expect(screen.getByText(/In September 2026 the OCC issued Interpretive Letter 1194\. On the facts presented, it concluded that personal guarantee insurance is credit-related insurance/)).toBeTruthy();
+      expect(document.body.textContent).not.toMatch(/never a condition|optional product|optional policy/i); // BI_WEBSITE_FOLLOW_OCC_v1
       expect(screen.getByText(/not an SBA product, and it is not endorsed by the SBA/)).toBeTruthy();
       expect(screen.getByRole("link", { name: /Read OCC Interpretive Letter 1194/ }).getAttribute("href")).toBe(OCC_LETTER_URL);
     }

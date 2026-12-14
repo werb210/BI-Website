@@ -36,8 +36,8 @@ type Copy = {
 // and how the option helps a deal close, and send the reader to the partner or broker intake.
 // Still under PGI's rules (BI_WEBSITE_PGI_COMPLIANCE_v1): no rates, limits, shares, excess amounts, insurer name or
 // eligibility rules; no pay figures (Todd: "opportunity, no numbers" - PGI America Ltd. sets the terms);
-// the lender only makes borrowers aware; the policy is optional, never a condition and never part of the credit
-// decision; no claims that it improves the guarantee or the recovery.
+// the lender only makes borrowers aware; BI_WEBSITE_FOLLOW_OCC_v1 (Todd 2026-12-13): say only what OCC IL 1194 says,
+// so nothing on whether a lender may or may not require it; no claims that it improves the guarantee or the recovery.
 export const US_TIMELINE: Array<[string, string, string]> = [
   ["Now", "Partners sign up", "Send the intake and get set up before launch. PGicover (PGI America Ltd.) appoints partners directly."],
   ["January 1, 2027", "US quotes open", "Business owners apply directly with PGicover."],
@@ -68,7 +68,6 @@ export const US_COPY: Record<Audience, Copy> = {
     part: [
       ["Does", "Makes the option known to borrowers; may be named as an additional insured; may open a claim through a demand notice."],
       ["Does not", "Quote, advise on or recommend cover, take applications or handle policies."],
-      ["Borrower choice", "Optional only, never a condition of the loan."],
       ["How an owner applies", "Directly with PGicover, which does its own underwriting."],
     ],
     steps: [
@@ -94,12 +93,11 @@ export const US_COPY: Record<Audience, Copy> = {
       ["Onboarding support", "Boreal Risk Management supports you through onboarding."],
     ],
     borrowerTitle: "The issue",
-    borrower: "SBA rules generally require each owner of 20% or more to guarantee the loan (13 CFR 120.160), and many conventional business loans carry one too. Owners who weigh that exposure may delay, negotiate hard or withdraw. Personal Guarantee Insurance gives them a clear answer, without changing the loan. It is always the client's choice and never a condition of the loan.",
+    borrower: "SBA rules generally require each owner of 20% or more to guarantee the loan (13 CFR 120.160), and many conventional business loans carry one too. Owners who weigh that exposure may delay, negotiate hard or withdraw. Personal Guarantee Insurance gives them a clear answer, without changing the loan.",
     partTitle: "Your role",
     part: [
       ["Does", "Makes the option known to clients and points them to PGicover."],
       ["Does not", "Quote, advise on or recommend cover, take applications or handle policies."],
-      ["Client choice", "Optional only, never a condition of the loan."],
       ["How an owner applies", "Directly with PGicover, which does its own underwriting."],
     ],
     steps: [
@@ -192,7 +190,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
         <div className="mx-auto max-w-3xl px-5 py-10">
           <h2 className={H2}>What Personal Guarantee Insurance is</h2>
           <p className={BODY}>Personal Guarantee Insurance is a claims-made policy held by the business owner who signs the personal guarantee on a business loan. If the guarantee is called, it caps the owner&apos;s personal loss, subject to the policy terms.</p>
-          <p className={BODY}>It does not pay the whole loan, and it does not prevent default or business failure. The owner still signs the guarantee, and the loan is unchanged. It sits beside the loan as a separate, optional policy.</p>
+          <p className={BODY}>It does not pay the whole loan, and it does not prevent default or business failure. The owner still signs the guarantee, and the loan is unchanged. It sits beside the loan as a separate policy.</p>
           <h3 className="mt-8 text-xl font-bold">Key terms (USA)</h3>
           <table className="mt-3 w-full text-left text-sm" data-testid="us-key-terms"><tbody>
             {US_KEY_TERMS.map(([k, v]) => (<tr key={k} className="border-b border-bf-line"><th scope="row" className="py-2 pr-4 align-top font-semibold">{k}</th><td className="py-2 text-bf-body">{v}</td></tr>))}
@@ -246,7 +244,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
       <section className="border-y border-bf-line bg-bf-mist">
         <div className="mx-auto max-w-3xl px-5 py-10">
           <h2 className={H2}>What the OCC has said</h2>
-          <p className={BODY}>In September 2026 the OCC issued Interpretive Letter 1194. It found personal guarantee insurance to be credit-related insurance that a national bank may offer to commercial loan customers as an optional product, on the facts presented. {copy.occNote}</p>
+          <p className={BODY}>In September 2026 the OCC issued Interpretive Letter 1194. On the facts presented, it concluded that personal guarantee insurance is credit-related insurance that a national bank may offer to a guarantor when the guarantee is signed, in conjunction with a lending product. {copy.occNote}</p>
           <p className={BODY}>Personal Guarantee Insurance is not an SBA product, and it is not endorsed by the SBA.</p>
           <p className="mt-4"><a href={OCC_LETTER_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1e3a8a] underline">Read OCC Interpretive Letter 1194 (PDF)</a></p>
           <p className="mt-4 rounded-xl border border-bf-line bg-white p-4 text-sm text-bf-body">This page is information, not legal advice.</p>

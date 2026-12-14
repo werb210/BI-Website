@@ -61,7 +61,6 @@ export default function Home() {
           <li>The policy covers a personal guarantee given to a recognised lender on a business loan.</li>
           <li>It caps the personal loss from an insolvency event. It does not prevent default, insolvency or lender enforcement, and it does not protect all personal assets.</li>
           <li>The insurer pays the named insured, after the insolvency has concluded, as set out in the policy wording.</li>
-          <li>It is optional, and it is not part of any lender&apos;s credit decision.</li>
         </ul>
         <p className="mt-6 text-bf-body">
           The offer, the program details and the conditions come from {PGI_BROKER}.

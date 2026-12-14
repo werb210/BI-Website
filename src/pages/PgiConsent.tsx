@@ -57,7 +57,7 @@ export default function PgiConsent() {
           <>
             <h1 style={{ fontSize: 24, margin: "0 0 12px", color: "#0B1F3A" }}>Before we send your application</h1>
             <p style={{ color: "#334155", lineHeight: 1.6 }}>
-              {first ? `Hi ${first}. ` : ""}Your lender started a Personal Guarantee Insurance application{req.business ? ` for ${req.business}` : ""}. It is optional and is never a condition of your loan. Nothing is shared with PGI until you confirm below.
+              {first ? `Hi ${first}. ` : ""}Your lender started a Personal Guarantee Insurance application{req.business ? ` for ${req.business}` : ""}. Nothing is shared with PGI until you confirm below.
             </p>
             <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, margin: "16px 0" }}>
               <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, color: "#0f172a", marginBottom: 12, cursor: "pointer" }}>
