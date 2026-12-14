@@ -224,7 +224,7 @@ export const SECTION: React.CSSProperties = { border: "1px solid #2c3a52", borde
 export const SECTION_TITLE: React.CSSProperties = { margin: "0 0 10px", fontSize: 16, color: "#dbeafe" };
 
 // BI_WEBSITE_LENDER_QUICK_FORM_v1 - the guarantor confirms the application themselves before it goes further.
-export const GUARANTOR_CONSENT_NOTE = "After you submit, we contact the guarantor to confirm their details and agree to the application. Nothing goes further until they confirm. Personal Guarantee Insurance is the borrower's choice and is never a condition of the loan.";
+export const GUARANTOR_CONSENT_NOTE = "After you submit, we contact the guarantor to confirm their details and agree to the application. Nothing goes further until they confirm.";
 export function GuarantorConsentNote() {
   return (
     <div className="bg-sky-900/40 border border-sky-300/40 text-sky-100 p-3 rounded mt-4 text-sm" data-testid="guarantor-consent-note">
