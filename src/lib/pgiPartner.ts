@@ -24,7 +24,7 @@ export const PGICOVER_APPLY_URL = "https://pgicover.com/boreal";
 export const CANADA_SITE_URL = "https://pgicover.com";
 export const PGI_DISCLAIMER = "PGicover is a brand of PGI America Ltd. For discussion only; not an offer of insurance. Cover is subject to the policy wording and underwriting.";
 export const VOID_LINE = "This offer is void where prohibited.";
-export const BOREAL_ROLE = "Boreal Risk Management works with PGicover to introduce the program to US lenders and brokers and support them through onboarding. Applications, underwriting and policies are handled by PGicover. Lenders and brokers are appointed directly by PGicover (PGI America Ltd.).";
+export const BOREAL_ROLE = "Boreal Risk Management is PGicover's US and Canada Business Development Partner, introducing Personal Guarantee Insurance from PGicover to lenders and brokers and supporting them through onboarding. Applications, underwriting and policies are handled by PGicover. Lenders and brokers are appointed directly by PGicover (PGI America Ltd.).";
 /** Key terms, as PGI America Ltd.'s lender one-pager states them. */
 export const US_KEY_TERMS: Array<[string, string]> = [
   ["Loans", "SBA 7(a) and 504, and conventional term, line, equipment, acquisition and commercial real estate loans with a personal guarantee"],
