@@ -16,22 +16,24 @@ type Report = { label: string; generated_at: string; rows: Row[] };
 
 export const day = (v: string | null) => (v ? new Date(v).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" }) : "—");
 const where = (r: Row) => [r.city, r.region, r.country].filter(Boolean).join(", ");
+// BI_WEBSITE_REGISTER_S51_v1 (Todd 2026-12-15) - the page itself is Boreal's written registration under section 5.1.
+export const REGISTRATION_TEXT = "Boreal Risk Management (2630108 Alberta Ltd.) registers each firm listed below with PGI America Ltd. as a prospect under section 5.1 of the Marketing and Distribution Agreement between them dated December 2026, effective on the registered date shown for that firm.";
 const TH = "px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500";
 const TD = "px-3 py-2 align-top text-sm text-[#0B1F3A]";
 
 function toCsv(rows: Row[]): string {
-  const head = ["Firm", "Location", "Registered", "Registered because", "First emailed", "First opened", "First clicked", "First replied", "First call",
+  const head = ["Firm", "Location", "Website", "Registered", "Registered because", "First emailed", "First opened", "First clicked", "First replied", "First call",
     "Demo", "Intake opened", "Intake sent", "Existing agreement", "Stage", "Person", "Title", "Email"];
   const q = (v: unknown) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const out = [head.join(",")];
   for (const r of rows) {
-    const base = [r.company, where(r), day(r.registered_at), r.registered_reason, day(r.first_emailed), day(r.first_opened), day(r.first_clicked),
+    const base = [r.company, where(r), r.website ?? "", day(r.registered_at), r.registered_reason, day(r.first_emailed), day(r.first_opened), day(r.first_clicked),
       day(r.first_replied), day(r.first_call), day(r.first_demo), day(r.intake_opened), day(r.intake_sent),
       r.existing_agreement === null ? "" : r.existing_agreement ? `Yes${r.existing_agreement_with ? ` (${r.existing_agreement_with})` : ""}` : "No", r.stage];
     const ps = r.people.length ? r.people : [null];
     for (const p of ps) out.push([...base, p?.name, p?.title, p?.email].map(q).join(","));
   }
-  return out.join("\r\n");
+  return [q(REGISTRATION_TEXT), "", ...out].join("\r\n");
 }
 
 export default function PgiRegister() {
@@ -70,7 +72,8 @@ export default function PgiRegister() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Boreal Risk Management · read only</p>
-          <h1 className="mt-1 text-3xl font-bold text-[#0B1F3A]">Banks and lenders introduced to PGI</h1>
+          <h1 className="mt-1 text-3xl font-bold text-[#0B1F3A]">Prospects registered with PGI America</h1>
+          <p className="mt-2 max-w-4xl rounded-lg border border-slate-300 bg-slate-50 p-3 text-sm font-semibold text-[#0B1F3A]" data-testid="registration-text">{REGISTRATION_TEXT}</p>
           <p className="mt-2 text-bf-body">
             A firm is registered the first time one of its people engages with us: clicks a link in our email, replies, books a call, meets with us,
             or opens our partner intake, or a Boreal rep introduces it. Being emailed alone does not register a firm. The registered date does not change afterwards.
@@ -94,7 +97,7 @@ export default function PgiRegister() {
             {data.rows.map((r) => (
               <Fragment key={r.company_id}>
                 <tr className="cursor-pointer hover:bg-slate-50" onClick={() => setOpen(open === r.company_id ? null : r.company_id)}>
-                  <td className={TD}><div className="font-semibold">{r.company}</div><div className="text-xs text-slate-500">{where(r)}</div></td>
+                  <td className={TD}><div className="font-semibold">{r.company}</div><div className="text-xs text-slate-500">{where(r)}</div>{r.website ? <div className="text-xs text-slate-500">{r.website.replace(/^https?:\/\//, "")}</div> : null}{r.people[0]?.name ? <div className="text-xs text-slate-500">Contact: {[r.people[0].name, r.people[0].title].filter(Boolean).join(", ")}</div> : null}</td>
                   <td className={TD}>{day(r.registered_at)}</td>
                   <td className={TD}>{r.registered_reason}</td>
                   <td className={TD}>{day(r.first_emailed)}</td>

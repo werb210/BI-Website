@@ -39,6 +39,8 @@ describe("PGI register page", () => {
     await waitFor(() => expect(screen.getByText("Prairie Lending")).toBeTruthy());
     expect(screen.getByText("clicked a link")).toBeTruthy();
     expect(screen.getByText("1 firms · as of", { exact: false })).toBeTruthy();
+    // BI_WEBSITE_REGISTER_S51_v1 - the page states Boreal's written registration under section 5.1.
+    expect(screen.getByTestId("registration-text").textContent).toContain("registers each firm listed below with PGI America Ltd. as a prospect under section 5.1");
   });
 });
 
