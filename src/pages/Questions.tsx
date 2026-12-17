@@ -28,6 +28,14 @@ export function matching(list: Answer[], text: string, max = 3): Answer[] {
     .slice(0, max)
     .map((x) => x.a);
 }
+export const OCC_LETTER_URL = "https://www.occ.gov/topics/charters-and-licensing/interpretations-and-decisions/2026/int1194.pdf";
+/** Web addresses in an answer become links. */
+export function linkify(text: string): React.ReactNode[] {
+  return text.split(/(https?:\/\/[^\s)]+)/g).map((part, i) =>
+    /^https?:\/\//.test(part)
+      ? <a key={i} href={part.replace(/[.,]$/, "")} target="_blank" rel="noopener noreferrer" className="break-all text-blue-700">{part}</a>
+      : part);
+}
 const day = (v: string | null) => (v ? new Date(v).toLocaleDateString("en-US", { year: "numeric", month: "long" }) : "");
 
 // BI_WEBSITE_PGI_KB_ASK_POPUP_v1 (Todd 2026-12-17) - a button "Do you have questions that are not answered above?"
@@ -90,6 +98,7 @@ function AskPopup({ answers, onClose }: { answers: Answer[]; onClose: () => void
             <a href={PGICOVER_APPLY_URL} className="text-blue-700">pgicover.com</a>.</p>
         ) : step === 1 ? (
           <form onSubmit={next} className="grid gap-4" noValidate>
+            <p className="m-0 text-sm text-slate-600">Please ask one question at a time.</p>
             <label className="grid gap-1 text-sm font-medium">Your question
               <textarea autoFocus value={f.question} onChange={set("question")} rows={5} maxLength={1500} className={field}
                 placeholder="For example: does the policy work with SBA 504 loans?" />
@@ -168,6 +177,14 @@ export default function Questions() {
         Questions from US banks, lenders and brokers, answered by PGicover (PGI America Ltd.). Don't see yours? Ask it at the bottom of the page.
       </p>
 
+      <a href={OCC_LETTER_URL} target="_blank" rel="noopener noreferrer" data-testid="occ-letter"
+        className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-blue-300/40 bg-blue-950/40 p-4 text-white no-underline hover:border-blue-300">
+        <span>
+          <span className="block font-semibold">Can I read the Office of the Comptroller of the Currency letter?</span>
+          <span className="block text-sm text-slate-300">Yes. OCC Interpretive Letter 1194 (September 3, 2026) on Personal Guarantee Insurance as credit-related insurance.</span>
+        </span>
+        <span className="shrink-0 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium">Read the letter (PDF)</span>
+      </a>
       <label className="mt-6 block">
         <span className="sr-only">Search the answers</span>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the answers, for example: claims, SBA, cost"
@@ -189,7 +206,7 @@ export default function Questions() {
                     <span>{a.question}</span>
                     <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-lg text-blue-700 transition-transform group-open:rotate-45">+</span>
                   </summary>
-                  <p className="mb-1 mt-3 whitespace-pre-line text-slate-700">{a.answer}</p>
+                  <p className="mb-1 mt-3 whitespace-pre-line text-slate-700">{linkify(a.answer)}</p>
                   {a.answered_on && <p className="m-0 text-xs text-slate-500">Answer from PGicover, {day(a.answered_on)}</p>}
                 </details>
               ))}
