@@ -33,25 +33,36 @@ describe("questions page", () => {
     expect(matching(list, "when are claims paid out to the guarantor").map((a) => a.id)).toEqual(["a1"]);
     expect(matching(list, "what about rates")).toEqual([]);
   });
-  it("needs who is asking, then sends the question", async () => {
+  it("asks the question in a pop-up, then name and email, then sends it", async () => {
     page();
     await screen.findByText("Claims and payment");
+    fireEvent.click(screen.getByRole("button", { name: "Do you have questions that are not answered above?" }));
     fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "Can the lender be named on the policy?" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send question" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Please choose who you are.");
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(screen.getByText("Where should we send the answer?")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    const alert = (await screen.findByRole("alert")).textContent ?? "";
+    expect(alert).toContain("Please add your name.");
+    expect(alert).toContain("Please add a valid email address.");
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Pat Lee" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "pat@example.com" } });
     fireEvent.change(screen.getByLabelText("I am"), { target: { value: "bank" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send question" }));
-    expect(await screen.findByText("Thank you. Your question has been sent to PGicover.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText(/Your question has been sent to PGicover/)).toBeTruthy();
     const sent = h.calls.find(([p]) => p === "/api/v1/bi/public/kb/questions");
-    expect(JSON.parse(sent[1].body)).toMatchObject({ question: "Can the lender be named on the policy?", role: "bank", notify: false });
+    expect(JSON.parse(sent[1].body)).toMatchObject({ question: "Can the lender be named on the policy?", role: "bank", name: "Pat Lee", notify: true });
   });
-  it("tells a business owner PGicover answers them directly", async () => {
+  it("tells a business owner they can apply at PGicover", async () => {
     h.owner = true;
     page();
     await screen.findByText("Claims and payment");
+    fireEvent.click(screen.getByRole("button", { name: "Do you have questions that are not answered above?" }));
     fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "How much would my policy cost me?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Sam Roe" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "sam@example.com" } });
     fireEvent.change(screen.getByLabelText("I am"), { target: { value: "business_owner" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send question" }));
-    await waitFor(() => expect(screen.getByText(/PGicover answers business owners directly/)).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(screen.getByText(/apply directly at/)).toBeTruthy());
   });
 });
