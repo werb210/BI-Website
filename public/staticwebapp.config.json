@@ -103,6 +103,10 @@
       }
     },
     {
+      "route": "/questions",
+      "rewrite": "/questions/index.html"
+    },
+    {
       "route": "/partner-intake",
       "rewrite": "/partner-intake/index.html",
       "headers": {

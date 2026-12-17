@@ -247,6 +247,8 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
           <p className={BODY}>In September 2026 the OCC issued Interpretive Letter 1194. On the facts presented, it concluded that personal guarantee insurance is credit-related insurance that a national bank may offer to a guarantor when the guarantee is signed, in conjunction with a lending product. {copy.occNote}</p>
           <p className={BODY}>Personal Guarantee Insurance is not an SBA product, and it is not endorsed by the SBA.</p>
           <p className="mt-4"><a href={OCC_LETTER_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1e3a8a] underline">Read OCC Interpretive Letter 1194 (PDF)</a></p>
+          {/* BI_WEBSITE_PGI_KB_v1 */}
+          <p className="mt-2"><Link to="/questions" className="font-semibold text-[#1e3a8a] underline">Questions from lenders, answered by PGicover</Link></p>
           <p className="mt-4 rounded-xl border border-bf-line bg-white p-4 text-sm text-bf-body">This page is information, not legal advice.</p>
         </div>
       </section>

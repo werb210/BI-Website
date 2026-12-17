@@ -48,6 +48,7 @@ export default function Footer() {
               <li><Link to="/contact" className="text-white/75 no-underline">Contact us</Link></li>
               <li><Link to="/us-lenders" className="text-white/75 no-underline">US banks and lenders</Link></li>
               <li><Link to="/us-brokers" className="text-white/75 no-underline">US loan brokers</Link></li>
+              <li><Link to="/questions" className="text-white/75 no-underline">PGI questions and answers</Link></li>
             </ul>
           </div>
           <div>

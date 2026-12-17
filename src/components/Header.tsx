@@ -14,6 +14,7 @@ import logoUrl from "../assets/logo-boreal-mountains-white.svg";
 // their own link.
 const navItems = [
   { to: "/us", label: "US partners" },
+  { to: "/questions", label: "Questions" }, // BI_WEBSITE_PGI_KB_v1
   { to: "/lender/login", label: "Lender Login" },
 ];
 
