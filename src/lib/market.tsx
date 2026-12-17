@@ -43,8 +43,8 @@ export type MarketTerms = {
 export const MARKETS: Record<Market, MarketTerms> = {
   US: {
     market: "US", countryName: "United States", currency: "USD", locale: "en-US",
-    limit: 5_000_000, share: 0.9,
-    shareText: "up to 90% on secured loans and up to 70% on unsecured loans", shareShort: "Up to 90%",
+    limit: 5_000_000, share: 0.8,
+    shareText: "up to 80% on secured loans and up to 60% on unsecured loans", shareShort: "Up to 80%",
     deductibleText: "from 10%, shown in the policy schedule",
     rate: 0.02,
     insurerText: "an insurer rated A (Excellent) by AM Best", payer: "The insurer",
