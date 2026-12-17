@@ -28,6 +28,14 @@ describe("questions page", () => {
     expect(screen.queryByText("How are claims paid?")).toBeNull();
     expect(screen.getByText("Does it work with SBA 7(a) loans?")).toBeTruthy();
   });
+  it("links the OCC letter and turns web addresses into links", async () => {
+    page();
+    await screen.findByText("Claims and payment");
+    expect(screen.getByTestId("occ-letter").getAttribute("href")).toContain("occ.gov");
+    const { linkify } = await import("../Questions");
+    const out = linkify("Read it: https://www.occ.gov/x.pdf now");
+    expect(out.length).toBe(3);
+  });
   it("shows answers that may already cover a question being typed", () => {
     const list = [{ id: "a1", question: "How are claims paid?", answer: "To the guarantor.", category: "claims", answered_on: null }];
     expect(matching(list, "when are claims paid out to the guarantor").map((a) => a.id)).toEqual(["a1"]);
