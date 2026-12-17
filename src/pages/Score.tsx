@@ -117,7 +117,7 @@ export default function Score() {
     // BI_WEBSITE_BLOCK_v84_ROUTES_RESKIN_AND_SCORE_TC_v1 — T&C is mandatory
     if (!terms) { setErr("Please accept the Terms & Conditions to continue."); return; }
     // BI_WEBSITE_PGI_COMPLIANCE_v1 - no EBITDA or revenue minimum: those are not PGI's underwriting rules.
-    // BI_WEBSITE_US_FIRST_SITE_v1 - Canada: $1,000,000 and 80%. United States: guarantees up to $5,000,000 and 90%.
+    // BI_WEBSITE_US_FIRST_SITE_v1 - Canada: $1,000,000 and 80%. United States: guarantees up to $5,000,000 and 80%.
     void LOAN_AMOUNT_MAX_V342; void PGI_COVERAGE_RATIO_V342;
     if (Number(v.loan_amount) > lim.loanMax) { setErr(`Loan amount cannot exceed ${marketMoney(lim, lim.loanMax)}`); return; }
     if (Number(v.pgi_limit) > Number(v.loan_amount)) { setErr("PGI limit cannot exceed loan amount."); return; }

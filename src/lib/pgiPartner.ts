@@ -29,7 +29,7 @@ export const BOREAL_ROLE = "Boreal Risk Management is PGicover's US and Canada B
 export const US_KEY_TERMS: Array<[string, string]> = [
   ["Loans", "SBA 7(a) and 504, and conventional term, line, equipment, acquisition and commercial real estate loans with a personal guarantee"],
   ["Limit", "personal guarantees up to $5m"],
-  ["Covered share", "up to 90% on secured loans, up to 70% on unsecured loans"],
+  ["Covered share", "up to 80% on secured loans, up to 60% on unsecured loans"],
   ["Deductible", "from 10%, shown in the policy schedule"],
   ["Insurer", "rated A (Excellent) by AM Best"],
   ["Claims-made", "cover needs an active policy and timely reporting"],
