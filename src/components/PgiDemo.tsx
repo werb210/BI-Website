@@ -65,6 +65,7 @@ export default function PgiDemo({ rep }: { rep: string }) {
   return <div className="mx-auto mt-4 max-w-md">
     {state === "closed" && <button className="font-semibold underline" onClick={availability}>Book a PGI demo</button>}
     {state === "loading" && <p role="status">Checking demo times…</p>}
+    {state === "ready" && !slots.length && <button className="underline" onClick={availability}>Refresh demo times</button>}
     {message && <p role="status">{message}</p>}
     {slots.length > 0 && (state === "ready" || state === "sending") &&
       <form aria-label="PGI demo" onSubmit={submit} className="space-y-3 rounded-xl bg-white p-5 text-left text-bf-ink">

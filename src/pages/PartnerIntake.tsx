@@ -143,7 +143,7 @@ export default function PartnerIntake() {
   const [loanOfficers, setLoanOfficers] = useState("");
   const [existing, setExisting] = useState({ has_agreement: "", with: "", since: "" });
   const [setup, setSetup] = useState({ awareness: [] as string[], loan_system: "", connection: "", compliance_review: "", review_time: "" });
-    const [attest, setAttest] = useState(false);
+  const [attest, setAttest] = useState(false);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -205,7 +205,7 @@ export default function PartnerIntake() {
         It takes about a minute. Sign up so we can set you up to make your borrowers aware of Personal Guarantee Insurance; add more about your
         institution now or later. The program, its details and its conditions come from PGI, the licensed broker.
       </p>
-      <p className="mt-3 text-sm"><Link to="/broker-intake" className="font-semibold text-[#1e3a8a] underline">Commercial loan broker? Use the broker intake.</Link></p>
+      <p className="mt-3 text-sm"><Link to={t ? `/broker-intake?t=${encodeURIComponent(t)}` : "/broker-intake"} className="font-semibold text-[#1e3a8a] underline">Commercial loan broker? Use the broker intake.</Link></p>
       <form onSubmit={send} noValidate>
         {/* BI_WEBSITE_QUICK_PARTNER_SIGNUP_v1 (Todd 2026-12-01: make signing up as easy as possible) - only what is needed
             to register comes first; the rest of the intake is optional and folded away below. */}

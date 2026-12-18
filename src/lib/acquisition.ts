@@ -14,7 +14,7 @@ export function takeCampaignLink() {
   const tokens = url.searchParams.getAll("pgi");
   if (!tokens.length) return;
   url.searchParams.delete("pgi");
-  history.replaceState(history.state, "", url.href);
+  try { history.replaceState(history.state, "", url.href); } catch { return; }
   pending = undefined;
   if (!enabled() || readConsent() === "denied" || automated() || tokens.length !== 1 ||
       !/^[\w-]{43}$/.test(tokens[0]) || url.origin !== "https://www.boreal.insure" ||

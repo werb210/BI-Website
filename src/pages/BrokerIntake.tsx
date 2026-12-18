@@ -89,7 +89,7 @@ export default function BrokerIntake() {
         Tell us about your firm so we can set you up to let your clients know a personal guarantee can be insured. It takes about five minutes.
         The program, its details and its conditions come from PGI, the licensed broker.
       </p>
-      <p className="mt-3 text-sm"><Link to="/partner-intake" className="font-semibold text-[#1e3a8a] underline">Bank or lender? Use the partner intake.</Link></p>
+      <p className="mt-3 text-sm"><Link to={t ? `/partner-intake?t=${encodeURIComponent(t)}` : "/partner-intake"} className="font-semibold text-[#1e3a8a] underline">Bank or lender? Use the partner intake.</Link></p>
       <form onSubmit={send} noValidate>
         <h2 className={H2}>Your firm</h2>
         <div className="grid gap-3 sm:grid-cols-2">

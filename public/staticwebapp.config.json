@@ -1,5 +1,6 @@
 {
   "$comment": "BI_WEBSITE_BLOCK_1_34B_SWA_CONFIG_BUNDLED. v789 [142][152]: no navigationFallback, so unknown URLs get a real 404 (dist/404.html). Every App.tsx route is listed under routes: static routes are rewritten to the dist/<route>/index.html written by the build (src/seo/routeMeta.ts), parameterised ones to /index.html. src/__tests__/staticWebApp.v789.test.ts keeps this list, routeMeta.ts and App.tsx in step, and checks the CSP script hashes against index.html.",
+  "platform": { "apiRuntime": "node:22" },
   "routes": [
     {
       "route": "/assets/*",

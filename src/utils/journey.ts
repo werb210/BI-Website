@@ -25,7 +25,9 @@ export function captureAttribution(href: string, referrer: string): Record<strin
     const from = new URL(referrer);
     if (from.origin !== url.origin && /^https?:$/.test(from.protocol)) out.referrer = from.origin + "/";
   } catch { /* direct visit */ }
-  for (const k of ["gclid", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id", "rep"]) {
+  const fields = ["gclid", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+  if (import.meta.env.VITE_PGI_TRACKING === "true") fields.push("utm_id", "rep");
+  for (const k of fields) {
     const v = url.searchParams.get(k);
     if (v && /^[\w-]{1,100}$/.test(v)) out[k] = v;
   }

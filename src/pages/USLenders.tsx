@@ -134,7 +134,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
   const intake = params.get("t");
   if (intake) next.set("t", intake);
   const otherPath = copy.other.path + (next.size ? "?" + next.toString() : "");
-  const intakePath = copy.intake.path + (params.get("t") ? `?t=${encodeURIComponent(params.get("t") ?? "")}` : "");
+  const intakePath = copy.intake.path + (intake ? `?t=${encodeURIComponent(intake)}` : "");
   const recorded = useRef("");
   useEffect(() => {
     function recordOpen() {

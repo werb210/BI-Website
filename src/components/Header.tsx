@@ -43,7 +43,7 @@ export default function Header() {
 
         <nav className="hidden items-center gap-6 text-sm text-white md:flex">
           {navItems.map((item) => (
-            <Link key={item.to} to={item.to} className="text-white/80 no-underline hover:text-white">
+            <Link key={item.to} reloadDocument={item.to.startsWith("/lender/")} to={item.to} className="text-white/80 no-underline hover:text-white">
               {item.label}
             </Link>
           ))}
@@ -70,7 +70,7 @@ export default function Header() {
       {open ? (
         <div className="flex flex-col gap-3.5 border-t border-white/10 bg-[#0B1320] px-6 pb-5 pt-4 md:hidden">
           {navItems.map((item) => (
-            <Link key={item.to} to={item.to} className="py-1.5 text-base text-white/90 no-underline" onClick={() => setOpen(false)}>
+            <Link key={item.to} reloadDocument={item.to.startsWith("/lender/")} to={item.to} className="py-1.5 text-base text-white/90 no-underline" onClick={() => setOpen(false)}>
               {item.label}
             </Link>
           ))}

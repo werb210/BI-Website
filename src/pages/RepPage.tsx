@@ -12,7 +12,7 @@ import { quickContact } from "./USLenders";
 type Reply = { id: string; field_contact_id: string; updated_at: string };
 const modes = { rep: "I’ll handle outreach", enroll: "Enroll this contact only", handoff: "Hand firm outreach to staff" };
 type Mode = keyof typeof modes;
-type Contact = { id: string; full_name: string | null; company_name: string | null; email: string | null; phone_e164: string | null; status: string; created_at: string; rep_stage?: string | null; rep_stage_label?: string | null; email_sent_at?: string | null; audience?: string | null };
+type Contact = { id: string; pgi_control?: Mode; on_register?: boolean; stage?: string | null; full_name: string | null; company_name: string | null; email: string | null; phone_e164: string | null; status: string; created_at: string; rep_stage?: string | null; rep_stage_label?: string | null; email_sent_at?: string | null; audience?: string | null };
 type Stage = { key: string; label: string };
 type Me = { rep: { code: string; full_name: string; company_name: string | null }; links: { share: string; share_lender?: string; share_broker?: string; book: string }; counts: { total: number; opened: number }; contacts: Contact[]; stages?: Stage[] };
 type Form = { full_name: string; company_name: string; title: string; email: string; phone: string; notes: string; audience: string; stage: string; send_info: boolean };
@@ -190,7 +190,6 @@ function RepPageBody() {
   const [firm, setFirm] = useState("");
   const [firmKind, setFirmKind] = useState("lender");
   const [replies, setReplies] = useState<Reply[]>([]);
-  const [controls, setControls] = useState<Record<string, Mode>>({});
   const [replyError, setReplyError] = useState(false);
   const [rowBusy, setRowBusy] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -200,10 +199,10 @@ function RepPageBody() {
   const [locked, setLocked] = useState(false);
   const [agreeBusy, setAgreeBusy] = useState(false);
   const [agreeNote, setAgreeNote] = useState("");
-  const signOut = useCallback(() => { saveToken(code, ""); setToken(""); setMe(null); setReplies([]); setControls({}); }, [code]);
+  const signOut = useCallback(() => { saveToken(code, ""); setToken(""); setMe(null); setReplies([]); }, [code]);
   const load = useCallback(async () => {
     if (!token) return;
-    try { setMe(await apiRequest<Me & { ok: boolean }>("/api/v1/field/me", { headers: auth })); setLocked(false); }
+    try { setMe(await apiRequest<Me & { ok: boolean }>("/api/v1/field/me", { headers: auth, cache: "no-store" })); setLocked(false); }
     catch (err) {
       const e = err as { status?: number; message?: string };
       if (e?.status === 401) signOut();
@@ -232,7 +231,7 @@ function RepPageBody() {
       await apiRequest("/api/v1/field/contacts/" + encodeURIComponent(c.id) + "/outreach", {
         method: "POST", headers: auth, body: JSON.stringify({ mode }),
       });
-      setControls(previous => ({ ...previous, [c.id]: mode }));
+      setMe(current => current && ({ ...current, contacts: current.contacts.map(row => row.id === c.id ? { ...row, pgi_control: mode } : row) }));
       setNote({ ok: true, text: "Outreach preference saved. Boreal checks ownership and consent before sending." });
     } catch {
       setNote({ ok: false, text: "Outreach unchanged. Check firm ownership with Boreal." });
@@ -480,6 +479,8 @@ function RepPageBody() {
                           {firmOnly ? <p className="text-xs text-slate-600">Firm (no person yet)</p> : c.company_name ? <p className="text-xs text-slate-700">{c.company_name}</p> : null}
                           {!firmOnly && (c.email || c.phone_e164) ? <p className="truncate text-xs text-slate-600">{[c.full_name ? c.email : null, c.phone_e164 ? shownPhone(c.phone_e164) : null].filter(Boolean).join(" | ")}</p> : null}
                           {c.status && c.status !== "Not emailed by Boreal" ? <p className="mt-1 text-xs font-semibold text-[#1e3a8a]">{c.status}</p> : null}
+                          {c.on_register && <p className="mt-1 text-xs font-semibold">Registered · credited to you</p>}
+                          {c.stage && <p className="text-xs">Progress · {c.stage}</p>}
                           <label className="sr-only" htmlFor={`stage-${c.id}`}>Stage</label>
                           <select id={`stage-${c.id}`} data-testid="rep-stage" className="mt-2 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs" disabled={rowBusy === c.id} value={c.rep_stage ?? ""} onChange={(e) => void moveStage(c, e.target.value)}>
                             {!c.rep_stage ? <option value="">Pick a stage</option> : null}
@@ -489,12 +490,12 @@ function RepPageBody() {
                             <p key={r.id} className="mt-2 text-sm font-semibold">Human follow-up needed · {new Date(r.updated_at).toLocaleDateString()}</p>)}
                           {!firmOnly && <label className="mt-2 block text-xs">Digital follow-up
                             <select className="mt-1 w-full rounded border bg-white p-1" disabled={!!rowBusy}
-                              value={controls[c.id] || ""} onChange={e => void outreach(c, e.target.value as Mode)}>
+                              value={c.pgi_control || ""} onChange={e => void outreach(c, e.target.value as Mode)}>
                               <option value="" disabled>Choose outreach</option>
                               {Object.entries(modes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                             </select>
                           </label>}
-                          {c.email && !c.email_sent_at && (!controls[c.id] || controls[c.id] === "rep") ? <button type="button" disabled={rowBusy === c.id} onClick={() => void sendInfo(c)} className="mt-1 text-xs font-semibold text-[#1e3a8a] underline">Email them the PGI information</button> : null}
+                          {c.email && !c.email_sent_at && (!c.pgi_control || c.pgi_control === "rep") ? <button type="button" disabled={rowBusy === c.id} onClick={() => void sendInfo(c)} className="mt-1 text-xs font-semibold text-[#1e3a8a] underline">Email them the PGI information</button> : null}
                         </div>
                       );
                     })}

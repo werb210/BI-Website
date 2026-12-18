@@ -122,3 +122,57 @@ it("keeps report evidence and export within carrier scope", async () => {
   expect(toCsv([row])).not.toContain("SECRET");
   expect(toCsv([row])).toContain("'=Example");
 });
+
+it("scrubs opaque links before consent and relays once without sharing the token with BF", () => {
+  const dom = (globalThis as any).jsdom;
+  const original = location.href;
+  try {
+    dom.reconfigure({ url: body.page + "?pgi=" + body.token + "#how" });
+    fake.mockResolvedValue(new Response(null, { status: 204 }));
+    takeCampaignLink();
+    expect(location.href).toBe(body.page + "#how");
+    observeCampaign("/us-lenders", "");
+    expect(fake).not.toHaveBeenCalled();
+    localStorage.setItem(CONSENT_KEY, "granted");
+    observeCampaign("/us-lenders", "");
+    observeCampaign("/us-lenders", "");
+    expect(fake).toHaveBeenCalledTimes(1);
+    expect(fake.mock.calls[0][0]).toBe("/api/pgi-visit");
+    expect(JSON.parse(fake.mock.calls[0][1].body)).toMatchObject({ token: body.token, page: body.page + "#how", consent: true });
+    expect(JSON.stringify(bookingAttribution(""))).not.toContain(body.token);
+  } finally { dom.reconfigure({ url: original }); }
+});
+
+it("accepts BI's empty outreach success without attempting JSON decoding", async () => {
+  const { apiRequest } = await import("../api/request");
+  fake.mockResolvedValue(new Response(null, { status: 204 }));
+  await expect(apiRequest("/api/v1/field/contacts/example/outreach", { method: "POST" })).resolves.toBeUndefined();
+});
+
+it("fails closed on a revoked carrier link", async () => {
+  fake.mockResolvedValue(Response.json({ message: "SECRET" }, { status: 404 }));
+  render(<MemoryRouter initialEntries={["/pgi-register?k=revoked"]}><PgiRegister /></MemoryRouter>);
+  await screen.findByText(/not valid or has been switched off/);
+  expect(screen.queryByRole("table")).toBeNull();
+  expect(document.body.textContent).not.toContain("SECRET");
+});
+
+it("requires the rollout flag for consented resource events and drops queued data after refusal", async () => {
+  const { startJourney, trackPageview, trackResource, stopJourney } = await import("../utils/journey");
+  fake.mockResolvedValue(Response.json({ ok: true }));
+  localStorage.setItem(CONSENT_KEY, "granted");
+  startJourney();
+  trackPageview("/us-lenders");
+  vi.stubEnv("VITE_PGI_TRACKING", "false");
+  trackResource("pgi_occ_letter");
+  expect(fake).not.toHaveBeenCalled();
+  vi.stubEnv("VITE_PGI_TRACKING", "true");
+  trackResource("pgi_occ_letter");
+  expect(JSON.parse(fake.mock.calls[0][1].body).events).toEqual([{ type: "pgi_occ_letter", path: "/us-lenders" }]);
+  trackPageview("/questions");
+  localStorage.setItem(CONSENT_KEY, "denied");
+  stopJourney(true);
+  window.dispatchEvent(new Event("pagehide"));
+  expect(fake).toHaveBeenCalledTimes(1);
+  expect(localStorage.getItem("bi_journey_session")).toBeNull();
+});
