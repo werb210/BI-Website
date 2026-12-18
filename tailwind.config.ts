@@ -1,4 +1,3 @@
-import colors from "tailwindcss/colors";
 import type { Config } from "tailwindcss";
 
 const config: Config = {
@@ -11,7 +10,6 @@ const config: Config = {
         sans: ["'Public Sans'", "system-ui", "sans-serif"],
       },
       colors: {
-        action: colors.blue,
         // BI_WEBSITE_BLOCK_v83_BODY_PALETTE_PARITY_v1 — exact BF-Website
         // palette so BI body pages match "1 for 1 colours, look feel".
         // BI_WEBSITE_DESIGN_v101 - the CURRENT BF-Website palette. The previous

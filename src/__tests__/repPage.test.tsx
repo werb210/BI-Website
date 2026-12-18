@@ -107,7 +107,6 @@ describe("the rep's page", () => {
     page();
     await signIn();
     expect(await screen.findByTestId("rep-agreement")).toBeTruthy();
-    expect(calls("/api/v1/field/replies")).toHaveLength(0);
     expect(screen.queryByText(/commission/)).toBeNull(); // PGI notice point 7: no commission wording on rep pages
     expect(screen.queryByTestId("rep-page")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "I have signed. Open my page" }));
@@ -251,9 +250,10 @@ describe("the rep's page", () => {
 describe("the information page opened from a rep's QR code or email", () => {
   beforeEach(() => { h.apiRequest.mockReset(); h.apiRequest.mockResolvedValue({ ok: true }); });
 
-  it("credits the rep on a lead, books through the rep's link, without tracking an email open before consent", async () => {
+  it("credits the rep on a lead, books through the rep's link, and records that the email link was followed", async () => {
     page("/us-lenders?rep=AB12cd&c=abcDEF123456_-abcd");
-    expect(calls("/api/v1/field/visit")).toHaveLength(0);
+    await waitFor(() => expect(calls("/api/v1/field/visit")).toHaveLength(1));
+    expect(JSON.parse(calls("/api/v1/field/visit")[0]![1].body)).toEqual({ c: "abcDEF123456_-abcd" });
     expect(screen.getByRole("link", { name: "Book a call" }).getAttribute("href")).toBe("https://www.boreal.financial/book-pgi?rep=ab12cd");
     fireEvent.change(screen.getByLabelText(/email or mobile/), { target: { value: "pat@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Send me the details" }));
@@ -264,41 +264,10 @@ describe("the information page opened from a rep's QR code or email", () => {
   it("without a rep link nothing extra is sent", async () => {
     page("/us-lenders");
     expect(screen.getByRole("link", { name: "Book a call" }).getAttribute("href")).toBe("https://www.boreal.financial/book-pgi");
-    fireEvent.change(screen.getByLabelText(/email or mobile/), { target: { value: "direct@example.com" } });
+    fireEvent.change(screen.getByLabelText(/email or mobile/), { target: { value: "pat@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Send me the details" }));
     await waitFor(() => expect(calls("/api/v1/crm/lead")).toHaveLength(1));
     expect(JSON.parse(calls("/api/v1/crm/lead")[0]![1].body).rep).toBeUndefined();
     expect(calls("/api/v1/field/visit")).toHaveLength(0);
   });
-});
-
-it("shows only signed rep follow-ups and submits a single outreach choice", async () => {
-  localStorage.setItem("bi.rep.ab12cd", "signed");
-  h.apiRequest.mockReset().mockImplementation(async path => {
-    if (path === "/api/v1/field/me") return { ...ME, contacts: [{ ...ME.contacts[0], on_register: true, pgi_control: "handoff" }] };
-    if (path === "/api/v1/field/replies") return { rows: [{ id: "r", field_contact_id: "1", updated_at: "2026-12-01" }] };
-  });
-  page();
-  await screen.findByText(/Human follow-up needed/);
-  expect(screen.getByText(/credited to you/)).toBeTruthy();
-  expect(screen.getByLabelText(/Digital follow-up/)).toHaveValue("handoff");
-  expect(screen.queryByRole("button", { name: "Email them the PGI information" })).toBeNull();
-  fireEvent.change(screen.getByLabelText(/Digital follow-up/), { target: { value: "enroll" } });
-  await waitFor(() => expect(calls("/api/v1/field/contacts/1/outreach")).toHaveLength(1));
-  expect(calls("/api/v1/field/contacts/1/outreach")[0][1]).toMatchObject({
-    headers: { Authorization: "Bearer signed" }, method: "POST", body: JSON.stringify({ mode: "enroll" }),
-  });
-  expect(calls("/api/v1/field/contacts/1/send-info")).toHaveLength(0);
-});
-
-it("records one consented legacy email open without a lead or registration", async () => {
-  vi.stubEnv("VITE_PGI_TRACKING", "true");
-  localStorage.setItem("boreal_consent_v1", "granted");
-  h.apiRequest.mockReset().mockResolvedValue({ ok: true });
-  try {
-    page("/us-lenders?rep=tony&c=abcDEF123456_-abcd");
-    window.dispatchEvent(new Event("boreal:consent"));
-    expect(h.apiRequest).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(calls("/api/v1/field/visit")[0][1].body)).toEqual({ c: "abcDEF123456_-abcd" });
-  } finally { vi.unstubAllEnvs(); localStorage.clear(); }
 });

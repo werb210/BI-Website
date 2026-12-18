@@ -35,13 +35,13 @@ export default function Home() {
             administers the program.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Link reloadDocument to={APPLY_PATH} className="bf-btn bf-btn--primary" data-testid="home-apply">Apply now</Link>
+            <Link to={APPLY_PATH} className="bf-btn bf-btn--primary" data-testid="home-apply">Apply now</Link>
           </div>
           <p className="mt-6 text-sm text-white" data-testid="home-rate">{PGI_RATE_LINE}</p>
           <p className="mt-4 text-sm text-white" data-testid="home-partner-signup">
-            <Link reloadDocument to={withT("/partner-intake")} className="font-semibold underline">Bank or lender? Sign up as a partner</Link>
+            <Link to={withT("/partner-intake")} className="font-semibold underline">Bank or lender? Sign up as a partner</Link>
             <span aria-hidden="true"> · </span>
-            <Link reloadDocument to={withT("/broker-intake")} className="font-semibold underline">Loan broker? Sign up here</Link>
+            <Link to={withT("/broker-intake")} className="font-semibold underline">Loan broker? Sign up here</Link>
           </p>
         </div>
       </section>
@@ -81,7 +81,7 @@ export default function Home() {
             <Link to="/us" className="underline">US lenders and brokers can leave their details</Link>.
           </p>
           <div className="mt-8">
-            <Link reloadDocument to={APPLY_PATH} className="bf-btn bf-btn--primary">Start your application</Link>
+            <Link to={APPLY_PATH} className="bf-btn bf-btn--primary">Start your application</Link>
           </div>
         </div>
       </section>

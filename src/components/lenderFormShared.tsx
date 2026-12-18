@@ -1,4 +1,3 @@
-import palette from "../styles/palette.json";
 // BI_WEBSITE_BLOCK_v335_LENDER_RESTRUCTURE_v1
 // - Financials fields dropped from LenderFormState + REQUIRED_KEYS + buildLenderSubmitBody.
 // - q_ca_id_type/q_ca_id_number stay in the type (they're carrier-required) but move position in the JSX (see LenderApplicationNew.tsx).
@@ -221,8 +220,8 @@ export function YesNoSelect({ value, onChange }: { value: YN; onChange: (v: YN) 
   );
 }
 
-export const SECTION: React.CSSProperties = { border: "1px solid #2c3a52", borderRadius: 10, padding: 14, marginBottom: 14, background: palette.midnight };
-export const SECTION_TITLE: React.CSSProperties = { margin: "0 0 10px", fontSize: 16, color: palette.blue100 };
+export const SECTION: React.CSSProperties = { border: "1px solid #2c3a52", borderRadius: 10, padding: 14, marginBottom: 14, background: "#0b1424" };
+export const SECTION_TITLE: React.CSSProperties = { margin: "0 0 10px", fontSize: 16, color: "#dbeafe" };
 
 // BI_WEBSITE_LENDER_QUICK_FORM_v1 - the guarantor confirms the application themselves before it goes further.
 export const GUARANTOR_CONSENT_NOTE = "After you submit, we contact the guarantor to confirm their details and agree to the application. Nothing goes further until they confirm.";

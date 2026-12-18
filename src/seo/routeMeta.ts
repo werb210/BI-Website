@@ -33,7 +33,6 @@ export const ROUTES: RouteEntry[] = [
   { path: "/coverage", title: `Coverage | ${SITE_NAME}`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/why-it-matters", title: `Why PGI Matters | ${SITE_NAME}`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/us-lenders", title: `Personal Guarantee Insurance for US Banks and Lenders | ${SITE_NAME}`, description: "For United States banks and lenders: Personal Guarantee Insurance will be arranged by PGI America Ltd. and is not yet available.", sitemap: false, noindex: true },
-  { path: "/lenders", title: `Personal Guarantee Insurance for US Banks and Lenders | ${SITE_NAME}`, description: "For United States banks and lenders: Personal Guarantee Insurance will be arranged by PGI America Ltd. and is not yet available.", sitemap: false, noindex: true },
   { path: "/questions", title: `Personal Guarantee Insurance questions and answers | ${SITE_NAME}`, description: "US banks, lenders and brokers: answers from PGicover about Personal Guarantee Insurance, and a place to ask your own question.", sitemap: true }, // BI_WEBSITE_PGI_KB_v1
   { path: "/partner-intake", title: `Partner intake for banks and lenders | ${SITE_NAME}`, description: "Banks and lenders: tell us about your institution so we can set you up to make borrowers aware of Personal Guarantee Insurance.", sitemap: false, noindex: true },
   { path: "/broker-intake", title: `Broker intake | ${SITE_NAME}`, description: "Commercial loan brokers: tell us about your firm so we can set you up to let clients know a personal guarantee can be insured.", sitemap: false, noindex: true },
@@ -43,7 +42,6 @@ export const ROUTES: RouteEntry[] = [
   { path: "/usa", title: `${SITE_NAME} - Personal Guarantee Insurance for United States Business Owners`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/us", title: `Personal Guarantee Insurance for US Lenders and Brokers | ${SITE_NAME}`, description: "Personal Guarantee Insurance in the United States will be arranged by PGI America Ltd. and is not yet available.", sitemap: false, noindex: true },
   { path: "/us-brokers", title: `Personal Guarantee Insurance for US Commercial Loan Brokers | ${SITE_NAME}`, description: "For United States commercial loan brokers: Personal Guarantee Insurance will be arranged by PGI America Ltd. and is not yet available.", sitemap: false, noindex: true },
-  { path: "/brokers", title: `Personal Guarantee Insurance for US Commercial Loan Brokers | ${SITE_NAME}`, description: "For United States commercial loan brokers: Personal Guarantee Insurance will be arranged by PGI America Ltd. and is not yet available.", sitemap: false, noindex: true },
   { path: "/sba", title: `The Personal Guarantee on an SBA Loan | ${SITE_NAME}`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/csbfp", title: `The Personal Guarantee on a CSBFP Loan | ${SITE_NAME}`, description: WITHDRAWN, sitemap: false, noindex: true },
   { path: "/resources", title: `Knowledge Center | ${SITE_NAME}`, description: WITHDRAWN, sitemap: false, noindex: true },

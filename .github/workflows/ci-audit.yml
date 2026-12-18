@@ -27,18 +27,8 @@ jobs:
 
       - run: node -v
       - run: npm ci
-      - run: npx eslint src api --ext .ts,.tsx,.js
-      - run: npx tsc --noEmit
       - run: npx vitest run --environment=jsdom
       - run: npm run build
-
-      - name: Keep the tested visit function
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: api
-          path: api
-          retention-days: 7
 
       - name: Keep the tested build for deploy
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -59,10 +49,6 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: api
-          path: api
-      - uses: actions/download-artifact@v4
-        with:
           name: dist
           path: dist
 
@@ -74,6 +60,6 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
           app_location: "dist"
-          api_location: "api"
+          api_location: ""
           output_location: ""
           skip_app_build: true

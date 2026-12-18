@@ -47,7 +47,7 @@ describe("LenderApiDocs v340 — v2 carrier-aligned content", () => {
     expect(src).not.toMatch(/"insolvency_history":\s*false/);
     expect(src).not.toMatch(/"judgment_history":\s*false/);
     // The OLD flat top-level required fields must not appear at the top level.
-    expect(src).not.toMatch(/^ {2}"annual_revenue":/m);
+    expect(src).not.toMatch(/^  "annual_revenue":/m);
   });
 
   it("status enum uses canonical v351 stages", () => {
