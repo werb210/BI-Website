@@ -44,7 +44,7 @@ export default function Footer() {
           <div>
             <div className="font-semibold text-white mb-3">Explore</div>
             <ul className="list-none p-0 m-0 text-sm leading-loose">
-              <li><Link to={APPLY_PATH} className="text-white/75 no-underline">Business owners: apply with PGicover</Link></li>
+              <li><Link reloadDocument to={APPLY_PATH} className="text-white/75 no-underline">Business owners: apply with PGicover</Link></li>
               <li><Link to="/contact" className="text-white/75 no-underline">Contact us</Link></li>
               <li><Link to="/us-lenders" className="text-white/75 no-underline">US banks and lenders</Link></li>
               <li><Link to="/us-brokers" className="text-white/75 no-underline">US loan brokers</Link></li>

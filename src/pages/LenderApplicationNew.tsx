@@ -96,7 +96,7 @@ export default function LenderApplicationNew() {
         body: fd,
       }).catch(() => {});
       // BI_WEBSITE_BLOCK_v345_AUTOSAVE_v1
-      try { localStorage.removeItem("bi.lender_app_draft"); } catch {}
+      try { localStorage.removeItem("bi.lender_app_draft"); } catch { /* best effort */ }
       nav(`/lender/applications/${code}`);
     } catch (e) {
       setError((e as Error).message);

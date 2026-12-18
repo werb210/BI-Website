@@ -1,6 +1,8 @@
 // BI_WEBSITE_LINKEDIN_INSIGHT_v1 (Todd 2026-12-09) - LinkedIn's Insight Tag, loaded only after the visitor accepts
 // cookies. The partner ID comes from server.boreal.financial (GET /api/linkedin-ads/insight-tag, set in the portal);
 // with no ID set, nothing loads.
+import { automated, tagSafe } from "./publicTracking";
+import { hasAnalyticsConsent } from "./consent";
 const INSIGHT_ID_URL = "https://server.boreal.financial/api/linkedin-ads/insight-tag";
 type LintrkFn = ((...args: unknown[]) => void) & { q?: unknown[] };
 let started = false;
@@ -24,13 +26,13 @@ export function injectInsightTag(partnerId: string): void {
 }
 
 export async function loadLinkedInInsight(): Promise<void> {
-  if (started) return;
+  if (started || automated() || !tagSafe() || !hasAnalyticsConsent()) return;
   started = true;
   try {
     const res = await fetch(INSIGHT_ID_URL, { credentials: "omit" });
     if (!res.ok) return;
     const j = (await res.json()) as { partner_id?: string | null };
-    if (j?.partner_id) injectInsightTag(j.partner_id);
+    if (j?.partner_id && tagSafe() && hasAnalyticsConsent()) injectInsightTag(j.partner_id);
   } catch {
     /* tracking must never break the site */
   }

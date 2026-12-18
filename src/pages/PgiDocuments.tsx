@@ -210,7 +210,6 @@ export default function PgiDocuments() {
       await refreshDocState();
     } catch (ex: any) {
       setErr(ex.message ?? "Upload failed");
-    } finally {
     }
   }
 
@@ -267,7 +266,7 @@ export default function PgiDocuments() {
             ✓ All documents received and accepted.
           </div>
         ) : bannerKind(summary) === "all_uploaded" ? (
-          <div className="mb-4 rounded border border-blue-500/40 bg-blue-500/10 p-3 text-sm text-blue-100">
+          <div className="mb-4 rounded border border-blue-500/40 bg-action-500/10 p-3 text-sm text-blue-100">
             ✓ All {summary.total} documents uploaded — waiting on Boreal review. Nothing more needed from you.
           </div>
         ) : (
@@ -291,7 +290,7 @@ export default function PgiDocuments() {
                   {(() => {
                     const statusConfig = {
                       pending: { text: "Required", cls: "bg-gray-100 text-gray-700 ring-1 ring-gray-300" },
-                      uploaded: { text: "Uploaded — under review", cls: "bg-blue-50 text-blue-700 ring-1 ring-blue-200" },
+                      uploaded: { text: "Uploaded — under review", cls: "bg-action-50 text-blue-700 ring-1 ring-blue-200" },
                       accepted: { text: "✓ Accepted", cls: "bg-green-50 text-green-700 ring-1 ring-green-200" },
                       rejected: { text: "✗ Rejected — please re-upload", cls: "bg-red-50 text-red-700 ring-1 ring-red-200" },
                     }[current.status];

@@ -1,0 +1,28 @@
+# PGI website integration and rollback
+
+Reviewed [BI-Server #650 at 4fe04e4](https://github.com/werb210/BI-Server/blob/4fe04e4f7dfda20ececddde38457922222f4dc59/docs/pgi-acquisition.md) and [BF-Server #3653 at f90a1add](https://github.com/werb210/BF-Server/blob/f90a1adddb60e20f73e0fa9ce75c2bc31fef282b/docs/pgi-shared-services.md). Use synthetic data and stub transports. No live tenant, CRM, tracking, appointment or mail traffic is required for verification.
+
+## Ownership
+
+- BI owns CRM matching, company uniqueness, consent records, original rep ownership, evidence qualification and frozen registration dates. Never infer registration from a view, QR scan, template send, email open or connection acceptance. No client registration write exists.
+- Public information requests use POST `/api/v1/crm/lead` with `us_lenders_quick` and the validated rep hint where present. Equivalent requests in the same document share one pending or successful request for five minutes. BI must match across reloads, tabs and devices. Never retry an uncertain provider operation automatically.
+- Approved answers and human questions continue through BI's public KB. Partner and broker submissions go only to `/api/v1/bi/public/partner-intake`. The signed intake parameter is `t`. BI matches the submission by token, unique email or firm. This API has no campaign or rep override. Never substitute a campaign token, echo contact data in links or mirror intake to a lead.
+- Teams demos use BF availability and creation directly. The hosted BF link remains available for phone appointments requested by the visitor. Use the manage link in the confirmation for changes. BF alone selects legacy lead forwarding or event publication. BI must consume the latter and review unresolved or conflicting identities. Do not enable both paths or invent leads for unmatched bookings.
+- Signed reps use BI field sessions. The saved `pgi_control` sets the contact's outreach selection. Only the original owner can update it. Handoff releases firm outreach. Enrollment is contact-specific. The replies view uses human follow-up markers. No external conversation, AI draft, voice or fallback chat service is available. BI and BF must retain their direct API denials.
+- The carrier view reads only GET `/api/v1/bi/public/pgi-register?k=…`. BI validates the token. The report exposes a frozen registration date and reason, stage, firm details and business contacts. There is no separate channel timeline in this projection. Filters and CSV use those same rows. Never query staff evidence or reconciliation to supplement it. Redact query strings in hosting, proxy and server logs.
+
+## Switches and rehearsal
+
+1. Verify both pinned server releases and the Azure Static Web Apps Node 22 managed API in isolation. BF must allow the website origin in `CORS_ALLOWED_ORIGINS` for the booking API. The BF default origins do not include boreal.insure. Confirm slots, a single synthetic booking, collision handling, credit, cancellation and an unchanged registration through a replay. Use mocked HTTP for the website tests. No live sends.
+2. Leave `VITE_PGI_TRACKING` unset for ordinary builds. Only a build with the literal value `true` enables the additional resource events, legacy field email opens, campaign relay and consented in-memory campaign carryover. Existing general analytics require acceptance. Declining still allows explicit requests and QR rep credit. Verify no personal data in UTMs. Use only approved campaign labels. Never use an opaque token as a label.
+3. The same-origin visit function separately requires `PGI_VISITS_ENABLED=true`, an HTTPS `BI_SERVER_URL` origin without a trailing slash, and a dedicated server-only `PGI_WEBSITE_SECRET` of at least 32 random characters shared with BI. Set these only in the appropriate Azure slot. BI independently requires `PGI_EVENTS_ENABLED=true`. No secret goes in Vite, the client bundle or Git. The function signs a 60-second scoped JWT and only calls BI's internal visit endpoint.
+4. The canonical campaign origin is `https://www.boreal.insure`. Check token removal before consent, decline, withdrawal, previews, invalid destinations and expired/revoked links. The public site has no independent identity proof. It treats links as potentially forwarded and never trusts browser identity claims. BI returns 204 and short-circuits anonymous visits before token lookup. Verified attribution, expiry and revocation are BI responsibilities. The current contract provides no public lookup of campaign metadata and no way to bind a public browser to a verified BI contact. Do not turn on identity verification without an independent server proof.
+5. Check a signed and unsigned rep, a manual introduction, an approved information send with consent, QR navigation, human follow-up, enrollment and handoff. Confirm carrier filtering, CSV, no-store headers, no tracking on private flows and a rejected revoked link.
+
+## Rollback
+
+Disable the function switch and rebuild without the tracking flag. Keep the privacy and external AI restrictions. If needed, withdraw the inline demo and retain the hosted booking link. Coordinate with BI to stop its BF consumer before BF stops publication. Reconcile queued events before legacy forwarding resumes. Preserve receipts, ownership, consents, agreements, report snapshots and prior sends. Never replay leads as a rollback.
+
+## Local verification
+
+Use Node 22 and run `npm ci`, `npx eslint src api --ext .ts,.tsx,.js`, `npx tsc --noEmit`, `npm test` and `npm run build`. The pull request job runs the checks. Only a push to main has a deploy job.

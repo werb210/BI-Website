@@ -16,7 +16,7 @@ export default function Intro() {
 
       <button
         onClick={() => nav("/quote")}
-        className="bg-blue-600 px-6 py-3 rounded-lg text-lg hover:bg-blue-700"
+        className="bg-action-600 px-6 py-3 rounded-lg text-lg hover:bg-action-700"
       >
         Get a Quote
       </button>

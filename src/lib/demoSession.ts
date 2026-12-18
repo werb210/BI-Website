@@ -19,7 +19,7 @@ export function enterDemoSession(realToken: string): void {
       localStorage.setItem(KEY_DEMO_FLAG, "1");
       localStorage.setItem(KEY_DEMO_STARTED, new Date().toISOString());
     }
-  } catch { }
+  } catch { /* best effort */ }
 }
 
 export async function exitDemoSession(opts: { apiBase: string; navigate?: NavigateFunction; reload?: () => void } = { apiBase: "" }): Promise<"restored" | "no_session" | "fallback_logout"> {

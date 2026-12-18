@@ -33,6 +33,7 @@ export default function BrokerIntake() {
     if (!t) return;
     apiRequest<{ contact: { name?: string; title?: string; email?: string; phone?: string; company?: string; website?: string; country?: string } | null }>(
       `/api/v1/bi/public/partner-intake?t=${encodeURIComponent(t)}`,
+      { cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" },
     ).then((r) => {
       const c = r?.contact;
       if (!c) return;
@@ -44,6 +45,7 @@ export default function BrokerIntake() {
   const pick = (k: string) => (same[k] ? contacts.you : contacts[k] ?? P());
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy || done) return;
     setBusy(true);
     setProblems([]);
     try {
@@ -87,7 +89,7 @@ export default function BrokerIntake() {
         Tell us about your firm so we can set you up to let your clients know a personal guarantee can be insured. It takes about five minutes.
         The program, its details and its conditions come from PGI, the licensed broker.
       </p>
-      <p className="mt-3 text-sm"><Link to="/partner-intake" className="font-semibold text-[#1e3a8a] underline">Bank or lender? Use the partner intake.</Link></p>
+      <p className="mt-3 text-sm"><Link to={t ? `/partner-intake?t=${encodeURIComponent(t)}` : "/partner-intake"} className="font-semibold text-[#1e3a8a] underline">Bank or lender? Use the partner intake.</Link></p>
       <form onSubmit={send} noValidate>
         <h2 className={H2}>Your firm</h2>
         <div className="grid gap-3 sm:grid-cols-2">

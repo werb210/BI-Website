@@ -51,14 +51,14 @@ function contrast(a: RGB, b: RGB): number {
 
 // Every background a .bf-field sits on: the --bf-* surfaces, the carrier
 // shell gradient stops, and the lightest card tint in use.
-const PAGE_BACKGROUNDS: RGB[] = ["#081729", "#0B1F3A", "#0d233f", "#0a1120", "#0a1428", "#050b1a", "#1a3050"]
+const PAGE_BACKGROUNDS: RGB[] = "#081729 #0B1F3A #0d233f #0a1120 #0a1428 #050b1a #1a3050".split(" ")
   .map((h) => parseColor(h).rgb);
 
 describe("contrast helper", () => {
   it("matches known WCAG values", () => {
     expect(contrast([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5);
     expect(contrast([255, 255, 255], [255, 255, 255])).toBeCloseTo(1, 5);
-    expect(contrast(parseColor("#767676").rgb, [255, 255, 255])).toBeGreaterThan(4.5);
+    expect(contrast(parseColor("rgb(118, 118, 118)").rgb, [255, 255, 255])).toBeGreaterThan(4.5);
   });
 });
 

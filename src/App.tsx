@@ -60,7 +60,7 @@ function ApplicationIndexRedirect() {
 
 // BI_WEBSITE_REP_PAGE_BARE - a rep's contact page (/rep/<code>) is a tool that gets handed to the person the rep is
 // talking to, so it carries none of the site's menus, footer or cookie banner.
-const isBare = (pathname: string) => pathname === "/rep" || pathname.startsWith("/rep/");
+const isBare = (pathname: string) => pathname === "/pgi-register" || pathname === "/rep" || pathname.startsWith("/rep/");
 function SiteFrame({ part }: { part: "header" | "consent" | "footer" }) {
   const { pathname } = useLocation();
   if (isBare(pathname)) return null;
@@ -132,9 +132,11 @@ export default function App() {
             <Route path="/why-it-matters" element={<Navigate to="/" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}
             {/* BI_WEBSITE_BLOCK_v99_MARKETING_HOME_v1 */}
             <Route path="/sba" element={<Navigate to="/us-lenders" replace />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - withdrawn after PGI Canada Ltd.'s notice */}
+            <Route path="/lenders" element={<USLenders />} />
             <Route path="/us-lenders" element={<USLenders />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
             <Route path="/us" element={<USChooser />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
             <Route path="/us-brokers" element={<USBrokers />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
+            <Route path="/brokers" element={<USBrokers />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
             <Route path="/questions" element={<Questions />} />{/* BI_WEBSITE_PGI_KB_v1 - US PGI questions and answers */}
             <Route path="/partner-intake" element={<PartnerIntake />} />
             <Route path="/broker-intake" element={<BrokerIntake />} />{/* BI_WEBSITE_BROKER_INTAKE_v1 */}{/* BI_WEBSITE_PARTNER_INTAKE_v1 - banks and lenders */}

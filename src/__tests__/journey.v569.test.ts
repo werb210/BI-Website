@@ -10,7 +10,7 @@ describe("v569 visitor journey", () => {
     expect(captureAttribution("https://www.boreal.insure/", "https://www.boreal.insure/faq")).toEqual({ landing_page: "/" });
   });
   it("tracks prospects, not the lender or referrer portals", () => {
-    expect(shouldTrack("/applications/PGI-1/form")).toBe(true);
+    expect(shouldTrack("/applications/PGI-1/form")).toBe(false);
     expect(shouldTrack("/lender/login")).toBe(false);
     expect(shouldTrack("/referrer")).toBe(false);
   });

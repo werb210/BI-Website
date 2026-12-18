@@ -54,6 +54,7 @@ export async function apiRequest<T = unknown>(
     throw new ApiError(res.status, message, detail);
   }
 
+  if (res.status === 204) return undefined as T;
   const raw = (await res.json()) as { status?: string; data?: T } | T;
   if (raw && typeof raw === "object" && "status" in (raw as object) && "data" in (raw as object)) {
     return (raw as { data: T }).data;

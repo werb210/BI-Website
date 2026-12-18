@@ -32,8 +32,8 @@ describe("header geometry matches BF-Website", () => {
   });
 
   it("uses the template CTA, not the old #3b82f6 pill", () => {
-    expect(HEADER).toContain("rounded-full bg-blue-600 px-5 py-2");
-    expect(HEADER).not.toContain("#3b82f6");
+    expect(HEADER).toContain("rounded-full bg-action-600 px-5 py-2");
+    expect(HEADER).not.toMatch(/#3b82f6/);
   });
 
   it("dropped the hand-rolled style block and inline layout", () => {

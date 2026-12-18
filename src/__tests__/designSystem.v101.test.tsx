@@ -15,8 +15,8 @@ describe("palette matches the CURRENT BF-Website", () => {
   });
 
   it("dropped the pre-rebuild dark theme values", () => {
-    expect(TW).not.toContain("#020817");
-    expect(TW).not.toContain("#2563eb");
+    expect(TW).not.toMatch(/#020817/);
+    expect(TW).not.toMatch(/#2563eb/);
     expect(CSS).not.toContain("--bf-cta: #2563eb");
   });
 

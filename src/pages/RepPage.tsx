@@ -9,7 +9,10 @@ import { REP_TOKEN_KEY, bookUrlFor, qrPath, repCode, repQrUrl, shrinkPhoto, show
 import { quickContact } from "./USLenders";
 
 // BI_WEBSITE_REP_STAGES_v1 (Todd 2026-12-13) - the rep does the outreach and records the stage of each contact.
-type Contact = { id: string; full_name: string | null; company_name: string | null; email: string | null; phone_e164: string | null; status: string; created_at: string; rep_stage?: string | null; rep_stage_label?: string | null; email_sent_at?: string | null; audience?: string | null };
+type Reply = { id: string; field_contact_id: string; updated_at: string };
+const modes = { rep: "I’ll handle outreach", enroll: "Enroll this contact only", handoff: "Hand firm outreach to staff" };
+type Mode = keyof typeof modes;
+type Contact = { id: string; pgi_control?: Mode; on_register?: boolean; stage?: string | null; full_name: string | null; company_name: string | null; email: string | null; phone_e164: string | null; status: string; created_at: string; rep_stage?: string | null; rep_stage_label?: string | null; email_sent_at?: string | null; audience?: string | null };
 type Stage = { key: string; label: string };
 type Me = { rep: { code: string; full_name: string; company_name: string | null }; links: { share: string; share_lender?: string; share_broker?: string; book: string }; counts: { total: number; opened: number }; contacts: Contact[]; stages?: Stage[] };
 type Form = { full_name: string; company_name: string; title: string; email: string; phone: string; notes: string; audience: string; stage: string; send_info: boolean };
@@ -157,7 +160,7 @@ export function RepSign({ code, token }: { code: string; token: string }) {
 export default function RepPage() {
   const code = repCode(useParams().code);
   const sign = new URLSearchParams(useLocation().search).get("sign");
-  return code && sign ? <RepSign code={code} token={sign} /> : <RepPageBody />;
+  return code && sign ? <RepSign code={code} token={sign} /> : <RepPageBody key={code} />;
 }
 
 function RepPageBody() {
@@ -186,6 +189,8 @@ function RepPageBody() {
   const [quickSend, setQuickSend] = useState(false);
   const [firm, setFirm] = useState("");
   const [firmKind, setFirmKind] = useState("lender");
+  const [replies, setReplies] = useState<Reply[]>([]);
+  const [replyError, setReplyError] = useState(false);
   const [rowBusy, setRowBusy] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const auth = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
@@ -194,10 +199,10 @@ function RepPageBody() {
   const [locked, setLocked] = useState(false);
   const [agreeBusy, setAgreeBusy] = useState(false);
   const [agreeNote, setAgreeNote] = useState("");
-  const signOut = useCallback(() => { saveToken(code, ""); setToken(""); setMe(null); }, [code]);
+  const signOut = useCallback(() => { saveToken(code, ""); setToken(""); setMe(null); setReplies([]); }, [code]);
   const load = useCallback(async () => {
     if (!token) return;
-    try { setMe(await apiRequest<Me & { ok: boolean }>("/api/v1/field/me", { headers: auth })); setLocked(false); }
+    try { setMe(await apiRequest<Me & { ok: boolean }>("/api/v1/field/me", { headers: auth, cache: "no-store" })); setLocked(false); }
     catch (err) {
       const e = err as { status?: number; message?: string };
       if (e?.status === 401) signOut();
@@ -205,6 +210,33 @@ function RepPageBody() {
     }
   }, [token, auth, signOut]);
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    if (!me || locked || !token) return;
+    const controller = new AbortController();
+    apiRequest<{ rows: Reply[] }>("/api/v1/field/replies", { headers: auth, cache: "no-store", signal: controller.signal })
+      .then(result => {
+        if (controller.signal.aborted) return;
+        setReplies(result.rows ?? []);
+        setReplyError(false);
+      }).catch(() => { if (!controller.signal.aborted) setReplyError(true); });
+    return () => controller.abort();
+  }, [auth, me, locked, token]);
+
+  async function outreach(c: Contact, mode: Mode) {
+    if (rowBusy || !Object.keys(modes).includes(mode)) return;
+    if (mode === "handoff" && !window.confirm("Release outreach for this entire firm to Boreal staff?")) return;
+    setRowBusy(c.id);
+    try {
+      await apiRequest("/api/v1/field/contacts/" + encodeURIComponent(c.id) + "/outreach", {
+        method: "POST", headers: auth, body: JSON.stringify({ mode }),
+      });
+      setMe(current => current && ({ ...current, contacts: current.contacts.map(row => row.id === c.id ? { ...row, pgi_control: mode } : row) }));
+      setNote({ ok: true, text: "Outreach preference saved. Boreal checks ownership and consent before sending." });
+    } catch {
+      setNote({ ok: false, text: "Outreach unchanged. Check firm ownership with Boreal." });
+    } finally { setRowBusy(""); }
+  }
 
   async function onPhoto(ev: React.ChangeEvent<HTMLInputElement>) {
     const file = ev.target.files?.[0];
@@ -407,7 +439,7 @@ function RepPageBody() {
           <p className="mt-1 text-sm text-slate-700">It opens the information on their own phone.</p>
           {qr ? (
             <svg role="img" aria-label="QR code for your information page" viewBox={`-2 -2 ${qr.size + 4} ${qr.size + 4}`} className="mx-auto mt-4 h-auto w-full max-w-[18rem]" shapeRendering="crispEdges">
-              <rect x={-2} y={-2} width={qr.size + 4} height={qr.size + 4} fill="#ffffff" /><path d={qr.d} fill="#000000" />
+              <rect x={-2} y={-2} width={qr.size + 4} height={qr.size + 4} fill="white" /><path d={qr.d} fill="black" />
             </svg>
           ) : null}
           <p className="mt-3 break-all text-xs text-slate-600">{shareUrl}</p>
@@ -426,6 +458,7 @@ function RepPageBody() {
           <h2 className="text-lg font-bold">Your pipeline{me ? ` (${me.contacts.length})` : ""}</h2>
           <p className="text-xs text-bf-textMuted">Drag a card to another column to change its stage.</p>
         </div>
+        {replyError && <p role="alert">Follow-up status is unavailable.</p>}
         {!me ? <p className="mt-2 text-sm text-bf-textMuted">Loading...</p> : me.contacts.length === 0 ? <p className="mt-2 text-sm text-bf-textMuted">Nobody yet. Add someone above.</p> : (
           <div className="mt-3 flex gap-3 overflow-x-auto pb-3">
             {[...(me.contacts.some((c) => !c.rep_stage) ? [{ key: "", label: "No stage" }] : []), ...stages].map((st) => {
@@ -446,12 +479,23 @@ function RepPageBody() {
                           {firmOnly ? <p className="text-xs text-slate-600">Firm (no person yet)</p> : c.company_name ? <p className="text-xs text-slate-700">{c.company_name}</p> : null}
                           {!firmOnly && (c.email || c.phone_e164) ? <p className="truncate text-xs text-slate-600">{[c.full_name ? c.email : null, c.phone_e164 ? shownPhone(c.phone_e164) : null].filter(Boolean).join(" | ")}</p> : null}
                           {c.status && c.status !== "Not emailed by Boreal" ? <p className="mt-1 text-xs font-semibold text-[#1e3a8a]">{c.status}</p> : null}
+                          {c.on_register && <p className="mt-1 text-xs font-semibold">Registered · credited to you</p>}
+                          {c.stage && <p className="text-xs">Progress · {c.stage}</p>}
                           <label className="sr-only" htmlFor={`stage-${c.id}`}>Stage</label>
                           <select id={`stage-${c.id}`} data-testid="rep-stage" className="mt-2 w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs" disabled={rowBusy === c.id} value={c.rep_stage ?? ""} onChange={(e) => void moveStage(c, e.target.value)}>
                             {!c.rep_stage ? <option value="">Pick a stage</option> : null}
                             {stages.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
                           </select>
-                          {c.email && !c.email_sent_at ? <button type="button" disabled={rowBusy === c.id} onClick={() => void sendInfo(c)} className="mt-1 text-xs font-semibold text-[#1e3a8a] underline">Email them the PGI information</button> : null}
+                          {replies.filter(r => r.field_contact_id === c.id).map(r =>
+                            <p key={r.id} className="mt-2 text-sm font-semibold">Human follow-up needed · {new Date(r.updated_at).toLocaleDateString()}</p>)}
+                          {!firmOnly && <label className="mt-2 block text-xs">Digital follow-up
+                            <select className="mt-1 w-full rounded border bg-white p-1" disabled={!!rowBusy}
+                              value={c.pgi_control || ""} onChange={e => void outreach(c, e.target.value as Mode)}>
+                              <option value="" disabled>Choose outreach</option>
+                              {Object.entries(modes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                            </select>
+                          </label>}
+                          {c.email && !c.email_sent_at && (!c.pgi_control || c.pgi_control === "rep") ? <button type="button" disabled={rowBusy === c.id} onClick={() => void sendInfo(c)} className="mt-1 text-xs font-semibold text-[#1e3a8a] underline">Email them the PGI information</button> : null}
                         </div>
                       );
                     })}

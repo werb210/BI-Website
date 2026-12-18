@@ -1,3 +1,4 @@
+import palette from "../styles/palette.json";
 // BI_WEBSITE_BLOCK_v123_LENDER_FORM_AND_PORTAL_v1
 // 2-stage OTP login (phone -> code). Both stages auto-forward without a button click.
 import { useEffect, useRef, useState } from "react";
@@ -79,7 +80,7 @@ export default function LenderLogin() {
         localStorage.setItem("bi.lender_token", data.token);
         localStorage.setItem("bi.lender_phone", phone.trim());
         if (data.lender?.id) localStorage.setItem("bi.lender_id", String(data.lender.id));
-      } catch {}
+      } catch { /* best effort */ }
       navigate("/lender/portal", { replace: true });
     } catch (e: any) {
       verifiedRef.current = false;
@@ -94,7 +95,6 @@ export default function LenderLogin() {
       if (sentForDigitsRef.current === canonicalPhoneDigits(phone)) return;
       void start();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phone, stage, method]);
 
   // Auto-forward code -> verify
@@ -102,7 +102,6 @@ export default function LenderLogin() {
     if (stage === "code" && isCodeReady(code)) {
       void verify();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, stage]);
 
   // WebOTP API — programmatic SMS read on Android Chrome
@@ -124,13 +123,13 @@ export default function LenderLogin() {
       <p style={{ opacity: 0.7, marginBottom: 24 }}>
         We send a 6-digit code by SMS. Only pre-provisioned lender accounts can sign in.
       </p>
-      {err && <div style={{ background: "#3a1010", color: "#fecaca", padding: 12, borderRadius: 8, marginBottom: 16 }}>{err}</div>}
+      {err && <div style={{ background: palette.errorSurface, color: palette.red200, padding: 12, borderRadius: 8, marginBottom: 16 }}>{err}</div>}
 
       {stage === "phone" && (
         // BI_WEBSITE_BLOCK_v171_OTP_CONSISTENCY_v1 — white OTP card, BF-Client parity
         <div
           style={{
-            background: "#fff",
+            background: palette.white,
             border: "1px solid #e2e8f0",
             borderRadius: 12,
             padding: 24,
@@ -142,14 +141,14 @@ export default function LenderLogin() {
             <button
               type="button"
               onClick={() => setMethod("sms")}
-              style={{ flex: 1, padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: 8, background: method === "sms" ? "#0f172a" : "#fff", color: method === "sms" ? "#fff" : "#0f172a", cursor: "pointer", fontWeight: 600 }}
+              style={{ flex: 1, padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: 8, background: method === "sms" ? palette.slate900 : palette.white, color: method === "sms" ? palette.white : palette.slate900, cursor: "pointer", fontWeight: 600 }}
             >
               SMS
             </button>
             <button
               type="button"
               onClick={() => setMethod("email")}
-              style={{ flex: 1, padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: 8, background: method === "email" ? "#0f172a" : "#fff", color: method === "email" ? "#fff" : "#0f172a", cursor: "pointer", fontWeight: 600 }}
+              style={{ flex: 1, padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: 8, background: method === "email" ? palette.slate900 : palette.white, color: method === "email" ? palette.white : palette.slate900, cursor: "pointer", fontWeight: 600 }}
             >
               Email
             </button>
@@ -157,7 +156,7 @@ export default function LenderLogin() {
 
           {method === "email" ? (
             <>
-              <label style={{ display: "block", fontSize: 14, color: "#334155", marginBottom: 6 }}>
+              <label style={{ display: "block", fontSize: 14, color: palette.slate700, marginBottom: 6 }}>
                 Email address
               </label>
               <input
@@ -171,7 +170,7 @@ export default function LenderLogin() {
                 style={{
                   width: "100%", padding: "12px 14px", fontSize: 16,
                   border: "1px solid #cbd5e1", borderRadius: 8, marginBottom: 12,
-                  boxSizing: "border-box", color: "#0f172a", background: "#fff",
+                  boxSizing: "border-box", color: palette.slate900, background: palette.white,
                 }}
               />
               <button
@@ -180,20 +179,20 @@ export default function LenderLogin() {
                 onClick={start}
                 style={{
                   width: "100%", padding: "14px 20px", fontSize: 17, fontWeight: 700,
-                  background: "#BF9B49", color: "#0B1F3A", border: 0, borderRadius: 8,
+                  background: palette.gold, color: palette.ink, border: 0, borderRadius: 8,
                   cursor: busy || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? "not-allowed" : "pointer",
                   opacity: busy || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? 0.8 : 1,
                 }}
               >
                 {busy ? "Sending..." : "Send code"}
               </button>
-              <p style={{ fontSize: 12, color: "#64748b", marginTop: 10, marginBottom: 0, textAlign: "center" }}>
+              <p style={{ fontSize: 12, color: palette.slate500, marginTop: 10, marginBottom: 0, textAlign: "center" }}>
                 We will email you a one-time code to verify.
               </p>
             </>
           ) : (
             <>
-          <label style={{ display: "block", fontSize: 14, color: "#334155", marginBottom: 6 }}>
+          <label style={{ display: "block", fontSize: 14, color: palette.slate700, marginBottom: 6 }}>
             Mobile phone number
           </label>
           <input
@@ -207,7 +206,7 @@ export default function LenderLogin() {
             style={{
               width: "100%", padding: "12px 14px", fontSize: 16,
               border: "1px solid #cbd5e1", borderRadius: 8, marginBottom: 12,
-              boxSizing: "border-box", color: "#0f172a", background: "#fff",
+              boxSizing: "border-box", color: palette.slate900, background: palette.white,
             }}
           />
           <button
@@ -216,14 +215,14 @@ export default function LenderLogin() {
             onClick={start}
             style={{
               width: "100%", padding: "14px 20px", fontSize: 17, fontWeight: 700,
-              background: "#BF9B49", color: "#0B1F3A", border: 0, borderRadius: 8,
+              background: palette.gold, color: palette.ink, border: 0, borderRadius: 8,
               cursor: busy || !isPhoneReady(phone) ? "not-allowed" : "pointer",
               opacity: busy || !isPhoneReady(phone) ? 0.8 : 1,
             }}
           >
             {busy ? "Sending…" : "Send code →"}
           </button>
-          <p style={{ fontSize: 12, color: "#64748b", marginTop: 10, marginBottom: 0, textAlign: "center" }}>
+          <p style={{ fontSize: 12, color: palette.slate500, marginTop: 10, marginBottom: 0, textAlign: "center" }}>
             We{"'"}ll text you a one-time code to verify.
           </p>
             </>
@@ -238,7 +237,7 @@ export default function LenderLogin() {
             <button
               type="button"
               onClick={() => { setStage("phone"); setCode(""); startedRef.current = false; verifiedRef.current = false; }}
-              style={{ background: "none", border: "none", color: "#60a5fa", padding: 0, cursor: "pointer", textDecoration: "underline" }}
+              style={{ background: "none", border: "none", color: palette.blue400, padding: 0, cursor: "pointer", textDecoration: "underline" }}
             >Change number</button>
           </div>
           <label style={{ display: "block" }}>
@@ -253,7 +252,7 @@ export default function LenderLogin() {
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
               placeholder="123456"
-              style={{ background: "#0a1120", border: "1px solid #2c3a52", color: "#e5e7eb", padding: "10px 12px", borderRadius: 8, width: "100%", fontSize: 18, letterSpacing: 6, textAlign: "center" }}
+              style={{ background: palette.footer, border: "1px solid #2c3a52", color: palette.gray200, padding: "10px 12px", borderRadius: 8, width: "100%", fontSize: 18, letterSpacing: 6, textAlign: "center" }}
             />
           </label>
           <button
@@ -262,8 +261,8 @@ export default function LenderLogin() {
             onClick={verify}
             style={{
               marginTop: 16, width: "100%", padding: "12px 24px", borderRadius: 8,
-              background: busy || !isCodeReady(code) ? "#1f2937" : "#3b82f6",
-              color: busy || !isCodeReady(code) ? "#6b7280" : "white",
+              background: busy || !isCodeReady(code) ? palette.gray800 : palette.blue500,
+              color: busy || !isCodeReady(code) ? palette.gray500 : "white",
               border: "none", fontWeight: 600,
               cursor: busy || !isCodeReady(code) ? "not-allowed" : "pointer",
             }}

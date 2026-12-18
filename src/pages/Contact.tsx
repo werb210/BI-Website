@@ -3,6 +3,7 @@
 // sender identification, and inline status messages instead of alert().
 import { useState } from "react";
 import { apiRequest } from "../api/request";
+import { bookingAttribution } from "../lib/acquisition";
 import { track } from "../lib/analytics";
 import { emailValid, phoneValid, required } from "../lib/validation";
 import {
@@ -38,6 +39,7 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     const errors = contactErrors(form);
     if (errors.length) {
       setStatus({ kind: "error", message: errors.join(" ") });
@@ -50,6 +52,7 @@ export default function Contact() {
       await apiRequest("/api/v1/crm/lead", {
         method: "POST",
         body: JSON.stringify({
+          rep: bookingAttribution("").rep,
           company: form.company.trim(),
           name: form.name.trim(),
           email: form.email.trim(),

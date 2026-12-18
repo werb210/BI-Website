@@ -1,3 +1,4 @@
+import palette from "../styles/palette.json";
 // BI_WEBSITE_BLOCK_v98_OTP_AUTOFORWARD_ALL_v1
 // Phone-first OTP gate with auto-forward UX:
 //   - Phone field auto-submits the moment 10 digits (or 11 w/ leading 1, or
@@ -95,7 +96,6 @@ export default function NewApplication() {
     if (stage === "code" && isCodeReady(code)) {
       void verifyOtp(phone, code);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code, stage]);
 
   // BI_WEBSITE_BLOCK_v179_INTAKE_AND_DOC_POLISH_v1 — auto-fire startOtp
@@ -110,7 +110,6 @@ export default function NewApplication() {
     if (!isPhoneReady(phone)) return;
     if (sentForDigitsRef.current === canonicalPhoneDigits(phone)) return;
     void startOtp(phone);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phone, stage]);
 
   // BI_WEBSITE_BLOCK_v108_WEBOTP_AND_OTP_NAME_v1 — programmatic SMS read on Android Chrome.
@@ -123,7 +122,6 @@ export default function NewApplication() {
       .then((cred: any) => { if (cred?.code && /^\d{6}$/.test(cred.code)) setCode(cred.code); })
       .catch(() => { /* dismissed or no SMS arrived */ });
     return () => ctrl.abort();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
 
   function backToPhone() {
@@ -147,7 +145,7 @@ export default function NewApplication() {
           {/* BI_WEBSITE_BLOCK_v171 — white OTP card, BF-Client parity */}
           <div
             style={{
-              background: "#fff",
+              background: palette.white,
               border: "1px solid #e2e8f0",
               borderRadius: 12,
               padding: 24,
@@ -156,7 +154,7 @@ export default function NewApplication() {
           >
             <label
               style={{
-                display: "block", fontSize: 14, color: "#334155", marginBottom: 6,
+                display: "block", fontSize: 14, color: palette.slate700, marginBottom: 6,
               }}
             >
               Mobile phone number
@@ -173,11 +171,11 @@ export default function NewApplication() {
               style={{
                 width: "100%", padding: "12px 14px", fontSize: 16,
                 border: "1px solid #cbd5e1", borderRadius: 8, marginBottom: 12,
-                boxSizing: "border-box", color: "#0f172a", background: "#fff",
+                boxSizing: "border-box", color: palette.slate900, background: palette.white,
               }}
             />
             {err ? (
-              <div role="alert" style={{ color: "#b91c1c", fontSize: 13, marginBottom: 8 }}>
+              <div role="alert" style={{ color: palette.red700, fontSize: 13, marginBottom: 8 }}>
                 {err}
               </div>
             ) : null}
@@ -187,13 +185,13 @@ export default function NewApplication() {
               onClick={() => void startOtp(phone)}
               style={{
                 width: "100%", padding: "14px 20px", fontSize: 17, fontWeight: 700,
-                background: "#BF9B49", color: "#0B1F3A", border: 0, borderRadius: 8,
+                background: palette.gold, color: palette.ink, border: 0, borderRadius: 8,
                 cursor: busy ? "wait" : "pointer", opacity: busy || !phone.trim() ? 0.8 : 1,
               }}
             >
               {busy ? "Sending…" : "Start your application →"}
             </button>
-            <p style={{ fontSize: 12, color: "#64748b", marginTop: 10, marginBottom: 0, textAlign: "center" }}>
+            <p style={{ fontSize: 12, color: palette.slate500, marginTop: 10, marginBottom: 0, textAlign: "center" }}>
               We{"'"}ll text you a one-time code to verify.
             </p>
           </div>

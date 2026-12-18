@@ -14,7 +14,7 @@ const MONTHS_PER_YEAR = 12;
 function StepLabel({ n, children }: { n: number; children: React.ReactNode }) {
   return (
     <div className="mb-4 flex items-start gap-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-action-600 text-sm font-bold text-white">
         {n}
       </span>
       <h2 className="text-lg font-semibold text-white md:text-xl">{children}</h2>
@@ -123,7 +123,7 @@ export default function Quote() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-blue-500/30 bg-blue-600/10 p-5 text-center">
+          <div className="rounded-xl border border-blue-500/30 bg-action-600/10 p-5 text-center">
             <p className="text-sm text-slate-300">
               To cover{" "}
               <span className="font-semibold text-white">{Math.round(coveragePct * 100)}%</span> of
@@ -144,7 +144,7 @@ export default function Quote() {
             type="button"
             onClick={applyNow}
             disabled={!canApply}
-            className="w-full rounded-full bg-blue-600 px-6 py-4 text-base font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+            className="w-full rounded-full bg-action-600 px-6 py-4 text-base font-semibold text-white transition hover:bg-action-700 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
           >
             Get Started
           </button>
