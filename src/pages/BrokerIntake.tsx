@@ -33,6 +33,7 @@ export default function BrokerIntake() {
     if (!t) return;
     apiRequest<{ contact: { name?: string; title?: string; email?: string; phone?: string; company?: string; website?: string; country?: string } | null }>(
       `/api/v1/bi/public/partner-intake?t=${encodeURIComponent(t)}`,
+      { cache: "no-store", redirect: "error", referrerPolicy: "no-referrer" },
     ).then((r) => {
       const c = r?.contact;
       if (!c) return;
@@ -44,6 +45,7 @@ export default function BrokerIntake() {
   const pick = (k: string) => (same[k] ? contacts.you : contacts[k] ?? P());
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy || done) return;
     setBusy(true);
     setProblems([]);
     try {

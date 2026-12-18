@@ -1,7 +1,7 @@
 // BI_WEBSITE_US_FIRST_SITE_v1 - United States quotes open on January 1, 2027. A visitor who is not ready to apply
 // leaves an email address or a mobile number and is told when quotes open. It goes to the CRM as a lead.
 import { useState } from "react";
-import { apiRequest } from "../api/request";
+import { requestInformation } from "../lib/leadRequest";
 import { track } from "../lib/analytics";
 import { emailValid, phoneValid } from "../lib/validation";
 import { OPERATOR_PHONE_DISPLAY } from "../lib/operator";
@@ -20,7 +20,7 @@ export default function USInterest({ className = "" }: { className?: string }) {
     if (!contact) { setStatus({ ok: false, text: "Enter an email address or a mobile number." }); return; }
     setBusy(true); setStatus(null);
     try {
-      await apiRequest("/api/v1/crm/lead", { method: "POST", body: JSON.stringify({ source: "us_interest_list", company: "US interest list (website)", ...contact, casl_consent: true, casl_consent_text: US_INTEREST_CONSENT }) });
+      await requestInformation({ source: "us_lenders_quick", company: "US interest list (website)", ...contact, casl_consent: true, casl_consent_text: US_INTEREST_CONSENT });
       track("us_interest_list");
       setValue("");
       setStatus({ ok: true, text: "You are on the list. We will be in touch as soon as US quotes open." });

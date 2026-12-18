@@ -4,6 +4,7 @@
 // never shown. As they type a question, matching answers appear so the same question is not asked twice.
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { track } from "../lib/analytics";
 import { apiRequest } from "../api/request";
 import { CANADA_SITE_URL, PGI_DISCLAIMER, PGICOVER_APPLY_URL, VOID_LINE } from "../lib/pgiPartner";
 
@@ -66,6 +67,7 @@ function AskPopup({ answers, onClose }: { answers: Answer[]; onClose: () => void
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
+    if (state !== "idle") return;
     const p: string[] = [];
     if (!f.name.trim()) p.push("Please add your name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) p.push("Please add a valid email address.");
@@ -177,7 +179,7 @@ export default function Questions() {
         Questions from US banks, lenders and brokers, answered by PGicover (PGI America Ltd.). Don't see yours? Ask it at the bottom of the page.
       </p>
 
-      <a href={OCC_LETTER_URL} target="_blank" rel="noopener noreferrer" data-testid="occ-letter"
+      <a href={OCC_LETTER_URL} onClick={() => track("pgi_occ_letter")} target="_blank" rel="noopener noreferrer" data-testid="occ-letter"
         className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-blue-300/40 bg-blue-950/40 p-4 text-white no-underline hover:border-blue-300">
         <span>
           <span className="block font-semibold">Can I read the Office of the Comptroller of the Currency letter?</span>
@@ -201,7 +203,7 @@ export default function Questions() {
             <h2 className="mb-3 text-xl font-semibold text-white">{CATEGORY_LABEL[cat]}</h2>
             <div className="grid gap-2">
               {list.map((a) => (
-                <details key={a.id} id={`q-${a.id}`} className="group rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300">
+                <details onToggle={e => { if (e.currentTarget.open) track("pgi_answer_open"); }} key={a.id} id={`q-${a.id}`} className="group rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-[#0B1F3A] [&::-webkit-details-marker]:hidden">
                     <span>{a.question}</span>
                     <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-lg text-blue-700 transition-transform group-open:rotate-45">+</span>
@@ -220,7 +222,7 @@ export default function Questions() {
       </section>
 
       <p className="mt-10 text-sm text-slate-300">
-        Ready to talk? <Link to="/partner-intake" className="text-blue-300">Become a partner</Link> or <Link to="/contact" className="text-blue-300">contact us</Link>.
+        Ready to talk? <Link reloadDocument to="/partner-intake" className="text-blue-300">Become a partner</Link> or <Link to="/contact" className="text-blue-300">contact us</Link>.
         In Canada, visit <a href={CANADA_SITE_URL} className="text-blue-300">pgicover.com</a>.
       </p>
       <p className="mt-6 text-xs text-slate-400">{PGI_DISCLAIMER} {VOID_LINE}</p>

@@ -2,11 +2,14 @@
 import faviconUrl from "../assets/logos/fav.png";
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { takeCampaignLink } from "./lib/acquisition";
 import App from "./App";
 import { API_BASE } from "./config";
 import "./index.css";
 // BI_WEBSITE_BLOCK_v168_CARRIER_RESKIN_v1 — carrier-aligned theme
 import "./styles/carrier.css";
+
+takeCampaignLink();
 
 // BI_WEBSITE_BLOCK_v103_OTP_BASE_FIX_AND_WARMUP_v1 - wake the B1 worker on first paint.
 // v789: same API base as every other caller (src/config.ts).
