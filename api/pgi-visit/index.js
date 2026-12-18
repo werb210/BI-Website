@@ -1,4 +1,4 @@
-const { createHmac } = require("node:crypto");
+const { createHmac } = process.getBuiltinModule("node:crypto");
 
 const origin = "https://www.boreal.insure";
 const destinations = ["/", "/us-lenders", "/questions", "/us-brokers", "/lenders", "/brokers"]

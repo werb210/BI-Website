@@ -1,3 +1,4 @@
+import palette from "../styles/palette.json";
 // BI_WEBSITE_QUICK_APPLY_v1 (2026-11-20) - the application rebuilt to PGI Canada Ltd.'s new short form (Todd):
 // 1 Amounts, 2 the business, 3 contact details confirmed by a 6-digit code. All questions come first; the loan
 // documents are asked for afterwards on /applications/:publicId/documents. Answers are kept in this browser until
@@ -56,19 +57,19 @@ export function step2Missing(d: Draft): string[] {
   return m;
 }
 
-const card: CSSProperties = { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: 28, boxShadow: "0 4px 16px rgba(15,23,42,0.06)" };
-const input: CSSProperties = { width: "100%", padding: "12px 14px", fontSize: 16, border: "1px solid #cbd5e1", borderRadius: 8, boxSizing: "border-box", color: "#0f172a", background: "#fff" };
-const primary = (disabled: boolean): CSSProperties => ({ width: "100%", padding: "14px 20px", fontSize: 17, fontWeight: 700, background: "#BF9B49", color: "#0B1F3A", border: 0, borderRadius: 999, cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.6 : 1, marginTop: 8 });
+const card: CSSProperties = { background: palette.white, border: "1px solid #e2e8f0", borderRadius: 16, padding: 28, boxShadow: "0 4px 16px rgba(15,23,42,0.06)" };
+const input: CSSProperties = { width: "100%", padding: "12px 14px", fontSize: 16, border: "1px solid #cbd5e1", borderRadius: 8, boxSizing: "border-box", color: palette.slate900, background: palette.white };
+const primary = (disabled: boolean): CSSProperties => ({ width: "100%", padding: "14px 20px", fontSize: 17, fontWeight: 700, background: palette.gold, color: palette.ink, border: 0, borderRadius: 999, cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.6 : 1, marginTop: 8 });
 
 function Q({ label, hint, children, required = true }: { label: string; hint?: string; children: ReactNode; required?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <div style={{ marginBottom: 18 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 600, color: "#0f172a", marginBottom: 6 }}>
-        <span>{label}{required && <span style={{ color: "#b91c1c" }}> *</span>}</span>
-        {hint && <button type="button" aria-label={`About: ${label}`} onClick={() => setOpen((o) => !o)} style={{ width: 18, height: 18, borderRadius: 999, border: "1px solid #94a3b8", background: "#fff", fontSize: 11, lineHeight: "16px", padding: 0, cursor: "pointer", color: "#475569" }}>?</button>}
+      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 600, color: palette.slate900, marginBottom: 6 }}>
+        <span>{label}{required && <span style={{ color: palette.red700 }}> *</span>}</span>
+        {hint && <button type="button" aria-label={`About: ${label}`} onClick={() => setOpen((o) => !o)} style={{ width: 18, height: 18, borderRadius: 999, border: "1px solid #94a3b8", background: palette.white, fontSize: 11, lineHeight: "16px", padding: 0, cursor: "pointer", color: palette.slate600 }}>?</button>}
       </div>
-      {open && hint && <div style={{ fontSize: 13, color: "#475569", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 10px", marginBottom: 6 }}>{hint}</div>}
+      {open && hint && <div style={{ fontSize: 13, color: palette.slate600, background: palette.slate50, border: "1px solid #e2e8f0", borderRadius: 8, padding: "8px 10px", marginBottom: 6 }}>{hint}</div>}
       {children}
     </div>
   );
@@ -79,7 +80,7 @@ function Choice<T extends string | boolean>({ value, options, onChange }: { valu
     <div style={{ display: "grid", gridTemplateColumns: `repeat(${options.length}, 1fr)`, gap: 8 }}>
       {options.map(([v, label]) => (
         <button key={String(v)} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
-          style={{ padding: "12px 10px", fontSize: 15, borderRadius: 8, cursor: "pointer", border: value === v ? "2px solid #0B1F3A" : "1px solid #cbd5e1", background: value === v ? "#0B1F3A" : "#fff", color: value === v ? "#fff" : "#0f172a", fontWeight: 600 }}>
+          style={{ padding: "12px 10px", fontSize: 15, borderRadius: 8, cursor: "pointer", border: value === v ? "2px solid #0B1F3A" : "1px solid #cbd5e1", background: value === v ? palette.ink : palette.white, color: value === v ? palette.white : palette.slate900, fontWeight: 600 }}>
           {label}
         </button>
       ))}
@@ -92,7 +93,7 @@ function Steps({ step }: { step: 1 | 2 | 3 }) {
   return (
     <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap", margin: "8px 0 20px" }} data-testid="qa-steps">
       {items.map((label, i) => (
-        <div key={label} aria-current={i + 1 === step ? "step" : undefined} style={{ fontSize: 12, padding: "4px 10px", borderRadius: 999, border: i + 1 === step ? "1px solid #BF9B49" : "1px solid #cbd5e1", backgroundColor: i + 1 === step ? "#BF9B49" : "#fff", color: i + 1 === step ? "#0B1F3A" : "#475569", fontWeight: i + 1 === step ? 700 : 400 }}>{i + 1} {label}</div>
+        <div key={label} aria-current={i + 1 === step ? "step" : undefined} style={{ fontSize: 12, padding: "4px 10px", borderRadius: 999, border: i + 1 === step ? "1px solid #BF9B49" : "1px solid #cbd5e1", backgroundColor: i + 1 === step ? palette.gold : palette.white, color: i + 1 === step ? palette.ink : palette.slate600, fontWeight: i + 1 === step ? 700 : 400 }}>{i + 1} {label}</div>
       ))}
     </div>
   );
@@ -171,23 +172,23 @@ export default function QuickApply() {
 
       {step === 1 && (
         <div style={card} data-testid="qa-step-1">
-          <h1 style={{ fontSize: 28, margin: "0 0 6px", color: "#0B1F3A" }}>Cover your guarantee</h1>
-          <p style={{ margin: "0 0 20px", color: "#475569" }}>Start with two numbers. Your loan documents come later.</p>
+          <h1 style={{ fontSize: 28, margin: "0 0 6px", color: palette.ink }}>Cover your guarantee</h1>
+          <p style={{ margin: "0 0 20px", color: palette.slate600 }}>Start with two numbers. Your loan documents come later.</p>
 
           <Q label="Loan amount">
-            <div style={{ display: "flex", justifyContent: "flex-end", fontSize: 26, fontWeight: 700, color: "#0B1F3A" }} data-testid="qa-loan-value">{money(d.loan_amount)}</div>
+            <div style={{ display: "flex", justifyContent: "flex-end", fontSize: 26, fontWeight: 700, color: palette.ink }} data-testid="qa-loan-value">{money(d.loan_amount)}</div>
             <input type="range" min={LOAN_MIN} max={LOAN_MAX} step={10_000} value={d.loan_amount} onChange={(e) => set("loan_amount", Number(e.target.value))} aria-label="Loan amount" style={{ width: "100%" }} />
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#64748b" }}><span>{money(LOAN_MIN)}</span><span>{money(LOAN_MAX)}</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: palette.slate500 }}><span>{money(LOAN_MIN)}</span><span>{money(LOAN_MAX)}</span></div>
           </Q>
 
           <Q label="Personal guarantee amount">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-              <span style={{ fontSize: 18, color: "#0f172a" }}>{money(d.guarantee_amount)}</span>
-              <span style={{ fontSize: 26, fontWeight: 700, color: "#0B1F3A" }} data-testid="qa-cover-value">{money(d.guarantee_amount * COVER_SHARE)}</span>
+              <span style={{ fontSize: 18, color: palette.slate900 }}>{money(d.guarantee_amount)}</span>
+              <span style={{ fontSize: 26, fontWeight: 700, color: palette.ink }} data-testid="qa-cover-value">{money(d.guarantee_amount * COVER_SHARE)}</span>
             </div>
-            <div style={{ textAlign: "right", fontSize: 12, color: "#64748b" }}>Covered up to {Math.round(COVER_SHARE * 100)}%</div>
+            <div style={{ textAlign: "right", fontSize: 12, color: palette.slate500 }}>Covered up to {Math.round(COVER_SHARE * 100)}%</div>
             <input type="range" min={LOAN_MIN} max={guaranteeMax} step={10_000} value={Math.min(d.guarantee_amount, guaranteeMax)} onChange={(e) => set("guarantee_amount", Number(e.target.value))} aria-label="Personal guarantee amount" style={{ width: "100%" }} />
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#64748b" }}><span>{money(LOAN_MIN)}</span><span>{money(guaranteeMax)}</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: palette.slate500 }}><span>{money(LOAN_MIN)}</span><span>{money(guaranteeMax)}</span></div>
           </Q>
 
           <Q label="What type of loan are we securing?" hint="Whether the lender holds security (collateral) for the loan.">
@@ -199,15 +200,15 @@ export default function QuickApply() {
           </Q>
 
           <button type="button" disabled={!d.loan_type} onClick={() => setStep(2)} style={primary(!d.loan_type)} data-testid="qa-next-1">Continue</button>
-          <p style={{ textAlign: "center", fontSize: 13, color: "#64748b", marginTop: 14 }}>Currently available in Canada, excluding Quebec.</p>
+          <p style={{ textAlign: "center", fontSize: 13, color: palette.slate500, marginTop: 14 }}>Currently available in Canada, excluding Quebec.</p>
         </div>
       )}
 
       {step === 2 && (
         <div style={card} data-testid="qa-step-2">
-          <button type="button" onClick={() => setStep(1)} style={{ background: "none", border: 0, color: "#475569", cursor: "pointer", padding: 0, marginBottom: 8 }}>← Back</button>
-          <h1 style={{ fontSize: 28, margin: "0 0 6px", color: "#0B1F3A" }}>Tell us about the business</h1>
-          <p style={{ margin: "0 0 20px", color: "#475569" }}>Only what is needed to price the guarantee.</p>
+          <button type="button" onClick={() => setStep(1)} style={{ background: "none", border: 0, color: palette.slate600, cursor: "pointer", padding: 0, marginBottom: 8 }}>← Back</button>
+          <h1 style={{ fontSize: 28, margin: "0 0 6px", color: palette.ink }}>Tell us about the business</h1>
+          <p style={{ margin: "0 0 20px", color: palette.slate600 }}>Only what is needed to price the guarantee.</p>
 
           <Q label="Which country is the loan agreement based?">
             <Choice value={d.country} options={[["US", "USA"], ["CA", "Canada"]]} onChange={(v) => set("country", v)} />
@@ -222,7 +223,7 @@ export default function QuickApply() {
             <input style={input} value={d.business_number} onChange={(e) => set("business_number", e.target.value)} inputMode="numeric" />
           </Q>
           <Q label="What is the NAICS code for the business?" hint="Only approved industries are listed. If the industry is not listed, coverage cannot be offered.">
-            <button type="button" onClick={() => setNaicsOpen(true)} style={{ ...input, textAlign: "left", cursor: "pointer", color: d.naics_code ? "#0f172a" : "#94a3b8" }} data-testid="qa-naics">
+            <button type="button" onClick={() => setNaicsOpen(true)} style={{ ...input, textAlign: "left", cursor: "pointer", color: d.naics_code ? palette.slate900 : palette.slate400 }} data-testid="qa-naics">
               {d.naics_code ? `${d.naics_code} — ${d.naics_label}` : "Choose the closest match"}
             </button>
           </Q>
@@ -252,16 +253,16 @@ export default function QuickApply() {
             </select>
           </Q>
 
-          {missing2.length > 0 && <p style={{ fontSize: 13, color: "#64748b" }} data-testid="qa-missing">Still needed: {missing2.join(", ")}.</p>}
+          {missing2.length > 0 && <p style={{ fontSize: 13, color: palette.slate500 }} data-testid="qa-missing">Still needed: {missing2.join(", ")}.</p>}
           <button type="button" disabled={missing2.length > 0} onClick={() => setStep(3)} style={primary(missing2.length > 0)} data-testid="qa-next-2">Continue</button>
         </div>
       )}
 
       {step === 3 && (
         <div style={card} data-testid="qa-step-3">
-          <button type="button" onClick={() => setStep(2)} style={{ background: "none", border: 0, color: "#475569", cursor: "pointer", padding: 0, marginBottom: 8 }}>← Back</button>
-          <h1 style={{ fontSize: 28, margin: "0 0 6px", color: "#0B1F3A" }}>Where should we reach you?</h1>
-          <p style={{ margin: "0 0 20px", color: "#475569" }}>After this, we ask for your loan documents.</p>
+          <button type="button" onClick={() => setStep(2)} style={{ background: "none", border: 0, color: palette.slate600, cursor: "pointer", padding: 0, marginBottom: 8 }}>← Back</button>
+          <h1 style={{ fontSize: 28, margin: "0 0 6px", color: palette.ink }}>Where should we reach you?</h1>
+          <p style={{ margin: "0 0 20px", color: palette.slate600 }}>After this, we ask for your loan documents.</p>
 
           <Q label="Personal guarantor's full legal name">
             <input style={input} value={d.guarantor_name} onChange={(e) => set("guarantor_name", e.target.value)} autoComplete="name" />
@@ -273,20 +274,20 @@ export default function QuickApply() {
             <input type="tel" style={input} value={d.phone} onChange={(e) => { set("phone", e.target.value); setCodeSentTo(null); }} autoComplete="tel" placeholder="(555) 000-0000" />
           </Q>
 
-          <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 14 }} data-testid="qa-consents">
-            <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, color: "#0f172a", marginBottom: 12, cursor: "pointer" }}>
-              <input type="checkbox" checked={d.fee_disclosure_ack} onChange={(e) => set("fee_disclosure_ack", e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, flex: "0 0 18px", accentColor: "#0B1F3A", appearance: "auto" }} data-testid="qa-fee-ack" />
+          <div style={{ background: palette.slate50, border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, marginBottom: 14 }} data-testid="qa-consents">
+            <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, color: palette.slate900, marginBottom: 12, cursor: "pointer" }}>
+              <input type="checkbox" checked={d.fee_disclosure_ack} onChange={(e) => set("fee_disclosure_ack", e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, flex: "0 0 18px", accentColor: palette.ink, appearance: "auto" }} data-testid="qa-fee-ack" />
               <span><strong>How we are paid.</strong> {FEE_DISCLOSURE} I have read this.</span>
             </label>
-            <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, color: "#0f172a", cursor: "pointer" }}>
-              <input type="checkbox" checked={d.consent_share_pgi} onChange={(e) => set("consent_share_pgi", e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, flex: "0 0 18px", accentColor: "#0B1F3A", appearance: "auto" }} data-testid="qa-consent" />
+            <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, color: palette.slate900, cursor: "pointer" }}>
+              <input type="checkbox" checked={d.consent_share_pgi} onChange={(e) => set("consent_share_pgi", e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, flex: "0 0 18px", accentColor: palette.ink, appearance: "auto" }} data-testid="qa-consent" />
               <span>{CONSENT_TEXT}</span>
             </label>
           </div>
 
           {!codeSentTo ? (
             <>
-              <p style={{ fontSize: 13, color: "#64748b" }}>We text a 6-digit code to this number to confirm it is you.</p>
+              <p style={{ fontSize: 13, color: palette.slate500 }}>We text a 6-digit code to this number to confirm it is you.</p>
               <button type="button" disabled={!step3Ready || busy} onClick={() => void sendCode()} style={primary(!step3Ready || busy)} data-testid="qa-send-code">{busy ? "Sending…" : "Send code by text"}</button>
             </>
           ) : (
@@ -295,36 +296,36 @@ export default function QuickApply() {
                 <input style={{ ...input, letterSpacing: 6, fontSize: 22, textAlign: "center" }} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" autoFocus data-testid="qa-code" />
               </Q>
               <button type="button" disabled={code.length !== 6 || busy} onClick={() => void confirmAndCreate()} style={primary(code.length !== 6 || busy)} data-testid="qa-confirm">{busy ? "Checking…" : "Confirm and continue to documents"}</button>
-              <button type="button" disabled={busy} onClick={() => void sendCode()} style={{ background: "none", border: 0, color: "#0B1F3A", textDecoration: "underline", cursor: "pointer", marginTop: 10, width: "100%" }}>Send a new code</button>
+              <button type="button" disabled={busy} onClick={() => void sendCode()} style={{ background: "none", border: 0, color: palette.ink, textDecoration: "underline", cursor: "pointer", marginTop: 10, width: "100%" }}>Send a new code</button>
             </>
           )}
-          <p style={{ fontSize: 12, color: "#64748b", marginTop: 14 }}>
+          <p style={{ fontSize: 12, color: palette.slate500, marginTop: 14 }}>
             By continuing you agree to our <Link to="/terms">terms</Link> and <Link to="/privacy">privacy policy</Link>. We use your details only to prepare your application.
           </p>
         </div>
       )}
 
-      {err && <div role="alert" style={{ marginTop: 12, color: "#b91c1c", fontSize: 14, textAlign: "center" }}>{err}</div>}
+      {err && <div role="alert" style={{ marginTop: 12, color: palette.red700, fontSize: 14, textAlign: "center" }}>{err}</div>}
 
       {naicsOpen && (
         <div role="dialog" aria-label="NAICS code lookup" style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.45)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }} onClick={() => setNaicsOpen(false)}>
           <div style={{ ...card, width: "100%", maxWidth: 480, maxHeight: "80vh", overflow: "auto" }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h2 style={{ margin: 0, fontSize: 20, color: "#0B1F3A" }}>NAICS code lookup</h2>
+              <h2 style={{ margin: 0, fontSize: 20, color: palette.ink }}>NAICS code lookup</h2>
               <button type="button" aria-label="Close" onClick={() => setNaicsOpen(false)} style={{ background: "none", border: 0, fontSize: 20, cursor: "pointer" }}>×</button>
             </div>
-            <p style={{ fontSize: 13, color: "#64748b" }}>Only approved industries are shown.</p>
+            <p style={{ fontSize: 13, color: palette.slate500 }}>Only approved industries are shown.</p>
             <input style={input} autoFocus value={naicsQuery} onChange={(e) => setNaicsQuery(e.target.value)} placeholder="Find the business's industry" data-testid="qa-naics-search" />
             {naicsQuery.trim() === "" ? (
-              <p style={{ fontSize: 13, color: "#64748b", textAlign: "center", marginTop: 16 }}>Start typing to search. If the industry is not here, coverage cannot be offered.</p>
+              <p style={{ fontSize: 13, color: palette.slate500, textAlign: "center", marginTop: 16 }}>Start typing to search. If the industry is not here, coverage cannot be offered.</p>
             ) : naicsResults.length === 0 ? (
-              <p style={{ fontSize: 13, color: "#64748b", textAlign: "center", marginTop: 16 }}>No approved industry matches.</p>
+              <p style={{ fontSize: 13, color: palette.slate500, textAlign: "center", marginTop: 16 }}>No approved industry matches.</p>
             ) : (
               <ul style={{ listStyle: "none", padding: 0, margin: "12px 0 0" }}>
                 {naicsResults.map((n) => (
                   <li key={n.code}>
                     <button type="button" onClick={() => { set("naics_code", n.code); set("naics_label", n.title); setNaicsOpen(false); setNaicsQuery(""); }}
-                      style={{ width: "100%", textAlign: "left", padding: "10px 8px", border: 0, borderBottom: "1px solid #f1f5f9", background: "#fff", cursor: "pointer" }}>
+                      style={{ width: "100%", textAlign: "left", padding: "10px 8px", border: 0, borderBottom: "1px solid #f1f5f9", background: palette.white, cursor: "pointer" }}>
                       <strong>{n.code}</strong> — {n.title}
                     </button>
                   </li>

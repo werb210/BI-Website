@@ -1,3 +1,4 @@
+import palette from "../styles/palette.json";
 // BI_WEBSITE_PGI_CONSENT_v1 (2026-11-24) - a guarantor confirms, before anything goes to PGI, that they have read
 // how Boreal Risk Management is paid and agree to the sharing (referral agreement s.9 and s.10). Reached from the
 // email BI-Server sends when a lender submits a file for them.
@@ -7,9 +8,9 @@ import { API_BASE } from "@/config";
 
 type Req = { guarantor_name: string | null; business: string | null; already_confirmed: boolean; fee_disclosure: string; consent_text: string };
 
-const card: CSSProperties = { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: 28, boxShadow: "0 4px 16px rgba(15,23,42,0.06)" };
-const primary = (disabled: boolean): CSSProperties => ({ width: "100%", padding: "14px 20px", fontSize: 17, fontWeight: 700, background: "#BF9B49", color: "#0B1F3A", border: 0, borderRadius: 999, cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.6 : 1, marginTop: 8 });
-const box: CSSProperties = { width: 18, height: 18, flex: "0 0 18px", marginTop: 3, accentColor: "#0B1F3A", appearance: "auto" };
+const card: CSSProperties = { background: palette.white, border: "1px solid #e2e8f0", borderRadius: 16, padding: 28, boxShadow: "0 4px 16px rgba(15,23,42,0.06)" };
+const primary = (disabled: boolean): CSSProperties => ({ width: "100%", padding: "14px 20px", fontSize: 17, fontWeight: 700, background: palette.gold, color: palette.ink, border: 0, borderRadius: 999, cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.6 : 1, marginTop: 8 });
+const box: CSSProperties = { width: 18, height: 18, flex: "0 0 18px", marginTop: 3, accentColor: palette.ink, appearance: "auto" };
 
 export default function PgiConsent() {
   const { token = "" } = useParams();
@@ -49,35 +50,35 @@ export default function PgiConsent() {
         {state === "missing" && <p>This link isn't valid any more. Please call us at (844) 797-6700.</p>}
         {state === "done" && (
           <>
-            <h1 style={{ fontSize: 24, margin: "0 0 12px", color: "#0B1F3A" }}>Thank you</h1>
-            <p style={{ color: "#334155", lineHeight: 1.6 }}>Your confirmation is recorded. The application goes to PGI, who will contact you about the offer, program details and conditions.</p>
+            <h1 style={{ fontSize: 24, margin: "0 0 12px", color: palette.ink }}>Thank you</h1>
+            <p style={{ color: palette.slate700, lineHeight: 1.6 }}>Your confirmation is recorded. The application goes to PGI, who will contact you about the offer, program details and conditions.</p>
           </>
         )}
         {state === "ready" && req && (
           <>
-            <h1 style={{ fontSize: 24, margin: "0 0 12px", color: "#0B1F3A" }}>Before we send your application</h1>
-            <p style={{ color: "#334155", lineHeight: 1.6 }}>
+            <h1 style={{ fontSize: 24, margin: "0 0 12px", color: palette.ink }}>Before we send your application</h1>
+            <p style={{ color: palette.slate700, lineHeight: 1.6 }}>
               {first ? `Hi ${first}. ` : ""}Your lender started a Personal Guarantee Insurance application{req.business ? ` for ${req.business}` : ""}. Nothing is shared with PGI until you confirm below.
             </p>
-            <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, margin: "16px 0" }}>
-              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, color: "#0f172a", marginBottom: 12, cursor: "pointer" }}>
+            <div style={{ background: palette.slate50, border: "1px solid #e2e8f0", borderRadius: 10, padding: 14, margin: "16px 0" }}>
+              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, color: palette.slate900, marginBottom: 12, cursor: "pointer" }}>
                 <input type="checkbox" checked={fee} onChange={(e) => setFee(e.target.checked)} style={box} data-testid="consent-fee" />
                 <span><strong>How we are paid.</strong> {req.fee_disclosure} I have read this.</span>
               </label>
-              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, color: "#0f172a", cursor: "pointer" }}>
+              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, color: palette.slate900, cursor: "pointer" }}>
                 <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} style={box} data-testid="consent-share" />
                 <span>{req.consent_text}</span>
               </label>
             </div>
-            {error && <p style={{ color: "#b91c1c" }}>{error}</p>}
+            {error && <p style={{ color: palette.red700 }}>{error}</p>}
             <button type="button" disabled={!fee || !share || busy} onClick={() => void confirm()} style={primary(!fee || !share || busy)} data-testid="consent-confirm">
               {busy ? "Sending…" : "Confirm and send my application"}
             </button>
-            <p style={{ fontSize: 13, color: "#64748b", marginTop: 14 }}>Don't want to go ahead? Just close this page and nothing will be sent.</p>
+            <p style={{ fontSize: 13, color: palette.slate500, marginTop: 14 }}>Don't want to go ahead? Just close this page and nothing will be sent.</p>
           </>
         )}
       </div>
-      <p style={{ fontSize: 12, color: "#64748b", lineHeight: 1.5, marginTop: 16 }}>
+      <p style={{ fontSize: 12, color: palette.slate500, lineHeight: 1.5, marginTop: 16 }}>
         Boreal Risk Management is a referral partner of PGI and is not a licensed insurance broker. The offer, program details and conditions come from PGI. Not available to Quebec residents.
       </p>
     </main>

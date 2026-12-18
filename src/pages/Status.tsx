@@ -111,7 +111,7 @@ function DecisionBanner({ app }: { app: App }) {
 
   if (stage === "under_review" && premium) {
     return (
-      <div className="rounded-2xl border border-blue-500/40 bg-blue-500/10 p-5">
+      <div className="rounded-2xl border border-blue-500/40 bg-action-500/10 p-5">
         <div className="text-xs uppercase tracking-widest text-blue-300">Under review</div>
         <h2 className="mt-1 text-2xl font-semibold text-white">Quote received</h2>
         <p className="mt-2 text-bf-textMuted">
@@ -153,7 +153,7 @@ function DecisionBanner({ app }: { app: App }) {
 
   if (stage === "submitted" || (app.carrier_received_at && stage !== "in_progress" && stage !== "document_review")) {
     return (
-      <div className="rounded-2xl border border-blue-500/40 bg-blue-500/10 p-5">
+      <div className="rounded-2xl border border-blue-500/40 bg-action-500/10 p-5">
         <div className="text-xs uppercase tracking-widest text-blue-300">Submitted</div>
         <h2 className="mt-1 text-2xl font-semibold text-white">With the carrier</h2>
         <p className="mt-2 text-bf-textMuted">
@@ -165,7 +165,7 @@ function DecisionBanner({ app }: { app: App }) {
 
   if (stage === "document_review" || (stage === "in_progress" && !app.docs_deferred_at)) {
     return (
-      <div className="rounded-2xl border border-blue-500/40 bg-blue-500/10 p-5">
+      <div className="rounded-2xl border border-blue-500/40 bg-action-500/10 p-5">
         <div className="text-xs uppercase tracking-widest text-blue-300">In review</div>
         <h2 className="mt-1 text-2xl font-semibold text-white">We're reviewing your documents</h2>
         <p className="mt-2 text-bf-textMuted">

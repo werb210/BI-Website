@@ -440,7 +440,7 @@ function RepPageBody() {
           <p className="mt-1 text-sm text-slate-700">It opens the information on their own phone.</p>
           {qr ? (
             <svg role="img" aria-label="QR code for your information page" viewBox={`-2 -2 ${qr.size + 4} ${qr.size + 4}`} className="mx-auto mt-4 h-auto w-full max-w-[18rem]" shapeRendering="crispEdges">
-              <rect x={-2} y={-2} width={qr.size + 4} height={qr.size + 4} fill="#ffffff" /><path d={qr.d} fill="#000000" />
+              <rect x={-2} y={-2} width={qr.size + 4} height={qr.size + 4} fill="white" /><path d={qr.d} fill="black" />
             </svg>
           ) : null}
           <p className="mt-3 break-all text-xs text-slate-600">{shareUrl}</p>

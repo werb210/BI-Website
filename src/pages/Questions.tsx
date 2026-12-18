@@ -112,7 +112,7 @@ function AskPopup({ answers, onClose }: { answers: Answer[]; onClose: () => void
               </div>
             )}
             {problems.length > 0 && <ul role="alert" className="m-0 pl-5 text-sm text-red-700">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
-            <button type="submit" className="justify-self-start rounded-full bg-blue-600 px-6 py-3 font-medium text-white">Submit</button>
+            <button type="submit" className="justify-self-start rounded-full bg-action-600 px-6 py-3 font-medium text-white">Submit</button>
           </form>
         ) : (
           <form onSubmit={send} className="grid gap-4" noValidate>
@@ -128,7 +128,7 @@ function AskPopup({ answers, onClose }: { answers: Answer[]; onClose: () => void
             {problems.length > 0 && <ul role="alert" className="m-0 pl-5 text-sm text-red-700">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
             <div className="flex items-center gap-3">
               <button type="button" onClick={() => { setProblems([]); setStep(1); }} className="rounded-full border border-slate-300 px-5 py-3 text-slate-700">Back</button>
-              <button type="submit" disabled={state === "sending"} className="rounded-full bg-blue-600 px-6 py-3 font-medium text-white disabled:opacity-60">
+              <button type="submit" disabled={state === "sending"} className="rounded-full bg-action-600 px-6 py-3 font-medium text-white disabled:opacity-60">
                 {state === "sending" ? "Sending…" : "Send"}
               </button>
             </div>
@@ -144,7 +144,7 @@ function AskButton({ answers }: { answers: Answer[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="rounded-full bg-blue-600 px-6 py-3 text-lg font-medium text-white">
+      <button type="button" onClick={() => setOpen(true)} className="rounded-full bg-action-600 px-6 py-3 text-lg font-medium text-white">
         Do you have questions that are not answered above?
       </button>
       {open && <AskPopup answers={answers} onClose={() => setOpen(false)} />}
@@ -180,12 +180,12 @@ export default function Questions() {
       </p>
 
       <a href={OCC_LETTER_URL} onClick={() => track("pgi_occ_letter")} target="_blank" rel="noopener noreferrer" data-testid="occ-letter"
-        className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-blue-300/40 bg-blue-950/40 p-4 text-white no-underline hover:border-blue-300">
+        className="mt-6 flex items-center justify-between gap-4 rounded-xl border border-blue-300/40 bg-action-950/40 p-4 text-white no-underline hover:border-blue-300">
         <span>
           <span className="block font-semibold">Can I read the Office of the Comptroller of the Currency letter?</span>
           <span className="block text-sm text-slate-300">Yes. OCC Interpretive Letter 1194 (September 3, 2026) on Personal Guarantee Insurance as credit-related insurance.</span>
         </span>
-        <span className="shrink-0 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium">Read the letter (PDF)</span>
+        <span className="shrink-0 rounded-full bg-action-600 px-4 py-2 text-sm font-medium">Read the letter (PDF)</span>
       </a>
       <label className="mt-6 block">
         <span className="sr-only">Search the answers</span>
@@ -206,7 +206,7 @@ export default function Questions() {
                 <details onToggle={e => { if (e.currentTarget.open) track("pgi_answer_open"); }} key={a.id} id={`q-${a.id}`} className="group rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-[#0B1F3A] [&::-webkit-details-marker]:hidden">
                     <span>{a.question}</span>
-                    <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-lg text-blue-700 transition-transform group-open:rotate-45">+</span>
+                    <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-action-50 text-lg text-blue-700 transition-transform group-open:rotate-45">+</span>
                   </summary>
                   <p className="mb-1 mt-3 whitespace-pre-line text-slate-700">{linkify(a.answer)}</p>
                   {a.answered_on && <p className="m-0 text-xs text-slate-500">Answer from PGicover, {day(a.answered_on)}</p>}

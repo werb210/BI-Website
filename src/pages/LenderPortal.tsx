@@ -1,3 +1,4 @@
+import palette from "../styles/palette.json";
 // BI_WEBSITE_BLOCK_v126_DEMO_SANDBOX_AND_CARRIER_FEEDBACK_v1
 // BI_WEBSITE_BLOCK_v127_BRAND_TRIM_AND_API_LABEL_v1
 // BI_WEBSITE_BLOCK_v115_LENDER_DASHBOARD_v1
@@ -110,7 +111,7 @@ export default function LenderPortal() {
       localStorage.removeItem("bi.lender_token");
       localStorage.removeItem("bi.lender_phone");
       localStorage.removeItem("bi.lender_id");
-    } catch {}
+    } catch { /* best effort */ }
     navigate("/lender/login", { replace: true });
   }
 
@@ -148,50 +149,50 @@ export default function LenderPortal() {
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button onClick={() => navigate("/lender/applications/new")}
-            style={{ ...BTN, background: "#2563eb", color: "white", border: "none" }}>
+            style={{ ...BTN, background: palette.blue600, color: "white", border: "none" }}>
             + New Application
           </button>
           {/* BI_WEBSITE_BLOCK_v415_DEMO_HIDE_WHEN_KEYED_v1 — hide demo for active lenders with an active key */}
           {!me?.has_active_key && (
             <button onClick={() => navigate("/lender/demo")}
               style={{ ...BTN, background: "transparent",
-                       border: "1px solid #fbbf24", color: "#fbbf24",
+                       border: "1px solid #fbbf24", color: palette.amber400,
                        fontWeight: 500 }}>
               ✨ Try Demo App
             </button>
           )}
           <a href="/lender/api" onClick={(e) => { e.preventDefault(); navigate("/lender/api"); }}
-            style={{ ...BTN, background: "transparent", border: "1px solid #2c3a52", color: "#cbd5e1",
+            style={{ ...BTN, background: "transparent", border: "1px solid #2c3a52", color: palette.slate300,
                      textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
             API Docs
           </a>
           <a href="/lender/sandbox"
-            style={{ ...BTN, background: "transparent", border: "1px solid #2c3a52", color: "#cbd5e1",
+            style={{ ...BTN, background: "transparent", border: "1px solid #2c3a52", color: palette.slate300,
                      textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
             🔑 API Keys
           </a>
           <button onClick={signOut}
-            style={{ ...BTN, background: "transparent", border: "1px solid #2c3a52", color: "#cbd5e1" }}>
+            style={{ ...BTN, background: "transparent", border: "1px solid #2c3a52", color: palette.slate300 }}>
             Sign out
           </button>
         </div>
       </div>
 
       {demoActive && (
-        <div style={{ background: "#422006", color: "#fde68a", padding: 12, borderRadius: 8, marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ background: palette.yellow950, color: palette.amber200, padding: 12, borderRadius: 8, marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span>Demo session active</span>
-          <button onClick={exitDemo} style={{ background: "transparent", border: "1px solid #fbbf24", color: "#fbbf24", padding: "6px 10px", borderRadius: 6, cursor: "pointer" }}>Exit demo</button>
+          <button onClick={exitDemo} style={{ background: "transparent", border: "1px solid #fbbf24", color: palette.amber400, padding: "6px 10px", borderRadius: 6, cursor: "pointer" }}>Exit demo</button>
         </div>
       )}
 
       {error && (
-        <div style={{ background: "#3a1010", color: "#fecaca", padding: 12, borderRadius: 8, marginBottom: 16 }}>{error}</div>
+        <div style={{ background: palette.errorSurface, color: palette.red200, padding: 12, borderRadius: 8, marginBottom: 16 }}>{error}</div>
       )}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(240px, 1fr))", gap: 12, overflowX: "auto" }}
            className="lender-pipeline-grid">
         {STAGES.map((s) => (
-          <div key={s.key} style={{ background: "#0f1729", border: "1px solid #1c2538", borderRadius: 12, padding: 12, minWidth: 240 }}>
+          <div key={s.key} style={{ background: palette.panel, border: "1px solid #1c2538", borderRadius: 12, padding: 12, minWidth: 240 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12, paddingBottom: 8, borderBottom: "1px solid #1c2538" }}>
               <div style={{ fontSize: 12, letterSpacing: 1, opacity: 0.7, textTransform: "uppercase" }}>{s.label}</div>
               <div style={{ fontSize: 12, opacity: 0.5 }}>{grouped[s.key]?.length || 0}</div>
@@ -205,20 +206,20 @@ export default function LenderPortal() {
                 <div
                   key={a.id}
                   onClick={() => navigate(`/lender/applications/${a.application_code || a.id}`)}
-                  style={{ background: "#0a1120", border: "1px solid #2c3a52", borderRadius: 8, padding: 12, marginBottom: 8, cursor: "pointer" }}
+                  style={{ background: palette.footer, border: "1px solid #2c3a52", borderRadius: 8, padding: 12, marginBottom: 8, cursor: "pointer" }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}><div style={{ fontWeight: 600, fontSize: 14 }}>{company}</div>{(a as any).is_demo === true && (<span style={{ fontSize: 9, padding: "1px 6px", borderRadius: 4, background: "rgba(251, 191, 36, 0.15)", color: "#fbbf24", border: "1px solid rgba(251, 191, 36, 0.4)", letterSpacing: 0.5 }}>TEST</span>)}</div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}><div style={{ fontWeight: 600, fontSize: 14 }}>{company}</div>{(a as any).is_demo === true && (<span style={{ fontSize: 9, padding: "1px 6px", borderRadius: 4, background: "rgba(251, 191, 36, 0.15)", color: palette.amber400, border: "1px solid rgba(251, 191, 36, 0.4)", letterSpacing: 0.5 }}>TEST</span>)}</div>
                   {a.guarantor_name && <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 4 }}>{a.guarantor_name}</div>}
                   <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 12 }}>
                     <span style={{ opacity: 0.7 }}>{fmtAmount(loan)}</span>
                     <span style={{ opacity: 0.5 }}>{daysSince(a.updated_at || a.created_at)}</span>
                   </div>
                   {a.carrier_last_event ? (
-                    <div style={{ marginTop: 6, fontSize: 11, color: "#93c5fd" }}>
+                    <div style={{ marginTop: 6, fontSize: 11, color: palette.blue300 }}>
                       Carrier: {String(a.carrier_last_event).replace(/_/g, " ")} {a.carrier_last_event_at ? `· ${hoursSince(a.carrier_last_event_at)}` : ""}
                     </div>
                   ) : a.pgi_application_id ? (
-                    <div style={{ marginTop: 6, fontSize: 11, color: "#34d399", display: "flex", alignItems: "center", gap: 4 }}>
+                    <div style={{ marginTop: 6, fontSize: 11, color: palette.emerald400, display: "flex", alignItems: "center", gap: 4 }}>
                       <span>✓</span><span>Received by carrier</span>
                     </div>
                   ) : null}

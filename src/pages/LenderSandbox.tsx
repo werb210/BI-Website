@@ -81,7 +81,6 @@ export default function LenderSandbox() {
   useEffect(() => {
     if (!token) { nav("/lender/login", { replace: true }); return; }
     reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   async function reload() {
@@ -189,7 +188,7 @@ export default function LenderSandbox() {
   }
 
   function copy(s: string) {
-    try { navigator.clipboard?.writeText(s); } catch {}
+    try { navigator.clipboard?.writeText(s); } catch { /* best effort */ }
   }
 
   const sandboxKeys = (keys || []).filter((k) => k.is_sandbox && k.is_active);

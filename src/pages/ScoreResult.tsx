@@ -1,3 +1,4 @@
+import palette from "../styles/palette.json";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../lib/api";
@@ -68,7 +69,7 @@ export default function ScoreResult() {
             style={{
               background: "transparent",
               border: 0,
-              color: "#94a3b8",
+              color: palette.slate400,
               fontSize: 13,
               cursor: "pointer",
               padding: "4px 8px",

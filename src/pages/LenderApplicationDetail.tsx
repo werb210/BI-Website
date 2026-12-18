@@ -1,3 +1,4 @@
+import palette from "../styles/palette.json";
 // BI_WEBSITE_BLOCK_v116_LENDER_APPLICATION_DETAIL_v1
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -24,11 +25,11 @@ type App = {
 
 // BI_WEBSITE_READABILITY_v3: badge backgrounds dark enough for white text (all >= 5:1).
 const STAGE_COLORS: Record<string, string> = {
-  submitted:    "#1d4ed8",
-  underwriting: "#b45309",
-  conditional:  "#6d28d9",
-  bound:        "#047857",
-  declined:     "#4b5563",
+  submitted:    palette.blue700,
+  underwriting: palette.amber700,
+  conditional:  palette.violet700,
+  bound:        palette.emerald700,
+  declined:     palette.gray600,
 };
 
 const STAGE_LABELS: Record<string, string> = {
@@ -54,7 +55,7 @@ function fmtDate(iso?: string | null): string {
 }
 
 const SECTION_STYLE: React.CSSProperties = {
-  background: "#0f1729", border: "1px solid #1c2538", borderRadius: 12,
+  background: palette.panel, border: "1px solid #1c2538", borderRadius: 12,
   padding: 20, marginBottom: 16,
 };
 
@@ -110,26 +111,26 @@ export default function LenderApplicationDetail() {
   }, [code, token, navigate]);
 
   const stage = app?.stage || "submitted";
-  const stageColor = STAGE_COLORS[stage] || "#4b5563";
+  const stageColor = STAGE_COLORS[stage] || palette.gray600;
   const stageLabel = STAGE_LABELS[stage] || stage;
   const ci = app?.core_inputs || {};
 
   return (
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 24px 64px" }}>
       <button onClick={() => navigate("/lender/portal")}
-        style={{ background: "transparent", border: "none", color: "#cbd5e1", padding: "8px 0", cursor: "pointer", marginBottom: 16, fontSize: 14 }}>
+        style={{ background: "transparent", border: "none", color: palette.slate300, padding: "8px 0", cursor: "pointer", marginBottom: 16, fontSize: 14 }}>
         ← Back to portal
       </button>
       {/* BI_WEBSITE_BLOCK_v126_DEMO_SANDBOX_AND_CARRIER_FEEDBACK_v1 */}
       <button onClick={() => navigate(`/lender/applications/${code}/timeline`)}
-        style={{ background: "transparent", border: "1px solid #2c3a52", color: "#cbd5e1", padding: "6px 12px", borderRadius: 6, cursor: "pointer", marginLeft: 12, marginBottom: 16, fontSize: 13 }}>
+        style={{ background: "transparent", border: "1px solid #2c3a52", color: palette.slate300, padding: "6px 12px", borderRadius: 6, cursor: "pointer", marginLeft: 12, marginBottom: 16, fontSize: 13 }}>
         Carrier timeline →
       </button>
 
       {loading ? (
         <div style={{ opacity: 0.6, padding: 48, textAlign: "center" }}>Loading…</div>
       ) : error ? (
-        <div style={{ background: "#3a1010", color: "#fecaca", padding: 16, borderRadius: 8 }}>{error}</div>
+        <div style={{ background: palette.errorSurface, color: palette.red200, padding: 16, borderRadius: 8 }}>{error}</div>
       ) : !app ? null : (
         <>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
