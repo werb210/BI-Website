@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-const journey = vi.hoisted(() => ({ stopJourney: vi.fn(), startJourney: vi.fn(), trackPageview: vi.fn() }));
+const journey = vi.hoisted(() => ({ startJourney: vi.fn(), trackPageview: vi.fn() }));
 vi.mock("../utils/journey", () => journey);
 
 import ConsentBanner from "../components/ConsentBanner";

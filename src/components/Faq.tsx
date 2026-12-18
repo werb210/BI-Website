@@ -63,6 +63,7 @@ export default function FaqModal() {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
   if (!isOpen) return null;
   return (

@@ -27,7 +27,7 @@ export default function LenderApplicationDemo() {
       if (isInDemoSession()) {
         return localStorage.getItem("bi.real_token_backup") || getLenderToken() || "";
       }
-    } catch { /* best effort */ }
+    } catch { }
     return getLenderToken();
   }, []);
   const [demoToken, setDemoToken] = useState<string>("");
@@ -67,7 +67,7 @@ export default function LenderApplicationDemo() {
         if (!alive) return;
         const t: string = d.token || "";
         if (!t) throw new Error("demo session returned no token");
-        try { localStorage.setItem("bi.lender_token", t); } catch { /* best effort */ }
+        try { localStorage.setItem("bi.lender_token", t); } catch {}
         setDemoToken(t);
         setDemoReady(true);
       } catch (err) {

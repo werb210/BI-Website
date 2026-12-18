@@ -26,7 +26,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/pgi-register") || url.search) return;
+  if (url.pathname.startsWith("/api/")) return;
 
   if (req.mode === "navigate") {
     e.respondWith(

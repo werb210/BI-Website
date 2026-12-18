@@ -3,15 +3,10 @@
 // asks for one thing first (an email or a mobile), then says what Personal Guarantee Insurance is, what the OCC has
 // said about it, and how that reader can use it: in underwriting for a lender, to win and close business for a broker.
 // Nothing here names an underwriter or a compensation arrangement: those are added once the carrier confirms them.
-import PgiDemo from "../components/PgiDemo";
-import { bookingAttribution } from "../lib/acquisition";
-import { CONSENT_EVENT, hasAnalyticsConsent } from "../lib/consent";
-import { automated } from "../lib/publicTracking";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { bookUrlFor, contactToken, repCode } from "../lib/fieldRep";
 import { apiRequest } from "../api/request";
-import { requestInformation } from "../lib/leadRequest";
 import { track } from "../lib/analytics";
 import { emailValid, phoneValid } from "../lib/validation";
 import { OPERATOR_PHONE_DISPLAY, OPERATOR_PHONE_HREF } from "../lib/operator";
@@ -126,26 +121,13 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
   // BI_WEBSITE_FIELD_REPS_v1 - a rep's QR code or email link carries ?rep=<code> (who gets the credit) and, from the
   // email, ?c=<token> (which contact followed the link). Both are optional; the page works without them.
   const [params] = useSearchParams();
-  const rep = bookingAttribution(repCode(params.get("rep"))).rep || "";
+  const rep = repCode(params.get("rep"));
   const visitor = contactToken(params.get("c"));
   const bookUrl = rep ? bookUrlFor(rep) : BOOK_A_CALL_URL;
-  const next = new URLSearchParams();
-  if (rep) next.set("rep", rep);
-  const intake = params.get("t");
-  if (intake) next.set("t", intake);
-  const otherPath = copy.other.path + (next.size ? "?" + next.toString() : "");
-  const intakePath = copy.intake.path + (intake ? `?t=${encodeURIComponent(intake)}` : "");
-  const recorded = useRef("");
+  const otherPath = copy.other.path + (rep ? `?rep=${rep}` : "");
+  const intakePath = copy.intake.path + (params.get("t") ? `?t=${encodeURIComponent(params.get("t") ?? "")}` : "");
   useEffect(() => {
-    function recordOpen() {
-      if (import.meta.env.VITE_PGI_TRACKING !== "true" || !visitor || recorded.current === visitor ||
-          !hasAnalyticsConsent() || automated()) return;
-      recorded.current = visitor;
-      void apiRequest("/api/v1/field/visit", { method: "POST", body: JSON.stringify({ c: visitor }) }).catch(() => {});
-    }
-    recordOpen();
-    window.addEventListener(CONSENT_EVENT, recordOpen);
-    return () => window.removeEventListener(CONSENT_EVENT, recordOpen);
+    if (visitor) void apiRequest("/api/v1/field/visit", { method: "POST", body: JSON.stringify({ c: visitor }) }).catch(() => {});
   }, [visitor]);
 
   async function send(ev: React.FormEvent) {
@@ -154,7 +136,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
     if (!c) { setStatus({ ok: false, text: "Enter an email address or a mobile number." }); return; }
     setBusy(true); setStatus(null);
     try {
-      await requestInformation({ source: "us_lenders_quick", company: copy.leadCompany, audience, ...c, ...(rep ? { rep } : {}), casl_consent: true, casl_consent_text: US_LENDERS_QUICK_CONSENT });
+      await apiRequest("/api/v1/crm/lead", { method: "POST", body: JSON.stringify({ source: "us_lenders_quick", company: copy.leadCompany, audience, ...c, ...(rep ? { rep } : {}), casl_consent: true, casl_consent_text: US_LENDERS_QUICK_CONSENT }) });
       track(audience === "broker" ? "us_brokers_quick" : "us_lenders_quick");
       setQuick("");
       setStatus({ ok: true, text: "Got it. We will send you the details and follow up within one business day." });
@@ -164,7 +146,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
   }
 
   const BecomePartner = ({ className = "" }: { className?: string }) => (
-    <Link reloadDocument to={intakePath} className={`bf-btn bf-btn--primary w-full text-lg sm:w-auto ${className}`} onClick={() => track(audience === "broker" ? "us_brokers_intake" : "us_lenders_intake")} data-testid="us-become-partner">
+    <Link to={intakePath} className={`bf-btn bf-btn--primary w-full text-lg sm:w-auto ${className}`} onClick={() => track(audience === "broker" ? "us_brokers_intake" : "us_lenders_intake")} data-testid="us-become-partner">
       {copy.intake.label}
     </Link>
   );
@@ -180,13 +162,12 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
             <BecomePartner />
             <a href={bookUrl} target="_blank" rel="noopener noreferrer" className="bf-btn bf-btn--secondary w-full sm:w-auto" onClick={() => track("us_lenders_book_call")}>Book a call</a>
           </div>
-          <PgiDemo rep={rep} />
           <p className="mt-5 text-sm text-bf-textMuted">
             <a href={OPERATOR_PHONE_HREF} className="text-white underline">Call {OPERATOR_PHONE_DISPLAY}</a>
             <span aria-hidden="true"> · </span>
             <Link to={otherPath} className="text-white underline">{copy.other.label}</Link>
             <span aria-hidden="true"> · </span>
-            <Link reloadDocument to={APPLY_PATH} className="text-white underline" data-testid="us-owner-apply">Business owner? Apply with PGicover</Link>
+            <Link to={APPLY_PATH} className="text-white underline" data-testid="us-owner-apply">Business owner? Apply with PGicover</Link>
           </p>
         </div>
       </section>
@@ -265,7 +246,7 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
           <h2 className={H2}>What the OCC has said</h2>
           <p className={BODY}>In September 2026 the OCC issued Interpretive Letter 1194. On the facts presented, it concluded that personal guarantee insurance is credit-related insurance that a national bank may offer to a guarantor when the guarantee is signed, in conjunction with a lending product. {copy.occNote}</p>
           <p className={BODY}>Personal Guarantee Insurance is not an SBA product, and it is not endorsed by the SBA.</p>
-          <p className="mt-4"><a href={OCC_LETTER_URL} onClick={() => track("pgi_occ_letter")} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1e3a8a] underline">Read OCC Interpretive Letter 1194 (PDF)</a></p>
+          <p className="mt-4"><a href={OCC_LETTER_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1e3a8a] underline">Read OCC Interpretive Letter 1194 (PDF)</a></p>
           {/* BI_WEBSITE_PGI_KB_v1 */}
           <p className="mt-2"><Link to="/questions" className="font-semibold text-[#1e3a8a] underline">Questions from lenders, answered by PGicover</Link></p>
           <p className="mt-4 rounded-xl border border-bf-line bg-white p-4 text-sm text-bf-body">This page is information, not legal advice.</p>
@@ -296,9 +277,9 @@ export function USAudiencePage({ audience }: { audience: Audience }) {
 /** Where a rep's QR code and the information email land when we do not know who the visitor is: they say so themselves. */
 export function USChooser() {
   const [params] = useSearchParams();
-  const rep = bookingAttribution(repCode(params.get("rep"))).rep || "";
+  const rep = repCode(params.get("rep"));
   const visitor = contactToken(params.get("c"));
-  const query = [rep ? `rep=${rep}` : "", visitor ? `c=${visitor}` : "", params.get("t") ? `t=${encodeURIComponent(params.get("t")!)}` : ""].filter(Boolean).join("&");
+  const query = [rep ? `rep=${rep}` : "", visitor ? `c=${visitor}` : ""].filter(Boolean).join("&");
   const to = (path: string) => (query ? `${path}?${query}` : path);
   const CHOICE = "bf-btn bf-btn--primary block w-full py-5 text-center text-lg";
   return (

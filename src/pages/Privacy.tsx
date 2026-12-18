@@ -59,11 +59,9 @@ export default function Privacy() {
               LinkedIn Insight Tag (LinkedIn Ireland Unlimited Company and LinkedIn
               Corporation), which sets cookies and tells LinkedIn about your visit so we can
               measure our LinkedIn ads and show them to people who have visited this site;
-              LinkedIn does not share your identity with us. With your consent, we record
-              visits to public pages, campaign sources and use of PGI resources. We exclude
-              applications, private reports and intake forms from this tracking. We use
-              referral codes to credit introductions and share requested meeting details
-              with our scheduling service.
+              LinkedIn does not share your identity with us. We also keep our own anonymous
+              record of the pages visited during a session, linked to an application if
+              you start one, to understand how applicants reach us.
             </p>
             <p className="mt-3 text-slate-300">
               On your first visit a consent banner asks whether you accept analytics and

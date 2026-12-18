@@ -1,4 +1,3 @@
-import palette from "../styles/palette.json";
 import { MARKETS, money as marketMoney, storedMarket } from "../lib/market";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -225,7 +224,7 @@ export default function Score() {
           }
         />
         {v.loan_amount !== "" && v.loan_amount !== null && v.loan_amount !== undefined && Number(v.loan_amount) > lim.loanMax && (
-          <span className="bi-field-error" style={{ color: palette.red300, fontSize: "0.75rem", marginTop: "0.25rem", display: "block" }}>
+          <span className="bi-field-error" style={{ color: "#fca5a5", fontSize: "0.75rem", marginTop: "0.25rem", display: "block" }}>
             Loan amount cannot exceed {marketMoney(lim, lim.loanMax)}.
           </span>
         )}
@@ -243,7 +242,7 @@ export default function Score() {
 
       <Field label="What was the business EBITDA last year?">
         <input type="text" inputMode="decimal" value={fmtCurrency(v.ebitda)} onChange={(e) => set("ebitda", unfmtCurrency(e.target.value))} placeholder="$0" />
-        <button type="button" onClick={() => setEbitdaCalcOpen(!ebitdaCalcOpen)} style={{ marginTop: 6, background: "none", border: "none", color: palette.blue400, fontSize: "0.85rem", cursor: "pointer", padding: 0, textAlign: "left" }}>
+        <button type="button" onClick={() => setEbitdaCalcOpen(!ebitdaCalcOpen)} style={{ marginTop: 6, background: "none", border: "none", color: "#60a5fa", fontSize: "0.85rem", cursor: "pointer", padding: 0, textAlign: "left" }}>
           {ebitdaCalcOpen ? "Hide calculator ▲" : "Help me calculate ▼"}
         </button>
         {ebitdaCalcOpen && <EbitdaCalc parts={ebitdaParts} onChange={setEbitdaParts} sum={ebitdaSum} onApply={() => set("ebitda", String(ebitdaSum))} />}
@@ -312,14 +311,14 @@ function PgiSlider({ loan, value, onChange, country = "CA" }: { loan: number; va
         value={Number(value) || 0}
         disabled={loan <= 0}
         onChange={(e) => onChange(Number(unfmtCurrency(e.target.value)) || 0)}
-        style={{ width: "100%", accentColor: palette.blue600 }}
+        style={{ width: "100%", accentColor: "#2563eb" }}
       />
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", opacity: 0.6, marginTop: 4 }}>
         <span>0%</span>
         <span>Max {Math.round(lim.share * 100)}% = {fmtCurrency(String(pgiMaxAllowed))}</span>
       </div>
       {Number(value) > 0 && Number(value) > pgiMaxAllowed && (
-        <span className="bi-field-error" style={{ color: palette.red300, fontSize: "0.75rem", marginTop: "0.25rem", display: "block" }}>
+        <span className="bi-field-error" style={{ color: "#fca5a5", fontSize: "0.75rem", marginTop: "0.25rem", display: "block" }}>
           PGI limit cannot exceed {Math.round(lim.share * 100)}% of loan amount (max {fmtCurrency(String(pgiMaxAllowed))}).
         </span>
       )}

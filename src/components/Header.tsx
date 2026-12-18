@@ -43,14 +43,14 @@ export default function Header() {
 
         <nav className="hidden items-center gap-6 text-sm text-white md:flex">
           {navItems.map((item) => (
-            <Link key={item.to} reloadDocument={item.to.startsWith("/lender/")} to={item.to} className="text-white/80 no-underline hover:text-white">
+            <Link key={item.to} to={item.to} className="text-white/80 no-underline hover:text-white">
               {item.label}
             </Link>
           ))}
           {/* BI_WEBSITE_NO_REFERRER_LOGIN_v1 (Todd, 2026-11-19) - referrer login lives on boreal.financial only. */}
           <Link
-            reloadDocument to="/partner-intake" /* BI_WEBSITE_US_REFERRAL_v1 - the site is for lenders: the main button signs a partner up */
-            className="rounded-full bg-action-600 px-5 py-2 font-medium text-white no-underline hover:bg-action-700"
+            to="/partner-intake" /* BI_WEBSITE_US_REFERRAL_v1 - the site is for lenders: the main button signs a partner up */
+            className="rounded-full bg-blue-600 px-5 py-2 font-medium text-white no-underline hover:bg-blue-700"
           >
             Become a partner
           </Link>
@@ -70,13 +70,13 @@ export default function Header() {
       {open ? (
         <div className="flex flex-col gap-3.5 border-t border-white/10 bg-[#0B1320] px-6 pb-5 pt-4 md:hidden">
           {navItems.map((item) => (
-            <Link key={item.to} reloadDocument={item.to.startsWith("/lender/")} to={item.to} className="py-1.5 text-base text-white/90 no-underline" onClick={() => setOpen(false)}>
+            <Link key={item.to} to={item.to} className="py-1.5 text-base text-white/90 no-underline" onClick={() => setOpen(false)}>
               {item.label}
             </Link>
           ))}
           <Link
-            reloadDocument to="/partner-intake" /* BI_WEBSITE_US_REFERRAL_v1 - the site is for lenders: the main button signs a partner up */
-            className="rounded-full bg-action-600 px-5 py-2 text-center font-medium text-white no-underline hover:bg-action-700"
+            to="/partner-intake" /* BI_WEBSITE_US_REFERRAL_v1 - the site is for lenders: the main button signs a partner up */
+            className="rounded-full bg-blue-600 px-5 py-2 text-center font-medium text-white no-underline hover:bg-blue-700"
             onClick={() => setOpen(false)}
           >
             Become a partner

@@ -46,6 +46,7 @@ export default function QuoteModal() {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   if (!open) return null;
@@ -72,13 +73,13 @@ export default function QuoteModal() {
               <div className="flex justify-between text-xs text-slate-400"><span>5%</span><span>Max {MAX_PCT}%</span></div>
               <p className="mt-2 text-xs text-slate-400">Estimate based on {+(RATE * 100).toFixed(2)}% of the covered amount per year.{cov >= MAX_COVER ? ` The most cover available is ${fmt(MAX_COVER)}, so this estimate is for ${fmt(MAX_COVER)} of cover.` : ""}</p>
             </div>
-            <div className="rounded-xl border border-blue-500/30 bg-action-600/10 p-5 text-center">
+            <div className="rounded-xl border border-blue-500/30 bg-blue-600/10 p-5 text-center">
               <p className="text-sm text-slate-300">To cover <span className="font-semibold text-white">{Math.round(pct * 100)}%</span> of <span className="font-semibold text-white">{fmt(loan)}</span>, the estimated monthly cost is</p>
               <p className="mt-2 text-3xl font-bold text-white md:text-4xl">{fmtMonthly(monthly)}</p>
               <p className="mt-2 text-xs text-slate-400">This is an estimate only and is not a binding quote. The final premium is set by the carrier after underwriting and may be lower.</p>
             </div>
             {/* BI_WEBSITE_BLOCK_v346_MOBILE_FIRST_LAUNCH_v1 */}
-            <button type="button" onClick={applyNow} disabled={loan < MIN_LOAN || pct <= 0} className="w-full rounded-full bg-action-600 px-6 py-3 font-semibold text-white hover:bg-action-700 disabled:bg-slate-700 disabled:text-slate-400">Get Started</button>
+            <button type="button" onClick={applyNow} disabled={loan < MIN_LOAN || pct <= 0} className="w-full rounded-full bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 disabled:bg-slate-700 disabled:text-slate-400">Get Started</button>
           </div>
         </div>
       </div>
