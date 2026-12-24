@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 // BI_WEBSITE_BLOCK_v347_TEST1_RUN5_v1
 import { API_BASE } from "@/config";
 import { exitDemoSession } from "../lib/demoSession";
+import OfficerReferralLink from "../components/OfficerReferralLink"; // BI_WEBSITE_OFFICER_REF_LINK_v1
 
 type App = {
   id: string;
@@ -187,6 +188,8 @@ export default function LenderPortal() {
       {error && (
         <div style={{ background: "#3a1010", color: "#fecaca", padding: 12, borderRadius: 8, marginBottom: 16 }}>{error}</div>
       )}
+
+      {!demoActive && <OfficerReferralLink token={token} />}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(240px, 1fr))", gap: 12, overflowX: "auto" }}
            className="lender-pipeline-grid">
