@@ -33,6 +33,7 @@ import PgiConsent from "./pages/PgiConsent"; // BI_WEBSITE_PGI_CONSENT_v1
 import { MarketProvider } from "./lib/market";
 import USLenders, { USBrokers, USChooser } from "./pages/USLenders";
 import PartnerIntake from "./pages/PartnerIntake"; // BI_WEBSITE_PARTNER_INTAKE_v1
+import PgiPack from "./pages/PgiPack"; // BI_WEBSITE_PGI_PACK_v1
 import Questions from "./pages/Questions"; // BI_WEBSITE_PGI_KB_v1
 import BrokerIntake from "./pages/BrokerIntake"; // BI_WEBSITE_BROKER_INTAKE_v1
 import PgiRegister from "./pages/PgiRegister"; // BI_WEBSITE_PGI_REGISTER_v1
@@ -137,6 +138,7 @@ export default function App() {
             <Route path="/us-brokers" element={<USBrokers />} />{/* BI_WEBSITE_PGI_COMPLIANCE_v1 - rewritten: introduction only, no US program details */}
             <Route path="/questions" element={<Questions />} />{/* BI_WEBSITE_PGI_KB_v1 - US PGI questions and answers */}
             <Route path="/partner-intake" element={<PartnerIntake />} />
+            <Route path="/pack" element={<PgiPack />} />{/* BI_WEBSITE_PGI_PACK_v1 - tracked PGI pack */}
             <Route path="/broker-intake" element={<BrokerIntake />} />{/* BI_WEBSITE_BROKER_INTAKE_v1 */}{/* BI_WEBSITE_PARTNER_INTAKE_v1 - banks and lenders */}
             <Route path="/pgi-register" element={<PgiRegister />} />{/* BI_WEBSITE_PGI_REGISTER_v1 - read only, private link */}
             {/* BI_WEBSITE_REP_CODE_LOGIN_v1 (Todd 2026-12-13) - rep pages back for Tony, with no commission wording on them
